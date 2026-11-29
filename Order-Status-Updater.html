@@ -102,7 +102,29 @@
 /* v2.17.0 — مسار الشو روم: زرارين بس + بانر + زرار «+ إضافة» في نافذة الاختيار */
 .status-grid.two { grid-template-columns: repeat(2, 1fr); }
 /* v2.19.0 — تاب التصحيح: زرار واحد + بانر أحمر + نافذة اختيار المندوب */
-.status-grid.one { grid-template-columns: 1fr; max-width: 420px; }
+.status-grid.one { grid-template-columns: 1fr; max-width: 480px; }
+.status-btn.corr-split { position: relative; display: flex; padding: 0; overflow: hidden; border: 2px solid var(--border-strong); background: var(--surface-2); }
+.status-btn.corr-split:hover { border-color: var(--text-muted); background: var(--surface-2); }
+.corr-split .cs-half { flex: 1; display: flex; flex-direction: column; gap: 4px; padding: 16px 12px; text-align: center; }
+.corr-split .cs-wrong { background: var(--red-light); color: var(--red); }
+.corr-split .cs-right { background: var(--green-light); color: var(--green); }
+.corr-split .cs-wrong .cs-val { text-decoration: line-through; text-decoration-thickness: 2px; opacity: .85; }
+.corr-split .cs-lbl { font-size: 12px; font-weight: 700; }
+.corr-split .cs-val { font-size: 22px; font-weight: 800; direction: ltr; }
+.corr-split .cs-arrow { position: absolute; inset-block: 0; inset-inline-start: 50%; width: 0; display: flex; align-items: center; justify-content: center; color: var(--text-secondary); }
+.corr-split .cs-arrow svg { flex: none; }
+/* نسخة مدمجة داخل شريط الحالة / الملخص / التأكيد */
+.chip-corr { position: relative; display: inline-flex !important; align-items: stretch; padding: 0 !important; overflow: hidden; border-radius: 12px; background: var(--surface) !important; border: 2px solid var(--surface); min-width: 300px; font-size: inherit; }
+.chip-corr .cs-half { flex: 1; display: flex; flex-direction: column; gap: 2px; padding: 8px 14px; text-align: center; }
+.chip-corr .cs-wrong { background: var(--red-light); color: var(--red); }
+.chip-corr .cs-right { background: var(--green-light); color: var(--green); }
+.chip-corr .cs-wrong .cs-val { text-decoration: line-through; text-decoration-thickness: 2px; opacity: .85; }
+.chip-corr .cs-lbl { font-size: 11px; font-weight: 700; }
+.chip-corr .cs-val { font-size: 19px; font-weight: 800; direction: ltr; line-height: 1.2; }
+.chip-corr .cs-arrow { position: absolute; inset-block: 0; inset-inline-start: 50%; width: 0; display: flex; align-items: center; justify-content: center; color: var(--text-secondary); }
+.sum-box-val .chip-corr { min-width: 0; width: 100%; }
+.sum-box-val .chip-corr .cs-val { font-size: 15px; } .sum-box-val .chip-corr .cs-half { padding: 6px 8px; }
+@media (max-width: 700px) { .chip-corr { min-width: 0; width: 100%; } }
 .showroom-banner.corr-banner { background:var(--red-light, #fef2f2); border-color:var(--red, #dc2626); }
 .corr-opt { display:flex; align-items:center; gap:10px; padding:10px 12px; border:2px solid var(--border-strong); border-radius:12px; cursor:pointer; background:var(--surface-2); font-weight:700; flex:1; min-width:180px; }
 .corr-opt:has(input:checked) { border-color:var(--accent); background:var(--accent-light, #eff6ff); }
@@ -1369,7 +1391,6 @@ body.col-resizing{cursor:col-resize;user-select:none;}
 
 <div class="tab-panel active" id="panelMain">
 <div class="showroom-banner" id="showroomBanner" hidden><span>🏬</span><span><b>مسار الشو روم — استثناء:</b> أوردر Ready (S1) لشو روم بيتحدّث لـ Delivered أو Returned مباشرة بعد Fulfillment — من غير Shipped. الأوردرات العادية من تاب «تحديث الأوردرات».</span></div>
-<div class="showroom-banner corr-banner" id="correctionBanner" hidden><span>⚠️</span><span><b>تصحيح استثنائي:</b> أوردر اتسجّل <b>Delivered</b> بالغلط ← بيرجع <b>Shipped</b> (والطرد يرجع مع المندوب). مرفوض لو الأوردر اتحصّل في أداة التحصيل، أو عليه دورة استرجاع/استبدال، أو اتسلّم من بوسطة/الشو روم. مفيش رجوع من الأداة.</span></div>
 <div class="osu" id="osuFrame">
 <div class="osu-stack">
 
@@ -1739,6 +1760,11 @@ function correctionWhy(i) {
   if (i.corr && !i.corr.eligible) return i.corr.why || 'مش مؤهل للتصحيح';
   return null;
 }
+function corrSplitHTML(label, cls) {   // نفس مربع تاب التصحيح بحجم مدمج: الخطأ (يمين) ← الصحيح (شمال)
+  return `<span class="${cls} chip-corr"><span class="cs-half cs-wrong"><span class="cs-lbl">الحالة الخطأ</span><span class="cs-val">Delivered</span></span>` +
+    `<span class="cs-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28"><path d="M20 12H5m0 0l6-6m-6 6l6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>` +
+    `<span class="cs-half cs-right"><span class="cs-lbl">الحالة الصحيحة</span><span class="cs-val">${escHtml(label)}</span></span></span>`;
+}
 function displayLabel(label) { return flowMode === 'showroom' ? `Shipped + ${label}` : flowMode === 'correction' ? `تصحيح: Delivered → ${label}` : label; }
 
 const STATUS_PILL = {
@@ -1984,7 +2010,6 @@ function switchMainTab(tab) {
   document.getElementById('panelMain').classList.toggle('active', isMain);
   document.getElementById('panelLog') .classList.toggle('active', isLog);
   document.getElementById('showroomBanner').hidden = !(isMain && flowMode === 'showroom');
-  document.getElementById('correctionBanner').hidden = !(isMain && flowMode === 'correction');
   if (isMain) focusScan();
   else if (!logLoaded) { loadLogFilterLists(); fetchLog(); }
 }
@@ -2052,6 +2077,16 @@ function renderTargetGrid() {
       : Object.entries(TARGET_LABELS);
   grid.classList.toggle('two', flowMode === 'showroom');
   grid.classList.toggle('one', flowMode === 'correction');
+  if (flowMode === 'correction') {   // مربع مقسوم نصين: الحالة الخطأ (يمين) ← الحالة الصحيحة (شمال)
+    grid.innerHTML = entries.map(([label]) =>
+      `<button class="status-btn corr-split ${label === currentTargetLabel ? 'active' : ''}" data-label="${label}" onclick="selectTargetLabel('${label}')" aria-label="تصحيح من Delivered إلى ${label}">
+         <span class="cs-half cs-wrong"><span class="cs-lbl">الحالة الخطأ</span><span class="cs-val">Delivered</span></span>
+         <span class="cs-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="34" height="34"><path d="M20 12H5m0 0l6-6m-6 6l6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+         <span class="cs-half cs-right"><span class="cs-lbl">الحالة الصحيحة</span><span class="cs-val">${label}</span></span>
+       </button>`
+    ).join('');
+    return;
+  }
   grid.innerHTML = entries.map(([label, s]) =>
     `<button class="status-btn ${s.color} ${label === currentTargetLabel ? 'active' : ''}" data-label="${label}" onclick="selectTargetLabel('${label}')">
        <span class="ico">${s.icon}</span>${displayLabel(label)}
@@ -2077,7 +2112,7 @@ function renderStep1Body() {
   }
   step.className = 'wiz-step s1-has';
   hdr.innerHTML = `<span class="wiz-step-num">✓</span>
-    <span class="s1-chip">${cfg.icon} ${escHtml(displayLabel(currentTargetLabel))}</span>
+    ${flowMode === 'correction' ? corrSplitHTML(currentTargetLabel, 's1-chip') : `<span class="s1-chip">${cfg.icon} ${escHtml(displayLabel(currentTargetLabel))}</span>`}
     <button class="s1-change" onclick="toggleStep1()">⇄ ${step1Open ? 'إخفاء' : 'تغيير الحالة'}</button>`;
   if (step1Open) { body.innerHTML = '<div class="status-grid" id="statusGrid"></div>'; renderTargetGrid(); }
   else body.innerHTML = '';
@@ -2389,7 +2424,7 @@ function updateActionState() {
   btn.className = cfg ? `btn-update ${cfg.color}` : 'btn-update';
   if (!isUpdating) btn.innerHTML = n ? `تحديث <span class="n">${n.toLocaleString('en-US')}</span> ${ordWord(n)}` : 'تحديث الأوردرات';
 
-  document.getElementById('sumTargetVal').innerHTML = cfg ? `<span class="st-chip">${cfg.icon} ${escHtml(displayLabel(currentTargetLabel))}</span>` : '<span class="dash">—</span>';
+  document.getElementById('sumTargetVal').innerHTML = cfg ? (flowMode === 'correction' ? corrSplitHTML(currentTargetLabel, 'st-chip') : `<span class="st-chip">${cfg.icon} ${escHtml(displayLabel(currentTargetLabel))}</span>`) : '<span class="dash">—</span>';
   document.getElementById('sumCourierVal').innerHTML = (cfg?.needsCourier && currentCourier)
     ? `${cAvatar(currentCourier, 72)}<span>${escHtml(currentCourier)}</span>` : '<span class="dash">—</span>';
   if (cfg?.needsCourier && currentCourier) ensureCourierPhotos([currentCourier]);
@@ -2967,7 +3002,7 @@ function startUpdate() {
   });
   const html = `
     <div class="cfm ${cfg.color}">
-      <span class="st-chip">${cfg.icon || ''} ${escHtml(displayLabel(currentTargetLabel))}</span>
+      ${flowMode === 'correction' ? corrSplitHTML(currentTargetLabel, 'st-chip') : `<span class="st-chip">${cfg.icon || ''} ${escHtml(displayLabel(currentTargetLabel))}</span>`}
       ${flowMode === 'correction' ? `<div style="font-size:12.5px;font-weight:700;color:var(--red);margin:4px 0 8px">⚠️ تصحيح استثنائي — Delivered ← Shipped (والطرد يرجع مع المندوب). مفيش رجوع من الأداة.${orders.filter(id => orderInfo[id]?.corr?.needsChoice).length ? `<br>🛵 مندوب متغيّر في ${orders.filter(id => orderInfo[id]?.corr?.needsChoice).length.toLocaleString('en-US')} أوردر (حسب اختيارك).` : ''}</div>` : ''}
       ${flowMode === 'showroom' ? '<div style="font-size:12px;font-weight:700;color:var(--amber);margin:4px 0 8px">🏬 مسار الشو روم — Fulfillment على شوبيفاي ثم الحالة (بدون Shipped)</div>' : ''}
       <div class="cfm-count">
@@ -3274,7 +3309,6 @@ let csmResults = [];
 
 function applyFlowModeUI() {
   document.getElementById('showroomBanner').hidden = flowMode !== 'showroom';
-  document.getElementById('correctionBanner').hidden = flowMode !== 'correction';
 }
 
 // v2.17.0 — قايمة أوردرات الشو روم المؤهلة (Ready · Show_Room · Showroom · S1) في نفس نافذة «أوردرات المندوب».
