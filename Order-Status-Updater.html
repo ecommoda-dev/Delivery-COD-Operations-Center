@@ -101,6 +101,15 @@
 @media (max-width: 700px) { .status-grid { grid-template-columns: repeat(3, 1fr); } }
 /* v2.17.0 — مسار الشو روم: زرارين بس + بانر + زرار «+ إضافة» في نافذة الاختيار */
 .status-grid.two { grid-template-columns: repeat(2, 1fr); }
+/* v2.19.0 — تاب التصحيح: زرار واحد + بانر أحمر + نافذة اختيار المندوب */
+.status-grid.one { grid-template-columns: 1fr; max-width: 420px; }
+.showroom-banner.corr-banner { background:var(--red-light, #fef2f2); border-color:var(--red, #dc2626); }
+.corr-opt { display:flex; align-items:center; gap:10px; padding:10px 12px; border:2px solid var(--border-strong); border-radius:12px; cursor:pointer; background:var(--surface-2); font-weight:700; flex:1; min-width:180px; }
+.corr-opt:has(input:checked) { border-color:var(--accent); background:var(--accent-light, #eff6ff); }
+.corr-opt small { display:block; font-size:11px; font-weight:600; color:var(--text-secondary); }
+.corr-row { border:1.5px solid var(--border); border-radius:12px; padding:10px 12px; display:flex; flex-direction:column; gap:8px; }
+.corr-row .ttl { font-weight:800; }
+.corr-opts { display:flex; gap:8px; flex-wrap:wrap; }
 .status-btn small { display:block; font-size:10.5px; font-weight:600; opacity:.75; margin-top:2px; }
 .showroom-banner { display:flex; gap:8px; align-items:center; background:var(--amber-light, #fffbeb); border:1.5px solid var(--amber, #d97706); color:var(--text-primary); border-radius:var(--radius-sm, 8px); padding:9px 12px; margin-bottom:12px; font-size:12.5px; line-height:1.7; }
 .showroom-banner[hidden] { display:none; }
@@ -782,7 +791,19 @@ body.col-resizing{cursor:col-resize;user-select:none;}
 
       <div class="cl-version-block">
         <div class="cl-version-row">
-          <span class="cl-ver-badge" id="clLatestVerBadge">v2.17.0</span>
+          <span class="cl-ver-badge" id="clLatestVerBadge">v2.19.0</span>
+          <span class="cl-ver-date">29-11-2026</span>
+        </div>
+        <ul class="cl-items">
+          <li class="cl-item"><span class="cl-tag new">جديد</span><span><strong>تاب «⚠️ تصحيح»:</strong> أوردر اتسجّل <code>Delivered</code> بالغلط بيرجع <code>Shipped</code> (والطرد يرجع مع المندوب · <code>package_whereabouts_s1 = Courier</code>). مفيش نافذة زمنية. الـ Worker هو اللي بيحكم على الأهلية: S1 = Delivered · S2 فاضي · مفيش مرتجع مفتوح · <b>مفيش تحصيل متسجّل (رفض تام)</b> · التسليم من الأداة (مش بوسطة) · مش شو روم.</span></li>
+          <li class="cl-item"><span class="cl-tag new">جديد</span><span>لو المندوب اتغيّر وقت التسليم عن مندوب الشحن بتظهر نافذة فيها المندوبين الاتنين وتختار. صف التصحيح بيتسجّل <code>flow='correction'</code> وأداة التحصيل بتشيل الأوردر من «تسليمات اليوم».</span></li>
+          <li class="cl-item"><span class="cl-tag change">تغيير</span><span>يحتاج Worker <code>4.10.0</code> (<code>orderStatus.min</code>) — 🔴 انشر Worker التحصيل <code>3.29.1</code> الأول ثم Order-Status-Updater ثم الصفحة. ⚠️ ما اتجرّبش على شوبيفاي حقيقية.</span></li>
+        </ul>
+      </div>
+
+      <div class="cl-version-block">
+        <div class="cl-version-row">
+          <span class="cl-ver-badge old">v2.17.0</span>
           <span class="cl-ver-date">25-11-2026</span>
         </div>
         <ul class="cl-items">
@@ -1342,11 +1363,13 @@ body.col-resizing{cursor:col-resize;user-select:none;}
 <div class="main-tabs-bar">
   <button class="main-tab-btn active" id="tabMain" onclick="switchMainTab('main')">📦 تحديث الأوردرات</button>
   <button class="main-tab-btn" id="tabShow" onclick="switchMainTab('showroom')">🏬 الشو روم</button>
+  <button class="main-tab-btn" id="tabCorr" onclick="switchMainTab('correction')">⚠️ تصحيح</button>
   <button class="main-tab-btn" id="tabLog" onclick="switchMainTab('log')">📜 سجل العمليات</button>
 </div>
 
 <div class="tab-panel active" id="panelMain">
 <div class="showroom-banner" id="showroomBanner" hidden><span>🏬</span><span><b>مسار الشو روم — استثناء:</b> أوردر Ready (S1) لشو روم بيتحدّث لـ Delivered أو Returned مباشرة بعد Fulfillment — من غير Shipped. الأوردرات العادية من تاب «تحديث الأوردرات».</span></div>
+<div class="showroom-banner corr-banner" id="correctionBanner" hidden><span>⚠️</span><span><b>تصحيح استثنائي:</b> أوردر اتسجّل <b>Delivered</b> بالغلط ← بيرجع <b>Shipped</b> (والطرد يرجع مع المندوب). مرفوض لو الأوردر اتحصّل في أداة التحصيل، أو عليه دورة استرجاع/استبدال، أو اتسلّم من بوسطة/الشو روم. مفيش رجوع من الأداة.</span></div>
 <div class="osu" id="osuFrame">
 <div class="osu-stack">
 
@@ -1424,6 +1447,9 @@ body.col-resizing{cursor:col-resize;user-select:none;}
 </div>
 </div>
 </div>
+
+<!-- نافذة اختيار المندوب (تاب التصحيح) — لما المندوب وقت التسليم غير مندوب الشحن -->
+<div class="osu-ovl" id="corrCourierOvl"><div class="osu-modal" id="corrCourierModal"></div></div>
 
 <!-- نافذة سبب المراجعة (عمود «المراجعة» في جدول الأوردرات) -->
 <div class="osu-ovl" id="ordFlagOvl" onclick="if(event.target===this)closeOrderFlags()"><div class="osu-modal" id="ordFlagModal"></div></div>
@@ -1686,6 +1712,16 @@ const TRANSITION_RULES = {
 // الفحص هنا للتغذية الفورية بس — الـ Worker هو المرجع (بيعيد قراءة الأوردر ويرفض غير المؤهل).
 // ⚠️ مش جدول انتقالات تالت: ده شرط واحد (Ready + S2 فاضي + شو روم) مكرّر من الـ Worker (showroomIneligibility).
 const SHOWROOM_LABELS = ['Delivered', 'Returned'];
+// ─── §TOOL-JS::correction (v2.19.0) ───
+// تاب «⚠️ تصحيح»: Delivered ← Shipped (حالة خطأ أولى — ممكن تتزوّد حالات لاحقًا). مسار مستقل بـ flow:'correction'
+// والـ Worker هو اللي بيحكم على الأهلية (correction_check) — الواجهة بتعرض الحكم بس. مش جدول انتقالات تالت.
+const CORRECTION_LABELS = ['Shipped'];
+// الإعداد الفعّال للحالة: في التصحيح المندوب مش مطلوب (بيفضل زي ما هو أو بيتختار وقت التعارض) ومفيش S2.
+function cfgOf(label) {
+  const c = TARGET_LABELS[label];
+  if (!c) return c;
+  return flowMode === 'correction' ? { ...c, icon: '⚠️', color: 'c-red', needsCourier: false, hasS2: false } : c;
+}
 const SHOWROOM_COURIER = 'Showroom';
 function isShowroomVal(v) { return String(v || '').toLowerCase().replace(/[\s_\-]+/g, '') === 'showroom'; }
 function showroomWhy(i) {
@@ -1696,7 +1732,14 @@ function showroomWhy(i) {
   if (!isShowroomVal(i.courier)) return `المندوب "${i.courier || 'فارغ'}" — لازم Showroom`;
   return null;
 }
-function displayLabel(label) { return flowMode === 'showroom' ? `Shipped + ${label}` : label; }
+// v2.19.0 — حكم التصحيح: فحص فوري على S1 + حكم الـ Worker (corr) لو وصل. null = مؤهل أو لسه بيتفحص.
+function correctionWhy(i) {
+  if (!i || i.s1 === undefined) return null;
+  if ((i.s1 || '').trim() !== 'Delivered') return `الحالة "${i.s1 || 'فارغ'}" — التصحيح لأوردر Delivered بس`;
+  if (i.corr && !i.corr.eligible) return i.corr.why || 'مش مؤهل للتصحيح';
+  return null;
+}
+function displayLabel(label) { return flowMode === 'showroom' ? `Shipped + ${label}` : flowMode === 'correction' ? `تصحيح: Delivered → ${label}` : label; }
 
 const STATUS_PILL = {
   'New Order': 'p-mute', 'Confirmed': 'p-accent', 'WhatsApp-Confirmed': 'p-amber',
@@ -1715,7 +1758,8 @@ const NO_COURIER_LABEL = 'بدون مندوب';
 // ─── §TOOL-JS::state ───
 let currentTargetLabel = '';
 // v2.17.0 — مسار الشو روم: 'normal' (التاب العادي) | 'showroom'. القايمة واحدة مشتركة، فالتبديل بيمسحها (بتأكيد).
-let flowMode = 'normal';
+let flowMode = 'normal';   // 'normal' | 'showroom' | 'correction' (v2.19.0)
+const corrCourier = {};   // orderId → المندوب اللي الموظف اختاره (لما المندوب وقت التسليم ≠ وقت الشحن)
 let step1Open = true;    // true = عارض شبكة الاختيار، false = عارض البادج المؤكَّد (بند 2)
 let currentCourier     = '';
 let courierConfirmed   = false;  // §TOOL-JS::chooseCourier — بند 3: تأكيد صريح دايماً، مفيش تلقائي أبداً
@@ -1746,7 +1790,7 @@ function snapshotOrders() { return orders.slice().sort().join(','); }
 
 // ─── §TOOL-JS::resolution (mirrors Worker resolveSpecifier + isTransitionValid) ───
 function clientResolveSpecifier(targetLabel, s1, s2) {
-  const cfg = TARGET_LABELS[targetLabel];
+  const cfg = cfgOf(targetLabel);
   if (!cfg) return null;
   if (!cfg.hasS2) return targetLabel;
   const s2v = (s2 || '').trim();
@@ -1767,6 +1811,7 @@ function orderIsBlocked(id) {
   if (st.isCancelled) return true;
   if (st.s1 === undefined || !currentTargetLabel) return false;
   if (flowMode === 'showroom') return !!showroomWhy(st);   // v2.17.0
+  if (flowMode === 'correction') return !!correctionWhy(st);   // v2.19.0
   const spec = clientResolveSpecifier(currentTargetLabel, st.s1, st.s2);
   return !spec || !isTransitionValid(spec, st.s1, st.s2);
 }
@@ -1922,7 +1967,7 @@ let logLoaded = false;
 // بتأكيد لو فيها أوردرات (مش بنسيب أوردر عادي يتبعت بقواعد الشو روم أو العكس).
 function switchMainTab(tab) {
   const isLog = tab === 'log';
-  const wantMode = tab === 'showroom' ? 'showroom' : 'normal';
+  const wantMode = tab === 'showroom' ? 'showroom' : tab === 'correction' ? 'correction' : 'normal';
   if (!isLog && wantMode !== flowMode) {
     if (isUpdating) { showToast('التحديث شغّال — استنى لحد ما يخلص', 'warning'); return; }
     const go = () => { flowMode = wantMode; resetWorkspace(); applyFlowModeUI(); switchMainTab(tab); };
@@ -1934,10 +1979,12 @@ function switchMainTab(tab) {
   const isMain = !isLog;
   document.getElementById('tabMain').classList.toggle('active', isMain && flowMode === 'normal');
   document.getElementById('tabShow').classList.toggle('active', isMain && flowMode === 'showroom');
+  document.getElementById('tabCorr').classList.toggle('active', isMain && flowMode === 'correction');
   document.getElementById('tabLog') .classList.toggle('active', isLog);
   document.getElementById('panelMain').classList.toggle('active', isMain);
   document.getElementById('panelLog') .classList.toggle('active', isLog);
   document.getElementById('showroomBanner').hidden = !(isMain && flowMode === 'showroom');
+  document.getElementById('correctionBanner').hidden = !(isMain && flowMode === 'correction');
   if (isMain) focusScan();
   else if (!logLoaded) { loadLogFilterLists(); fetchLog(); }
 }
@@ -2000,8 +2047,11 @@ function renderTargetGrid() {
   // v2.17.0 — تاب الشو روم: زرارين بس (Shipped+Delivered · Shipped+Returned) بنفس ألوان الحالتين
   const entries = flowMode === 'showroom'
     ? Object.entries(TARGET_LABELS).filter(([l]) => SHOWROOM_LABELS.includes(l))
-    : Object.entries(TARGET_LABELS);
+    : flowMode === 'correction'
+      ? Object.entries(TARGET_LABELS).filter(([l]) => CORRECTION_LABELS.includes(l)).map(([l, c]) => [l, cfgOf(l)])
+      : Object.entries(TARGET_LABELS);
   grid.classList.toggle('two', flowMode === 'showroom');
+  grid.classList.toggle('one', flowMode === 'correction');
   grid.innerHTML = entries.map(([label, s]) =>
     `<button class="status-btn ${s.color} ${label === currentTargetLabel ? 'active' : ''}" data-label="${label}" onclick="selectTargetLabel('${label}')">
        <span class="ico">${s.icon}</span>${displayLabel(label)}
@@ -2017,7 +2067,7 @@ function renderStep1Body() {
   const step = document.getElementById('wizStep1');
   const hdr  = document.getElementById('wizStep1Hdr');
   const body = document.getElementById('wizStep1Body');
-  const cfg  = TARGET_LABELS[currentTargetLabel];
+  const cfg  = cfgOf(currentTargetLabel);
   if (!cfg) {
     step.className = 'wiz-step';
     hdr.innerHTML = '<div class="wiz-step-title"><span class="wiz-step-num">1</span> الحالة المستهدفة</div>';
@@ -2035,7 +2085,7 @@ function renderStep1Body() {
 
 function setFlow(on) { document.getElementById('osuFlow').classList.toggle('on', !!on); }
 function applyTheme() {
-  const cfg = TARGET_LABELS[currentTargetLabel];
+  const cfg = cfgOf(currentTargetLabel);
   document.getElementById('osuFrame').className = 'osu' + (cfg ? ' ' + cfg.color : '');
 }
 
@@ -2048,7 +2098,7 @@ function selectTargetLabel(label) {
   const had = orders.length;
   currentTargetLabel = label;
   step1Open = false;
-  const keepCourier = flowMode !== 'showroom' && TARGET_LABELS[label].needsCourier && courierConfirmed && !!currentCourier;
+  const keepCourier = flowMode === 'normal' && TARGET_LABELS[label].needsCourier && courierConfirmed && !!currentCourier;
   if (!keepCourier) { currentCourier = ''; courierConfirmed = false; courierConfirmedOrderSnapshot = ''; }
   courierPickerForced = false;
   step3ListOpen = false;
@@ -2105,7 +2155,7 @@ async function ensureCourierList(force = false) {
 }
 
 function refreshAltSearchVisibility() {
-  const cfg = TARGET_LABELS[currentTargetLabel];
+  const cfg = cfgOf(currentTargetLabel);
   const sr = flowMode === 'showroom';
   const show = !!cfg && cfg.needsCourier && !sr;
   document.getElementById('altSearchToggle').style.display = show ? 'block' : 'none';
@@ -2137,7 +2187,7 @@ async function toggleAltSearch() {
 // «بدون مندوب» بتظهر بس مقفولة (مينفعش مندوب نهائي). والخطوة كلها مخفية لحد ما يبقى فيه أوردرات.
 function renderCourierStep() {
   const step = document.getElementById('wizStep3');
-  const cfg  = TARGET_LABELS[currentTargetLabel];
+  const cfg  = cfgOf(currentTargetLabel);
   const hdr  = document.getElementById('wizStep3Hdr');
   const body = document.getElementById('wizStep3Body');
 
@@ -2321,16 +2371,16 @@ function chooseCourier(courier) {
 }
 
 // ─── §TOOL-JS::updateActionState (v2.14.0) ───
-function statusColorClass(label) { return TARGET_LABELS[label]?.color || ''; }
+function statusColorClass(label) { return cfgOf(label)?.color || ''; }
 function ordWord(n) { return n === 1 ? 'أوردر' : n === 2 ? 'أوردرين' : (n >= 3 && n <= 10) ? 'أوردرات' : 'أوردر'; }
 
 function updateActionState() {
-  const cfg = TARGET_LABELS[currentTargetLabel];
+  const cfg = cfgOf(currentTargetLabel);
   const n = orders.length;
   // v4.1.0/v4.3.0 — سبب الإلغاء/الإرجاع إلزامي بس للأوردرات اللي هتتحل S1 (والمسجّل مسبقًا بيعدّي)
   const allReasonsSet = !orders.some(id => orderReasonMissing(id));
   // v2.14.0 — الزرار **مقفول** طول ما فيه أوردر لسه بيتفحص، أو غير مطابق، أو مدخل مرفوض في الصندوق الأحمر
-  const pending = orders.some(id => { const i = orderInfo[id]; return !i || (i.s1 === undefined && !i.unknown); });
+  const pending = orders.some(id => { const i = orderInfo[id]; return !i || (i.s1 === undefined && !i.unknown) || (flowMode === 'correction' && !i.unknown && i.s1 !== undefined && i.corr === undefined && !i.corrErr); });
   const blocked = orders.some(orderIsBlocked);
   const ok = !!cfg && n > 0 && (!cfg.needsCourier || (courierConfirmed && !!currentCourier)) && allReasonsSet && !pending && !blocked && !entryFails.length && !isUpdating;
 
@@ -2540,6 +2590,17 @@ async function hydrateOrders(ids) {
         orderInfo[id] = { ...(orderInfo[id] || {}), ...st, unknown: false };
         if (orders.includes(id) && orderIsBlocked(id)) anyBad = true;
       }
+      // v2.19.0 — تاب التصحيح: حكم الـ Worker (D1 + المرتجعات المفتوحة) لكل أوردر. الفشل = الأوردر محظور بسببه.
+      if (flowMode === 'correction') {
+        const ids2 = [...got];
+        try {
+          const cd = await apiPost('correction_check', { orderIds: ids2 });
+          for (const id of ids2) orderInfo[id] = { ...(orderInfo[id] || {}), corr: (cd.results || {})[id] || { eligible: false, why: 'الـ Worker ما رجّعش حكم' } };
+        } catch (e) {
+          for (const id of ids2) orderInfo[id] = { ...(orderInfo[id] || {}), corr: { eligible: false, why: `تعذّر فحص الأهلية: ${e.message}` }, corrErr: true };
+          showToast(`تعذّر فحص أهلية التصحيح: ${e.message}`, 'error', 6000);
+        }
+      }
       // 🟠 v4.5.0 — الـ IDs اللي شوبيفاي **ما رجّعتهاش**. قبل كده كانت بتتجاهل
       // خالص: الصف يظهر بـ #— بلا أي بادج، و orderIsBlocked ترجّع false (لأن
       // s1 === undefined)، فيعدّي على "تحديث الكل" ويرجع "الأوردر غير موجود".
@@ -2645,6 +2706,10 @@ function orderFlags(id) {
     f.push({ k: 'bad', t: 'كود مش أوردر معروف', d: 'مفيش أوردر بالكود ده على شوبيفاي', a: 'غالبًا لاصقة غلط (باركود منتج · AWB بوسطة · لاصقة قديمة). احذفه من القايمة.' });
   } else if (info.isCancelled) {
     f.push({ k: 'bad', t: 'ملغي على شوبيفاي', d: 'cancelledAt / S1 = Cancelled', a: 'الأوردر الملغي مينفعش يتحدّث. احذفه من القايمة.' });
+  } else if (info.s1 !== undefined && flowMode === 'correction') {
+    const why = correctionWhy(info);
+    if (why) f.push({ k: 'bad', t: 'مش مؤهل للتصحيح', d: why, a: 'التصحيح لأوردر Delivered اتسلّم من الأداة، بلا تحصيل ولا دورة استرجاع/استبدال. احذفه من القايمة.' });
+    else if (info.corr && info.corr.needsChoice && !corrCourier[id]) f.push({ k: 'warn', t: 'مندوبين مختلفين', d: `اتشحن بـ ${info.corr.courierAtShip} واتسلّم بـ ${info.corr.courier}`, a: 'هتختار المندوب في نافذة قبل التحديث.' });
   } else if (info.s1 !== undefined && currentTargetLabel && flowMode === 'showroom') {
     const why = showroomWhy(info);
     if (why) f.push({ k: 'bad', t: 'مش مؤهل لمسار الشو روم', d: why, a: 'مسار الشو روم لأوردر Ready · Show_Room · Showroom بس (S1). احذفه من القايمة أو حدّثه من تاب «تحديث الأوردرات».' });
@@ -2835,7 +2900,7 @@ function renderOrders(flashId) {
 // ─── §TOOL-JS::startUpdate ───
 function startUpdate() {
   if (isUpdating) return;
-  const cfg = TARGET_LABELS[currentTargetLabel];
+  const cfg = cfgOf(currentTargetLabel);
   if (!cfg) { showToast('اختر الحالة المستهدفة أولاً', 'warning'); return; }
   if (cfg.needsCourier && (!courierConfirmed || !currentCourier)) { showToast('أكّد المندوب أولاً', 'warning'); return; }
   if (cfg.needsCourier && currentCourier === NO_COURIER_LABEL) { showToast('🚫 "بدون مندوب" مينفعش يتأكد كمندوب نهائي', 'warning'); return; }
@@ -2885,6 +2950,12 @@ function startUpdate() {
     return;
   }
 
+  // v2.19.0 — تاب التصحيح: أوردر المندوب وقت التسليم ≠ مندوب الشحن → الموظف يختار (نافذة)
+  if (flowMode === 'correction') {
+    const need = orders.filter(id => orderInfo[id]?.corr?.needsChoice && !corrCourier[id]);
+    if (need.length) { openCorrCourierModal(need); return; }
+  }
+
   // v2.17.0 — نافذة تأكيد التحديث بنفس لغة ملخص التحديث ونافذة تأكيد المندوب:
   //    سطر ميتا (الحالة · العدد) + بلاطات (S1/S2) + صورة المندوب واسمه.
   const n = orders.length;
@@ -2897,6 +2968,7 @@ function startUpdate() {
   const html = `
     <div class="cfm ${cfg.color}">
       <span class="st-chip">${cfg.icon || ''} ${escHtml(displayLabel(currentTargetLabel))}</span>
+      ${flowMode === 'correction' ? `<div style="font-size:12.5px;font-weight:700;color:var(--red);margin:4px 0 8px">⚠️ تصحيح استثنائي — Delivered ← Shipped (والطرد يرجع مع المندوب). مفيش رجوع من الأداة.${orders.filter(id => orderInfo[id]?.corr?.needsChoice).length ? `<br>🛵 مندوب متغيّر في ${orders.filter(id => orderInfo[id]?.corr?.needsChoice).length.toLocaleString('en-US')} أوردر (حسب اختيارك).` : ''}</div>` : ''}
       ${flowMode === 'showroom' ? '<div style="font-size:12px;font-weight:700;color:var(--amber);margin:4px 0 8px">🏬 مسار الشو روم — Fulfillment على شوبيفاي ثم الحالة (بدون Shipped)</div>' : ''}
       <div class="cfm-count">
         <span class="cnt-badge">${n.toLocaleString('en-US')}</span>
@@ -2912,6 +2984,35 @@ function startUpdate() {
   showConfirm(html, doStartUpdate, { okText: 'تأكيد التحديث', html: true });
   if (cfg.needsCourier) ensureCourierPhotos([currentCourier]);
 }
+
+// ─── §TOOL-JS::corrCourierModal (v2.19.0) ───
+// أوردر اتشحن بمندوب واتسلّم بمندوب تاني: نافذة فيها المندوبين الاتنين والموظف يختار (الافتراضي: مفيش اختيار — لازم يضغط).
+function openCorrCourierModal(ids) {
+  const rows = ids.map(id => {
+    const i = orderInfo[id] || {}, c = i.corr || {};
+    const opt = (name, tag) => `<label class="corr-opt">
+        <input type="radio" name="cc-${escAttr(id)}" value="${escAttr(name)}" onchange="corrPick('${escJsAttr(id)}', this.value)" ${corrCourier[id] === name ? 'checked' : ''}>
+        ${cAvatar(name, 40)}<span>${escHtml(name)}<small>${tag}</small></span></label>`;
+    return `<div class="corr-row"><div class="ttl">${orderLink(i.name, id)}</div>
+      <div class="corr-opts">${opt(c.courierAtShip, 'مندوب الشحن (آخر Shipped)')}${opt(c.courier, 'مندوب التسليم (الحالي على الأوردر)')}</div></div>`;
+  }).join('');
+  ensureCourierPhotos(ids.flatMap(id => [orderInfo[id]?.corr?.courier, orderInfo[id]?.corr?.courierAtShip]).filter(Boolean));
+  document.getElementById('corrCourierModal').innerHTML = `
+    <div class="osu-m-hdr"><span>🛵 اختار المندوب</span><span class="sp"></span><button class="modal-close-x" onclick="closeCorrCourierModal()">✕</button></div>
+    <div class="osu-m-body">
+      <div class="wiz-note">الأوردرات دي اتشحنت بمندوب واتسلّمت بمندوب تاني. اختار المندوب اللي الأوردر هيرجع عليه:</div>${rows}
+    </div>
+    <div class="osu-m-ftr"><button class="btn-sm" id="corrCcOk" onclick="corrCourierOk()" disabled>تأكيد الاختيار</button><button class="btn-sm" onclick="closeCorrCourierModal()">إلغاء</button></div>`;
+  document.getElementById('corrCourierOvl').classList.add('open');
+  corrCourierSync();
+}
+function corrPick(id, name) { corrCourier[id] = name; corrCourierSync(); }
+function corrCourierSync() {
+  const left = orders.filter(id => orderInfo[id]?.corr?.needsChoice && !corrCourier[id]);
+  const b = document.getElementById('corrCcOk'); if (b) b.disabled = left.length > 0;
+}
+function closeCorrCourierModal() { document.getElementById('corrCourierOvl').classList.remove('open'); renderOrders(); }
+function corrCourierOk() { closeCorrCourierModal(); startUpdate(); }
 
 // ─── §TOOL-JS::updateLock — v4.5.0 🔴 ───
 // القايمة كانت بتتقرا **حية** جوّه اللوب (`orders.slice(i, i+CHUNK)`)، و4 نقط
@@ -2936,7 +3037,7 @@ async function doStartUpdate() {
   setUpdateLock(true);
   // 🔒 لقطة القايمة — كل اللوب بيشتغل عليها هي، مش على `orders` الحية
   const batchOrders = orders.slice();
-  const cfg = TARGET_LABELS[currentTargetLabel];
+  const cfg = cfgOf(currentTargetLabel);
   const needsReason = needsReasonFor(currentTargetLabel);   // v4.0.0
   const btn = document.getElementById('updateBtn');
   btn.disabled = true; btn.textContent = '⏳ جاري التحديث...';
@@ -2967,6 +3068,10 @@ async function doStartUpdate() {
         employee:    currentEmployee?.username || '',
       };
       if (flowMode === 'showroom') body.flow = 'showroom';   // v2.17.0 — الـ Worker بيحكم على الأهلية بنفسه
+      if (flowMode === 'correction') {                          // v2.19.0 — الـ Worker بيحكم على الأهلية بنفسه
+        body.flow = 'correction';
+        body.couriers = Object.fromEntries(chunk.filter(id => corrCourier[id]).map(id => [id, corrCourier[id]]));
+      }
       // سبب الإلغاء/الإرجاع لكل أوردر في الدفعة الحالية — needsReason هنا على
       // مستوى targetLabel بس (زي الـ Worker). أوردرات Returned اللي هتتحل S2
       // مالهاش select في الجدول أصلاً (v4.1.0)، فـ orderReasons[id] فاضي طبيعي
@@ -3025,7 +3130,8 @@ async function doStartUpdate() {
     targetLabel: currentTargetLabel,
     courier: batchCourier,
     okCount, warnCount, errCount,
-    printableIds: succeeded,
+    printableIds: flowMode === 'correction' ? [] : succeeded,   // v2.19.0 — مفيش مانفيست على تصحيح
+    correction: flowMode === 'correction',
     anyUnlogged, batchError,
   });
 }
@@ -3036,7 +3142,7 @@ async function doStartUpdate() {
 // أحمر صريح يقول للموظف يراجع التفاصيل.
 let summaryState = { printableIds: [], courier: '', targetLabel: '' };
 
-function showUpdateSummary({ targetLabel, courier, okCount, warnCount, errCount, printableIds, anyUnlogged, batchError }) {
+function showUpdateSummary({ targetLabel, courier, okCount, warnCount, errCount, printableIds, anyUnlogged, batchError, correction }) {
   summaryState = { printableIds: printableIds || [], courier, targetLabel };
 
   const total = okCount + warnCount + errCount;
@@ -3050,7 +3156,7 @@ function showUpdateSummary({ targetLabel, courier, okCount, warnCount, errCount,
 
   const labelCfg = TARGET_LABELS[targetLabel];
   document.getElementById('sumModalMeta').innerHTML =
-    `<span>الحالة المستهدفة: <b>${labelCfg?.icon || ''} ${targetLabel}</b></span>` +
+    `<span>الحالة المستهدفة: <b>${correction ? '⚠️ تصحيح: Delivered → ' + targetLabel : (labelCfg?.icon || '') + ' ' + targetLabel}</b></span>` +
     (courier ? `<span>·</span><span>المندوب: <b>🛵 ${courier}</b></span>` : '') +
     `<span>·</span><span>إجمالي الأوردرات: <b>${total.toLocaleString('en-US')}</b></span>`;
 
@@ -3127,13 +3233,14 @@ function summaryOpenLog() {
 function summaryStartFresh() {
   closeUpdateSummary();
   resetWorkspace();
-  switchMainTab(flowMode === 'showroom' ? 'showroom' : 'main');
+  switchMainTab(flowMode === 'showroom' ? 'showroom' : flowMode === 'correction' ? 'correction' : 'main');
   focusScan();
 }
 
 // v2.17.0 — إعادة ضبط كاملة لمساحة الشغل (القايمة + الحالة + المندوب + الفلاتر) — مشتركة بين «تسجيل أوردرات جديدة» وتبديل التاب.
 function resetWorkspace() {
   orders = [];
+  Object.keys(corrCourier).forEach(k => delete corrCourier[k]);
   orderReasons = {};   // v4.0.0
   Object.keys(orderInfo).forEach(k => delete orderInfo[k]);
   currentTargetLabel = '';
@@ -3167,6 +3274,7 @@ let csmResults = [];
 
 function applyFlowModeUI() {
   document.getElementById('showroomBanner').hidden = flowMode !== 'showroom';
+  document.getElementById('correctionBanner').hidden = flowMode !== 'correction';
 }
 
 // v2.17.0 — قايمة أوردرات الشو روم المؤهلة (Ready · Show_Room · Showroom · S1) في نفس نافذة «أوردرات المندوب».

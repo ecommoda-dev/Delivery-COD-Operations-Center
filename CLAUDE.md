@@ -2,7 +2,7 @@
 
 # مركز عمليات الشحن والتحصيل — Delivery COD Operations Center (`Delivery-COD-Operations-Center`)
 
-![version](https://img.shields.io/badge/version-v2.16.0-blue)
+![version](https://img.shields.io/badge/version-v2.19.0-blue)
 
 **بتعمل إيه:** هب واحد لمحطة الشحن والتحصيل. الموظف بيدخل **مرة واحدة**،
 وبيشوف طوابير الشحن: اللي **جاهز يخرج**، واللي **خرج ولسه بلا نتيجة** —
@@ -76,6 +76,14 @@
 
 > 🔄 **أسماء قديمة في الملف ده (تاريخية):** قبل المرحلة ٣/٤ (هب المخزن v1.45.0 · هب الشحن v1.49.0) كان فيه `shared/shell.js` و`shared/shell.css` والبادئات `woc*`/`dco*`. دلوقتي:
 > `shell.js` ← **`core.js`** (المشترك) + **`hub-config.js`** (`ECO_WORKERS` · `TOOL_VERSION` · مفاتيح الجلسة والسر) + **`dco-rules.js`**، و`shell.css` ← **`core.css`** (المشترك) + **`hub.css`** (ألوان الهب)، والبادئات ← **`eco*`** / `eco-` (`wocApi`←`ecoApi` · `WOC_WORKERS`/`DCO_WORKERS`←`ECO_WORKERS` · `.woc-*`/`.dco-*`←`.eco-*`). **قيم مفاتيح التخزين ما اتغيّرتش** (`woc_session` · `dco_session` · `*_worker_secret`). أي نص تحت بيقول «في الـ shell» معناه الملف المناسب من دول.
+
+## ⚠️ تمريرة v2.19.0 — تاب «تصحيح» في «تحديث حالة الأوردرات»: Delivered ← Shipped (طلب أحمد 29-11-2026)
+
+- الـ Worker `order-status-updater-worker` **4.10.0** · `ECO_WORKERS.orderStatus.min` → **`4.10.0`** · `TOOL_VERSION` → `v2.19.0`. **ترتيب النشر: `cod-payment-center-worker` 3.29.1 الأول ← Order-Status-Updater 4.10.0 ← الصفحة.** التفاصيل في `CLAUDE.md` بتاع `Order-Status-Updater` (قسم v4.10.0).
+- **الصفحة (`Order-Status-Updater.html`):** تاب رابع «⚠️ تصحيح» على نفس الإطار (`flowMode='correction'` · `cfgOf()` بيدّي إعداد فعّال: بلا مندوب/S2 ولون أحمر) — زرار حالة واحد «تصحيح: Delivered → Shipped» وبانر أحمر. بعد كل إضافة `correction_check` بيجيب حكم الـ Worker (عمود «المراجعة» بيقول السبب) وزرار التحديث مقفول لحد ما المحظور يتحذف. **نافذة اختيار المندوب** لو المندوب وقت التسليم ≠ مندوب الشحن (بلا اختيار افتراضي) ← `couriers:{id:name}` في الـ payload. مفيش مانفيست بعد التصحيح. تبديل التاب والقايمة مليانة = تأكيد «هتتمسح».
+- 🔴 **قرارات أحمد:** بلا نافذة زمنية · رفض تام لو اتحصّل · الشو روم مرفوض (تصحيحه لـ Ready مؤجّل) · لكل الموظفين بلا صلاحية. `TRANSITION_*` ما اتلمستش (مفيش جدول تالت).
+- 🔗 **أداة التحصيل:** `§TODAY-IMPORT` بقى بيستبعد الأوردر اللي ليه صف `extra.flow='correction'` أحدث من Delivered.
+- ✅ الفحص: `docs/correction-check.mjs` **35** (متصفح فعلي + Worker وهمي + لقطات `SHOTS=dir`) · showroom 43 · rules 90 · order-status-log 114 · tools 210 + فشل واحد قديم (`Bosta-Webhook-Status-Receiver` «تابات الأداة»). ⚠️ **ما اتجرّبش على شوبيفاي/D1 حقيقيين.** ملحوظة: الفحوصات محتاجة `playwright` (ESM بيدوّر عليه في `node_modules`).
 
 ## ✂️ تمريرة v2.18.0 — «التسليم الجزئي»: حذف كمية معيّنة + SKU كبير + صورة fullscreen (طلب أحمد 25-11-2026)
 
