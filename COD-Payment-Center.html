@@ -124,8 +124,19 @@
 .not-configured-banner { background:var(--amber-light); border:1px solid var(--amber-border); border-radius:var(--radius-sm); padding:9px 13px; font-size:12px; color:var(--amber); margin-bottom:16px; display:none; }
 .not-configured-banner.show { display:block; }
 
-.stats-bar { display:none; gap:8px; margin-bottom:16px; flex-wrap:wrap; }
-.stats-bar.show { display:flex; }
+.stats-bar { display:none; margin-bottom:16px; }
+.stats-bar.show { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); overflow:hidden; box-shadow:var(--shadow); }
+.sk { display:flex; align-items:center; gap:12px; padding:12px 16px; border-inline-start:1px solid var(--border); min-width:0; }
+.sk:first-child { border-inline-start:0; }
+.sk .ico { flex:0 0 38px; width:38px; height:38px; border-radius:10px; display:grid; place-items:center; font-size:18px; background:var(--surface-2); }
+.sk .tx { display:flex; flex-direction:column; gap:1px; min-width:0; }
+.sk .stat-lbl { order:-1; margin:0; font-size:11.5px; font-weight:700; color:var(--text-secondary); text-transform:none; letter-spacing:0; white-space:nowrap; }
+.sk .stat-val { font-size:22px; font-weight:800; line-height:1.15; direction:ltr; text-align:right; }
+.sk.cnt .ico { background:var(--amber-light); } .sk.col .ico { background:var(--green-light); } .sk.ref .ico { background:var(--red-light); } .sk.shp .ico { background:var(--purple-light); }
+.sk.net { background:var(--accent-light); } .sk.net .ico { background:var(--accent); color:var(--on-accent); }
+.sk.net[data-sign="pos"] { background:var(--green-light); } .sk.net[data-sign="pos"] .ico { background:var(--green); }
+.sk.net[data-sign="neg"] { background:var(--red-light); } .sk.net[data-sign="neg"] .ico { background:var(--red); }
+@media (max-width:820px) { .stats-bar.show { grid-template-columns:repeat(2,minmax(0,1fr)); } .sk:nth-child(3) { border-inline-start:0; } .sk:nth-child(n+3) { border-top:1px solid var(--border); } .sk:last-child { grid-column:1 / -1; } .sk { padding:10px 12px; gap:9px; } .sk .stat-val { font-size:19px; } }
 .stat-chip { flex:1; min-width:80px; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-sm); padding:10px 12px; text-align:center; box-shadow:var(--shadow); }
 .stat-chip-highlight { border:2px solid var(--border-strong); background:var(--surface); box-shadow:var(--shadow-md); padding:12px 14px; position:relative; }
 .stat-chip-highlight .stat-val { font-size:22px; }
@@ -189,7 +200,8 @@
 .result-title  { font-weight:700; margin-bottom:3px; }
 .result-detail { font-size:11px; opacity:.8; font-family:var(--font-mono); }
 
-.pay-methods-card { display:none; margin-bottom:16px; }
+.pay-methods-card { display:none; margin-bottom:10px; }
+.pay-methods-card .card-body { padding:8px 12px 10px; }
 .pay-methods-card.show { display:block; }
 
 .extra-shipping-section { background:var(--orange-light); border:1px solid var(--orange-border); border-radius:var(--radius-sm); padding:10px 12px; margin-bottom:12px; }
@@ -250,15 +262,24 @@
 .entry-card-body { padding:12px 16px; }
 .entry-card-body .entry-bar { margin-bottom:0; }
 .courier-card .card-body { padding:12px 16px; }
-.courier-chips { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
-.courier-chip { display:inline-flex; align-items:center; gap:6px; min-height:40px; padding:8px 14px; border-radius:10px; border:1px solid var(--border-strong); background:var(--surface); color:var(--text-primary); font-family:inherit; font-size:13px; font-weight:600; cursor:pointer; transition:border-color .15s, background .15s; }
-.courier-chip:hover:not(:disabled) { border-color:var(--accent); }
-.courier-chip.sys { border-style:dashed; }
-.courier-chip.on { background:var(--accent); border-color:var(--accent); color:var(--on-accent); }
-.courier-chip:disabled { opacity:.38; cursor:not-allowed; }
+.courier-head { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px; }
+.courier-title { display:flex; align-items:center; gap:8px; font-size:14px; font-weight:800; }
+.courier-title .ct-ico { width:28px; height:28px; border-radius:8px; display:grid; place-items:center; background:var(--teal-light); font-size:15px; }
+.courier-state { display:inline-flex; align-items:center; border-radius:999px; padding:3px 11px; font-size:12px; font-weight:800; border:1.5px solid var(--amber-border); background:var(--amber-light); color:var(--amber-dark); }
+.courier-state.ok { background:var(--green-light); border-color:var(--green-border); color:var(--green-dark); }
+.courier-chips { display:grid; grid-template-columns:repeat(auto-fill,minmax(190px,1fr)); gap:10px; align-items:stretch; }
+.courier-chip { display:flex; align-items:center; gap:10px; min-width:0; min-height:58px; padding:8px 12px; border-radius:14px; border:2px solid var(--border-strong); background:var(--surface); color:var(--text-primary); font-family:inherit; font-size:14px; font-weight:800; text-align:start; cursor:pointer; transition:border-color .15s, background .15s; overflow-wrap:anywhere; }
+.courier-chip:hover:not(:disabled) { border-color:var(--accent); background:var(--accent-light); }
+.courier-chip.sys { border-style:dashed; background:var(--surface-2); }
+.courier-chip.on { background:var(--accent-light); border-color:var(--accent); color:var(--accent-dark); box-shadow:0 0 0 3px rgba(37,99,235,.12); }
+.courier-chip:disabled { opacity:.4; cursor:not-allowed; }
 .courier-chip.on:disabled { opacity:1; cursor:default; }
-.courier-lnk { min-height:40px; padding:0 14px; border-radius:10px; border:1px solid currentColor; background:transparent; color:var(--accent); font-family:inherit; font-size:13px; font-weight:600; cursor:pointer; }
-.courier-lnk.bad { color:var(--red); }
+.courier-chip .av { --s:40px; width:var(--s); height:var(--s); border-radius:50%; overflow:hidden; flex-shrink:0; display:inline-flex; background:#9ca3af; border:2px solid var(--surface); box-shadow:0 0 0 1.5px var(--border-strong); }
+.courier-chip .av img, .courier-chip .av .av-def { width:100%; height:100%; object-fit:cover; display:block; }
+.courier-lnk { display:flex; align-items:center; justify-content:center; gap:8px; min-height:58px; padding:8px 14px; border-radius:14px; border:2px dashed var(--accent); background:var(--surface); color:var(--accent); font-family:inherit; font-size:14px; font-weight:800; cursor:pointer; }
+.courier-lnk:hover:not(:disabled) { border-style:solid; }
+.courier-lnk.bad { color:var(--on-accent); background:var(--red); border:2px solid var(--red); }
+.courier-lnk[data-cact="change"] { color:var(--red); border-color:var(--red); background:var(--red-light); }
 .courier-lnk:disabled { opacity:.4; cursor:not-allowed; }
 .courier-msg { font-size:12px; color:var(--text-muted); }
 .courier-panel { display:flex; flex-direction:column; gap:10px; border-top:1px solid var(--border); margin-top:12px; padding-top:12px; }
@@ -275,7 +296,7 @@
 .courier-actions { display:flex; align-items:center; gap:8px; }
 
 /* ══ §PAY-TILES (v1.75.0) — طرق الدفع: اختيار مباشر + حسابات انستاباي/المحفظة ══ */
-.pay-meter { border:1px solid var(--border); border-radius:var(--radius-sm); padding:10px 14px; background:var(--surface-2); display:flex; flex-direction:column; gap:8px; margin-bottom:12px; transition:background .2s, border-color .2s; }
+.pay-meter { border:1px solid var(--border); border-radius:var(--radius-sm); padding:8px 14px; background:var(--surface-2); display:flex; flex-direction:column; gap:6px; margin-bottom:8px; transition:background .2s, border-color .2s; }
 .pm-row { display:flex; justify-content:space-between; align-items:flex-end; gap:12px; }
 .pm-cell { display:flex; flex-direction:column; line-height:1.35; }
 .pm-cell span { font-size:11.5px; color:var(--text-secondary); font-weight:600; }
@@ -292,7 +313,12 @@
 .pay-meter.over .pm-bar i { background:var(--red); }
 .pay-neg .pay-meter b, .pay-neg .pay-meter.over #pmLbl { color:var(--red); }
 .pay-neg .pm-bar i { background:var(--red); }
-.pay-cols { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:12px; }
+.pay-cols { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:0; }
+#payTiles { align-items:start; }
+#payTiles .pay-col { padding:8px 10px 10px; border:1.5px solid var(--border-strong); border-radius:var(--radius-sm); background:var(--surface-2); }
+#payTiles .pay-col-cash { border-color:color-mix(in srgb, var(--green) 40%, var(--border)); }
+#payTiles .pay-col-instapay { border-color:color-mix(in srgb, var(--purple) 40%, var(--border)); }
+#payTiles .pay-col-wallet { border-color:color-mix(in srgb, var(--orange) 40%, var(--border)); }
 @media (max-width:700px) { .pay-cols { grid-template-columns:1fr; } }
 .pay-col { display:flex; flex-direction:column; gap:6px; min-width:0; }
 .pay-col-head { display:flex; align-items:center; gap:8px; font-size:13px; font-weight:700; padding-bottom:2px; }
@@ -323,9 +349,15 @@
 .pay-tile-rest { border:0; border-radius:8px; background:var(--accent-light); color:var(--accent); font-family:inherit; font-size:11.5px; font-weight:700; padding:6px 10px; cursor:pointer; white-space:nowrap; }
 .pm-acc { display:inline-block; margin-inline-start:4px; font-size:9.5px; font-weight:600; color:var(--text-secondary); white-space:nowrap; }
 .pm-sep { color:var(--text-muted); }
-.extra-shipping-section { background:transparent; border-style:dashed; padding:6px 10px; margin-bottom:0; }
+.extra-shipping-section { background:color-mix(in srgb, var(--orange) 11%, var(--surface)); border:2px solid var(--orange); border-radius:var(--radius); padding:10px 14px; margin:0 0 16px; box-shadow:0 2px 8px color-mix(in srgb, var(--orange) 18%, transparent); }
 .extra-shipping-header { margin-bottom:0; }
-#extraShippingSection { margin-top:12px; }
+.extra-shipping-title { font-size:14px; font-weight:800; color:var(--orange-dark); }
+.extra-shipping-total { font-size:14px; font-weight:800; color:var(--orange-dark); }
+.extra-shipping-section .extra-entries-list:not(:empty) { margin-top:8px; }
+#extraShippingSection .btn-add-extra { padding:7px 14px; font-size:12.5px; font-weight:800; border:2px solid var(--orange); background:var(--orange); color:var(--on-accent); border-radius:8px; }
+#extraShippingSection .btn-add-extra:hover { background:var(--orange-dark); border-color:var(--orange-dark); }
+.extra-add-panel { background:var(--surface); border-color:var(--orange); margin-top:8px; }
+.extra-add-panel-title { font-size:12px; color:var(--orange-dark); }
 
 /* ══ §PAY-BAR (v1.75.0) — زرار التسجيل بثلاث خانات: المندوب · الصافي · الإجراء ══ */
 .btn-pay.pay-bar-btn { display:flex; align-items:stretch; flex-wrap:wrap; padding:0; overflow:hidden; text-align:right; min-height:84px; border-radius:var(--radius); }
@@ -1305,9 +1337,35 @@ body.bt-resizing, body.bt-resizing * { cursor:col-resize !important; user-select
       </div>
     </div>
 
+    <!-- §EXTRA-SHIP (v2.22.0) — مصاريف الشحن الإضافية تحت مربع الإدخال الرئيسي مباشرة -->
+    <div class="extra-shipping-section" id="extraShippingSection">
+      <div class="extra-shipping-header">
+        <div class="extra-shipping-title">
+          🚚 مصاريف شحن إضافية
+          <span class="extra-shipping-total" id="extraShippingTotal" style="display:none"></span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span class="extra-shipping-net" id="extraNet"></span>
+          <button class="btn-add-extra" onclick="showExtraScanner()">+ إضافة أوردر</button>
+        </div>
+      </div>
+      <div class="extra-add-panel" id="extraAddPanel">
+        <div style="display:flex;align-items:center;justify-content:space-between;">
+          <span class="extra-add-panel-title">إضافة أوردر شحن إضافي</span>
+          <button class="btn-extra-cancel" onclick="hideExtraScanner()">✕ إلغاء</button>
+        </div>
+        <div class="extra-manual-row">
+          <input type="text" id="extraEntryInput" class="extra-manual-input" dir="auto" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-label="رقم الأوردر أو باركود الفاتورة">
+          <button class="btn-extra-action" id="extraEntryBtn" type="button">إضافة</button>
+        </div>
+      </div>
+      <div class="extra-entries-list" id="extraEntriesList"></div>
+    </div>
+
     <!-- §COURIER-STRIP — المناديب كلهم ظاهرين في الصفحة؛ الضغطة على الاسم بتبدأ الاستعلام فورًا (تسليمات اليوم أولاً ثم شوبيفاي لو فاضية) -->
     <div class="card courier-card" id="courierCard">
       <div class="card-body">
+        <div class="courier-head"><div class="courier-title"><span class="ct-ico" aria-hidden="true">🛵</span>المندوب</div><span class="courier-state" id="courierState">اختر مندوبًا</span></div>
         <div class="courier-chips" id="courierChips" role="group" aria-label="المناديب"></div>
         <div class="courier-panel" id="courierPanel" hidden>
           <div class="import-info" id="importInfo" aria-live="polite"></div>
@@ -1348,16 +1406,15 @@ body.bt-resizing, body.bt-resizing * { cursor:col-resize !important; user-select
     </div>
 
     <div class="stats-bar" id="statsBar">
-      <div class="stat-chip"><span class="stat-val accent" id="statCount">0</span><span class="stat-lbl">أوردر</span></div>
-      <div class="stat-chip"><span class="stat-val amber" id="statTotal">—</span><span class="stat-lbl">تحصيل شوبيفاي</span></div>
-      <div class="stat-chip"><span class="stat-val red" id="statRefundVal">—</span><span class="stat-lbl">استرداد شوبيفاي</span></div>
-      <div class="stat-chip"><span class="stat-val" id="statShipping">—</span><span class="stat-lbl">مصاريف الشحن</span></div>
-      <div class="stat-chip stat-chip-highlight" id="statNetChip"><span class="stat-val" id="statCourierCollect">—</span><span class="stat-lbl">صافي تحصيل المندوب</span></div>
+      <div class="sk cnt"><span class="ico" aria-hidden="true">📦</span><span class="tx"><span class="stat-lbl">أوردر</span><span class="stat-val accent" id="statCount">0</span></span></div>
+      <div class="sk col"><span class="ico" aria-hidden="true">💰</span><span class="tx"><span class="stat-lbl">تحصيل شوبيفاي</span><span class="stat-val amber" id="statTotal">—</span></span></div>
+      <div class="sk ref"><span class="ico" aria-hidden="true">💸</span><span class="tx"><span class="stat-lbl">استرداد شوبيفاي</span><span class="stat-val red" id="statRefundVal">—</span></span></div>
+      <div class="sk shp"><span class="ico" aria-hidden="true">🚚</span><span class="tx"><span class="stat-lbl">مصاريف الشحن</span><span class="stat-val" id="statShipping">—</span></span></div>
+      <div class="sk net" id="statNetChip"><span class="ico" aria-hidden="true">🧾</span><span class="tx"><span class="stat-lbl">صافي تحصيل المندوب</span><span class="stat-val" id="statCourierCollect">—</span></span></div>
     </div>
 
     <div class="card pay-methods-card" id="payMethodsCard">
-      <div class="card-header">طريقة الدفع</div>
-      <div class="card-body">
+      <div class="card-body" role="group" aria-label="طريقة الدفع">
         <div class="pay-meter" id="payMeter" aria-live="polite">
           <div class="pm-row">
             <div class="pm-cell"><span id="pmLbl">المتبقي</span><b id="pmRem">—</b></div>
@@ -1373,29 +1430,6 @@ body.bt-resizing, body.bt-resizing * { cursor:col-resize !important; user-select
         <input type="hidden" id="pmInstapay" oninput="normalizePayInput(this)">
         <input type="hidden" id="pmWallet" oninput="normalizePayInput(this)">
 
-        <div class="extra-shipping-section" id="extraShippingSection">
-          <div class="extra-shipping-header">
-            <div class="extra-shipping-title">
-              🚚 مصاريف شحن إضافية
-              <span class="extra-shipping-total" id="extraShippingTotal" style="display:none"></span>
-            </div>
-            <div style="display:flex;align-items:center;gap:8px;">
-              <span class="extra-shipping-net" id="extraNet"></span>
-              <button class="btn-add-extra" onclick="showExtraScanner()">+ إضافة أوردر</button>
-            </div>
-          </div>
-          <div class="extra-add-panel" id="extraAddPanel">
-            <div style="display:flex;align-items:center;justify-content:space-between;">
-              <span class="extra-add-panel-title">إضافة أوردر شحن إضافي</span>
-              <button class="btn-extra-cancel" onclick="hideExtraScanner()">✕ إلغاء</button>
-            </div>
-            <div class="extra-manual-row">
-              <input type="text" id="extraEntryInput" class="extra-manual-input" dir="auto" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-label="رقم الأوردر أو باركود الفاتورة">
-              <button class="btn-extra-action" id="extraEntryBtn" type="button">إضافة</button>
-            </div>
-          </div>
-          <div class="extra-entries-list" id="extraEntriesList"></div>
-        </div>
       </div>
     </div>
 
@@ -1759,6 +1793,19 @@ body.bt-resizing, body.bt-resizing * { cursor:col-resize !important; user-select
     </div>
     <div class="eco-modal-body">
 
+      <div class="cl-version-block">
+        <div class="cl-version-row">
+          <span class="cl-ver-badge">v2.22.0</span>
+          <span class="cl-ver-date">01-12-2026 · إعادة تصميم «تحصيل المناديب»: المربعات الخمسة · طرق الدفع · مصاريف الشحن · خطوة المندوب</span>
+        </div>
+        <ul class="cl-items">
+          <li class="cl-item"><span class="cl-tag change">تغيير</span><span><strong>المربعات الخمسة (أوردر · تحصيل · استرداد · شحن · صافي المندوب)</strong> بقت شريط واحد بأيقونات زي تاب «جاهز للتحصيل»؛ مربع الصافي بيتلوّن (أخضر/أحمر) حسب الإشارة.</span></li>
+          <li class="cl-item"><span class="cl-tag change">تغيير</span><span><strong>طرق الدفع:</strong> اتشالت كلمة «طريقة الدفع» والهوامش، وكل قسم (نقدي · انستاباي · محفظة) في إطار خفيف بلونه.</span></li>
+          <li class="cl-item"><span class="cl-tag change">تغيير</span><span><strong>مصاريف الشحن الإضافية</strong> اتنقلت تحت مربع الإدخال الرئيسي مباشرة (ظاهرة دايمًا) بلون برتقالي واضح وزرار مصمت.</span></li>
+          <li class="cl-item"><span class="cl-tag change">تغيير</span><span><strong>خطوة المندوب</strong> بنفس UX أداة Order-Status-Updater: بلاطات بصورة المندوب (<code>get_courier_photo</code> · الصورة الافتراضية بديل) وحالة «✓ مؤكد»، و«⇄ تغيير المندوب» بثيم أحمر.</span></li>
+          <li class="cl-item"><span class="cl-tag change">تغيير</span><span>صفحة بس — صفر تعديل Worker ولا <code>codPayment.min</code>.</span></li>
+        </ul>
+      </div>
       <div class="cl-version-block">
         <div class="cl-version-row">
           <span class="cl-ver-badge">v2.21.0</span>
@@ -3680,7 +3727,7 @@ function updateStats() {
   netEl.textContent = sumCourierCollect !== 0 ? fmtSigned(sumCourierCollect) : '—';
   netEl.className = 'stat-val ' + (sumCourierCollect<0?'red':sumCourierCollect>0?'green':'');
   const chip = $('statNetChip');
-  chip.style.borderColor = sumCourierCollect<0?'var(--red)':sumCourierCollect>0?'var(--green)':'var(--border-strong)';
+  chip.dataset.sign = sumCourierCollect<0 ? 'neg' : sumCourierCollect>0 ? 'pos' : '';
 
   const readyCount = orders.filter(o => o.status === 'ready').length;
   const refundCount = orders.filter(o => o.status === 'refund').length;
@@ -4515,12 +4562,43 @@ function renderCourierChips() {
   }
   let h = courierList.map(n => {
     const on = n === importCourier || n === lock, dis = !!lock && n !== lock;
-    return `<button type="button" class="courier-chip${on ? ' on' : ''}${COURIER_SYS.has(n) ? ' sys' : ''}" data-courier="${esc(n)}" aria-pressed="${on}" ${dis ? 'disabled' : ''}>${esc(n)}${n === lock ? ' 🔒' : ''}</button>`;
+    return `<button type="button" class="courier-chip${on ? ' on' : ''}${COURIER_SYS.has(n) ? ' sys' : ''}" data-courier="${esc(n)}" aria-pressed="${on}" ${dis ? 'disabled' : ''}>${cAvatar(n)}${esc(n)}${n === lock ? ' 🔒' : ''}</button>`;
   }).join('');
   if (lock) h += courierConfirm
-    ? `<button type="button" class="courier-lnk bad" data-cact="change-yes">تأكيد التغيير</button><button type="button" class="courier-lnk" data-cact="change-no">إلغاء</button>`
-    : `<button type="button" class="courier-lnk" data-cact="change" ${isProcessing ? 'disabled' : ''}>تغيير المندوب</button>`;
+    ? `<button type="button" class="courier-lnk bad" data-cact="change-yes">✓ تأكيد التغيير</button><button type="button" class="courier-lnk" data-cact="change-no">إلغاء</button>`
+    : `<button type="button" class="courier-lnk" data-cact="change" ${isProcessing ? 'disabled' : ''}>⇄ تغيير المندوب</button>`;
   box.innerHTML = h;
+  const st = $('courierState');
+  if (st) { st.className = 'courier-state' + (lock ? ' ok' : ''); st.textContent = lock ? '✓ مؤكد' : 'اختر مندوبًا'; }
+  ensureCourierPhotos(courierList);
+}
+
+// ─── §COURIER-AVATARS (v2.22.0) — صور المناديب من Worker «أسماء المناديب» (get_courier_photo) — نفس آلية Order-Status-Updater ───
+// الصورة تحسين عرض: الفشل أو غيابها = الصورة الافتراضية. ٣ نداءات في نفس الوقت.
+const courierApi = ecoApi(ECO_WORKERS.couriers);
+const courierPhotos = {}, photoQueue = new Set();
+let courierProf = null, courierProfOk = false, courierProfBusy = null;
+const DEFAULT_AVATAR_SVG = '<svg class="av-def" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" fill="#9ca3af"/><circle cx="20" cy="15.5" r="7.2" fill="#111827"/><path d="M5.5 40c0-8.6 6.5-14 14.5-14s14.5 5.4 14.5 14z" fill="#111827"/></svg>';
+function cAvatar(name) { const u = courierPhotos[name]; return `<span class="av" data-av="${esc(name)}">${u ? `<img src="${u}" alt="">` : DEFAULT_AVATAR_SVG}</span>`; }
+function paintAvatar(name) { const u = courierPhotos[name]; if (!u) return; document.querySelectorAll('.av[data-av]').forEach(el => { if (el.dataset.av === name) el.innerHTML = `<img src="${u}" alt="">`; }); }
+async function loadCourierProfiles() {
+  if (courierProfOk && courierProf) return courierProf;
+  if (courierProfBusy) return courierProfBusy;
+  courierProfBusy = courierApi.apiGet('get_couriers').then(d => { courierProf = d.profiles || {}; courierProfOk = true; return courierProf; })
+    .catch(() => { courierProfOk = false; return courierProf || {}; }).finally(() => { courierProfBusy = null; });
+  return courierProfBusy;
+}
+async function ensureCourierPhotos(names) {
+  const fresh = [...new Set(names)].filter(n => n && !(n in courierPhotos) && !photoQueue.has(n));
+  if (!fresh.length || !isConfigured()) return;
+  fresh.forEach(n => photoQueue.add(n));
+  const prof = await loadCourierProfiles();
+  if (!courierProfOk) { fresh.forEach(n => photoQueue.delete(n)); return; }
+  const todo = fresh.filter(n => prof[n] && prof[n].hasPhoto);
+  fresh.filter(n => !todo.includes(n)).forEach(n => { courierPhotos[n] = null; photoQueue.delete(n); });
+  let i = 0;
+  const work = async () => { while (i < todo.length) { const n = todo[i++]; try { const d = await courierApi.apiGet('get_courier_photo', { name: n }); courierPhotos[n] = (d && d.dataUrl) || null; paintAvatar(n); } catch { courierPhotos[n] = null; } finally { photoQueue.delete(n); } } };
+  await Promise.all([work(), work(), work()]);
 }
 
 function renderImportInfo() {
