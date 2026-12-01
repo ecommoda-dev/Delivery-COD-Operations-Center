@@ -1085,6 +1085,69 @@ body.bt-resizing, body.bt-resizing * { cursor:col-resize !important; user-select
 .bx-neg { color:var(--red); }
 .log-tag.bx-co { background:var(--purple-light); color:var(--purple); }
 
+/* ══ §READY-CSS — تاب «جاهز للتحصيل» (v2.20.0) ══ */
+.rdy-top { display:flex; align-items:stretch; gap:12px; margin-bottom:12px; flex-wrap:wrap; }
+.rdy-kpis { flex:1; min-width:0; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); overflow:hidden; }
+.rdy-kpi { display:flex; align-items:center; gap:12px; padding:12px 16px; border-inline-start:1px solid var(--border); min-width:0; }
+.rdy-kpi:first-child { border-inline-start:0; }
+.rdy-kpi .ico { flex:0 0 38px; width:38px; height:38px; border-radius:10px; display:grid; place-items:center; font-size:18px; background:var(--surface-2); }
+.rdy-kpi .tx { display:flex; flex-direction:column; gap:1px; min-width:0; }
+.rdy-kpi small { font-size:11.5px; color:var(--text-secondary); font-weight:700; white-space:nowrap; }
+.rdy-kpi b { font-size:22px; font-weight:800; color:var(--text-primary); font-family:var(--font-mono); direction:ltr; text-align:right; line-height:1.15; }
+.rdy-kpi.hi { background:var(--accent-light); }
+.rdy-kpi.hi .ico { background:var(--accent); color:var(--on-accent); }
+.rdy-kpi.hi b { color:var(--accent-dark); }
+.rdy-kpi.pre .ico { background:var(--purple-light); }
+.rdy-kpi.cou .ico { background:var(--teal-light); }
+.rdy-kpi.cnt .ico { background:var(--amber-light); }
+.rdy-couriers { display:grid; grid-template-columns:repeat(auto-fill,minmax(168px,1fr)); gap:10px; margin-bottom:12px; }
+.rdy-cc { position:relative; display:flex; flex-direction:column; gap:7px; padding:11px 14px 12px; border-radius:var(--radius-sm); border:1px solid var(--border-strong); background:var(--surface); color:var(--text-primary); font-family:inherit; cursor:pointer; text-align:right; transition:border-color .15s, box-shadow .15s; }
+.rdy-cc:hover { border-color:var(--accent); box-shadow:var(--shadow); }
+.rdy-cc .r1 { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.rdy-cc .n { font-size:14px; font-weight:800; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.rdy-cc .cnt { flex:0 0 auto; min-width:24px; padding:1px 8px; border-radius:20px; background:var(--surface-2); font-size:12px; font-weight:800; font-family:var(--font-mono); text-align:center; }
+.rdy-cc .amt { font-size:17px; font-weight:800; font-family:var(--font-mono); direction:ltr; text-align:right; color:var(--accent-dark); }
+.rdy-cc .bar { height:5px; border-radius:3px; background:var(--border); overflow:hidden; }
+.rdy-cc .bar i { display:block; height:100%; width:var(--w,0%); background:var(--accent); border-radius:3px; }
+.rdy-cc.on { background:var(--accent); border-color:var(--accent); color:var(--on-accent); }
+.rdy-cc.on .amt { color:var(--on-accent); }
+.rdy-cc.on .cnt { background:rgba(255,255,255,.25); }
+.rdy-cc.on .bar { background:rgba(255,255,255,.3); }
+.rdy-cc.on .bar i { background:var(--on-accent); }
+.rdy-section { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); overflow:hidden; }
+.rdy-bar { display:flex; align-items:center; gap:10px; padding:10px 14px; border-bottom:1px solid var(--border); flex-wrap:wrap; }
+.rdy-search { flex:1; min-width:180px; max-width:340px; height:36px; padding:0 12px; border:1px solid var(--border-strong); border-radius:8px; font-family:inherit; font-size:13px; background:var(--surface); color:var(--text-primary); }
+.rdy-search:focus { outline:none; border-color:var(--accent); box-shadow:var(--focus-ring); }
+.rdy-count { font-size:12px; font-weight:700; color:var(--text-secondary); margin-inline-start:auto; }
+.rdy-clear { border:0; background:var(--red-light); color:var(--red); border:1px solid var(--red-border); border-radius:8px; padding:5px 10px; font-family:inherit; font-size:12px; font-weight:700; cursor:pointer; }
+.rdy-scroll { max-height:62vh; overflow:auto; }
+.rdy-table { width:100%; border-collapse:collapse; font-size:12.5px; }
+.rdy-table thead th { position:sticky; top:0; z-index:2; background:var(--border); padding:9px 10px; text-align:right; font-size:12px; font-weight:700; color:var(--text-primary); border-bottom:2px solid var(--border-strong); white-space:nowrap; }
+.rdy-table thead th[data-rsort] { cursor:pointer; user-select:none; }
+.rdy-table thead th.col-check { width:36px; text-align:center; }
+.rdy-table td { padding:8px 10px; border-bottom:1px solid var(--border); white-space:nowrap; font-weight:600; }
+.rdy-table tbody tr:hover { background:var(--surface-hover); }
+.rdy-table tbody tr.sel { background:var(--accent-light); }
+.rdy-table tbody tr.dis td { opacity:.5; }
+.rdy-table tbody tr.dis td.col-check { opacity:1; }
+.rdy-cb { width:15px; height:15px; accent-color:var(--accent); cursor:pointer; }
+.rdy-cb:disabled { cursor:not-allowed; }
+.rdy-money { font-family:var(--font-mono); direction:ltr; text-align:right; font-weight:800; }
+.rdy-cou { font-weight:700; color:var(--accent-dark); }
+.rdy-state { padding:28px 14px; text-align:center; color:var(--text-secondary); font-size:13px; }
+.rdy-state.err { color:var(--red); }
+.rdy-state .btn-row2 { margin-top:10px; }
+.rdy-hint { padding:8px 14px; font-size:11.5px; color:var(--text-muted); border-top:1px solid var(--border); }
+.rdy-note { margin-bottom:12px; padding:9px 14px; border-radius:var(--radius-sm); background:var(--amber-light); border:1px solid var(--amber-border); color:var(--amber-dark); font-size:12.5px; font-weight:600; }
+.rdy-actionbar { position:sticky; bottom:0; z-index:5; display:flex; align-items:stretch; gap:0; margin-top:12px; background:var(--surface); border:1px solid var(--border-strong); border-radius:var(--radius); box-shadow:var(--shadow-md); overflow:hidden; }
+.rdy-act-cell { display:flex; flex-direction:column; justify-content:center; gap:1px; padding:8px 18px; border-inline-end:1px solid var(--border); min-width:110px; }
+.rdy-act-cell small { font-size:10.5px; color:var(--text-muted); font-weight:600; }
+.rdy-act-cell b { font-size:15px; font-weight:800; color:var(--text-primary); }
+.rdy-go { flex:1; border:0; background:var(--accent); color:var(--on-accent); font-family:inherit; font-size:14px; font-weight:800; padding:14px 18px; cursor:pointer; }
+.rdy-go:hover:not(:disabled) { background:var(--accent-hover); }
+.rdy-go:disabled { background:var(--border); color:var(--text-muted); cursor:not-allowed; }
+@media (max-width:720px) { .rdy-kpis { grid-template-columns:repeat(2,minmax(0,1fr)); } .rdy-kpi:nth-child(3) { border-inline-start:0; } .rdy-kpi:nth-child(n+3) { border-top:1px solid var(--border); } .rdy-top { flex-direction:column; } .rdy-kpi { padding:10px 12px; gap:9px; } .rdy-kpi .ico { flex-basis:32px; width:32px; height:32px; } .rdy-kpi small { white-space:normal; line-height:1.25; } .rdy-kpi b { font-size:19px; } .rdy-act-cell { padding:8px 10px; min-width:0; } }
+
 /* ══ §BPR-CSS — تاب «استرداد جزئي بوسطة» (v1.95.0 · Worker ≥ 3.19.0) ══ */
 .bpr-head { display:flex; flex-direction:column; gap:6px; }
 #bprTable .bt-th-in { flex-wrap:nowrap; max-width:none; }
@@ -1174,12 +1237,16 @@ body.bt-resizing, body.bt-resizing * { cursor:col-resize !important; user-select
       🔫 تحصيل المناديب
       <span class="mtb-badge" id="tabBadgeCount" style="display:none">0</span>
     </button>
-    <button class="main-tab-btn" id="tabBosta" onclick="switchMainTab('bosta')">
-      🚚 تحصيل بوسطة
-    </button>
     <button class="main-tab-btn" id="tabBpr" onclick="switchMainTab('bpr')">
       💸 استرداد جزئي بوسطة
       <span class="mtb-badge" id="tabBadgeBpr" style="display:none">0</span>
+    </button>
+    <button class="main-tab-btn" id="tabBosta" onclick="switchMainTab('bosta')">
+      🚚 تحصيل بوسطة
+    </button>
+    <button class="main-tab-btn" id="tabReady" onclick="switchMainTab('ready')">
+      ✅ جاهز للتحصيل
+      <span class="mtb-badge" id="tabBadgeReady" style="display:none">0</span>
     </button>
     <button class="main-tab-btn" id="tabLog" onclick="switchMainTab('log')">
       📜 سجل العمليات
@@ -1339,6 +1406,49 @@ body.bt-resizing, body.bt-resizing * { cursor:col-resize !important; user-select
         </thead>
         <tbody id="tableBody"></tbody>
       </table>
+    </div>
+  </div>
+
+  <!-- ══════════ §READY-TAB — جاهز للتحصيل (v2.20.0 · Worker ≥ 3.31.0) ══════════ -->
+  <div class="tab-panel" id="panelReady">
+    <div class="rdy-top">
+      <div class="rdy-kpis" id="rdyKpis" role="group" aria-label="ملخّص الأوردرات الجاهزة للتحصيل"></div>
+      <div id="rdyFreshMount"></div>
+    </div>
+    <div class="rdy-couriers" id="rdyCouriers" role="group" aria-label="تصفية بالمندوب"></div>
+    <div id="rdyNote"></div>
+
+    <div class="rdy-section">
+      <div class="rdy-bar">
+        <input type="search" id="rdySearch" class="rdy-search" dir="auto" autocomplete="off" spellcheck="false" aria-label="بحث برقم الأوردر أو اسم العميل">
+        <span class="rdy-count" id="rdyCount">—</span>
+        <button type="button" class="rdy-clear" id="rdyClear" hidden>✕ مسح الفلاتر</button>
+      </div>
+      <div class="rdy-scroll">
+        <table class="rdy-table">
+          <thead><tr>
+            <th class="col-check"><input type="checkbox" id="rdyHeadCb" aria-label="تحديد كل أوردرات المندوب المعروض"></th>
+            <th data-rsort="orderName">رقم الأوردر</th>
+            <th>العميل</th>
+            <th data-rsort="courier">المندوب</th>
+            <th class="col-ltr" data-rsort="amount">المطلوب تحصيله</th>
+            <th class="col-ltr">شحن</th>
+            <th data-rsort="createdAt">تاريخ الإنشاء</th>
+            <th class="col-center">S1</th>
+            <th class="col-center">S2</th>
+            <th class="col-center">الحالة</th>
+          </tr></thead>
+          <tbody id="rdyBody"></tbody>
+        </table>
+      </div>
+      <div class="rdy-hint" id="rdyHint"></div>
+    </div>
+
+    <div class="rdy-actionbar" id="rdyActionBar">
+      <div class="rdy-act-cell"><small>المحدد</small><b id="rdySelN">0</b></div>
+      <div class="rdy-act-cell"><small>المندوب</small><b id="rdySelCourier">—</b></div>
+      <div class="rdy-act-cell"><small>إجمالي المحدد</small><b class="pb-num" id="rdySelTotal">—</b></div>
+      <button type="button" class="rdy-go" id="rdyGo" disabled>💵 تحصيل المحدد في «تحصيل المناديب»</button>
     </div>
   </div>
 
@@ -1625,6 +1735,17 @@ body.bt-resizing, body.bt-resizing * { cursor:col-resize !important; user-select
     </div>
     <div class="eco-modal-body">
 
+      <div class="cl-version-block">
+        <div class="cl-version-row">
+          <span class="cl-ver-badge">v2.20.0</span>
+          <span class="cl-ver-date">01-12-2026 · تاب جديد «جاهز للتحصيل» + بحث شوبيفاي المباشر بقى بيبدأ من 01-10-2026</span>
+        </div>
+        <ul class="cl-items">
+          <li class="cl-item"><span class="cl-tag new">جديد</span><span><strong>تاب «✅ جاهز للتحصيل»:</strong> بيستعلم تلقائيًا عند الفتح عن كل أوردرات <b>كل المناديب</b> الجاهزة للتحصيل (بوسطة خارج القايمة) — ملخّص (عدد · إجمالي · مناديب · مسجّل مسبقًا) + كروت بالمندوب للتصفية + جدول بحث وترتيب. تحديد أوردرات مندوب واحد وزرار «تحصيل المحدد» بيحوّلهم لتاب «تحصيل المناديب» جاهزين للتسجيل. التاب نفسه قراءة بس.</span></li>
+          <li class="cl-item"><span class="cl-tag change">تغيير</span><span><strong>بحث المندوب من شوبيفاي مباشرة:</strong> بقى بيبدأ من أوردرات <b>01-10-2026</b> (كان 01-04-2026) — أي أوردر أقدم مابيتجابش.</span></li>
+          <li class="cl-item"><span class="cl-tag change">تغيير</span><span><strong>مطلوب Worker 3.31.0</strong> (<code>codPayment.min</code>) — انشره قبل الصفحة، وإلا التاب بيقول «خطأ في الاستعلام».</span></li>
+        </ul>
+      </div>
       <div class="cl-version-block">
         <div class="cl-version-row">
           <span class="cl-ver-badge" id="clLatestVerBadge">v2.15.1</span>
@@ -2262,6 +2383,7 @@ body.bt-resizing, body.bt-resizing * { cursor:col-resize !important; user-select
             <tr><td><code>refund</code></td><td>تنفيذ استرداد على شوبيفاي — نفس حقول <code>pay</code> ونفس شكل الرد</td></tr>
             <tr><td><code>getCourierValues</code></td><td>جلب قائمة المناديب من الـ metafield definition</td></tr>
             <tr><td><code>getCourierOrders</code></td><td>جلب أوردرات مندوب مؤهلة للتحصيل من شوبيفاي مباشرة (بحث حي)</td></tr>
+            <tr><td><code>getReadyForCollection</code></td><td>تاب «جاهز للتحصيل»: كل الأوردرات الجاهزة للتحصيل لكل المناديب (ماعدا بوسطة) من 01-10-2026 — قراءة بس</td></tr>
             <tr><td><code>getCourierOrdersToday</code></td><td>جلب أوردرات مندوب اتسجّلت <strong>Delivered</strong> اليوم — قراءة مباشرة من جدول <code>logs</code> في D1 (<code>tool='order_status'</code>)</td></tr>
             <tr><td><code>get_logs</code> / <code>get_logs_count</code></td><td>سجل العمليات من D1 — فلاتر نوع/مندوب/موظف/بحث/فترة تاريخ (كلها server-side)</td></tr>
             <tr><td><code>get_logs_export</code></td><td>كل السجل المطابق للفلاتر حتى السقف، للتصدير. بيرجّع <code>cap</code> و<code>total</code> و<code>truncated</code> جنب الصفوف — من غيرهم الواجهة بتقول «تم التصدير ✓» على ملف مقصوص</td></tr>
@@ -2309,6 +2431,7 @@ body.bt-resizing, body.bt-resizing * { cursor:col-resize !important; user-select
             <li><code>§TOOL-JS</code> — إضافة/حذف الأوردرات، الحسابات (<code>calcCourierCollect</code>)، جدول العرض، طرق الدفع، التأكيد والتنفيذ الجماعي (pay/refund)</li>
             <li><code>§TOOL-JS::allocatePaymentSplit</code> — توزيع طرق الدفع على أوردرات الجلسة بالتناسب مع تحصيل كل أوردر. توزيع تراكمي عشان مجموع الحصص يساوي المُدخل بالمليم. الوزن للأوردرات اللي على نفس اتجاه صافي الجلسة بس</li>
             <li><code>§TOOL-JS::alertPartialFailure</code> — نافذة إقرار بتوقف الموظف لما جلسة تخلص بنجاح جزئي، وبتقوله بالجنيه إيه اللي اتقبض ومش مسجّل</li>
+            <li><code>§READY-JS</code> — تاب «جاهز للتحصيل»: <code>READY</code> (الحالة) · <code>readyLoad</code> (استعلام تلقائي عند الفتح لو أقدم من دقيقة) · <code>readyTransfer</code> (بيضيف المحدد لجدول «تحصيل المناديب» بنفس <code>addOrder</code> وبقفل المندوب الواحد)</li>
             <li><code>§TOOL-JS::courier</code> — شريط المناديب + استيراد الأوردرات inline: تسليمات اليوم المسجّلة (<code>getCourierOrdersToday</code>) ثم شوبيفاي (<code>getCourierOrders</code>) تلقائيًا لو فاضية · قفل جلسة المندوب الواحد (<code>courierLock</code>) · نفس جدول العرض والـ helpers (importRenderTable/importMakeRow/importCalcStatusError)</li>
             <li><code>§TOOL-JS::pay-tiles</code> — طرق الدفع: بلاطات اختيار مباشر لحسابات (نقدي · انستاباي/محفظة × فادي/مُرسل/إسلام). الحسابات بتتجمّع في المجاميع التلاتة على <code>pmCash/pmInstapay/pmWallet</code> (مخفية) وباقي المنطق ما اتغيّرش. المبلغ بيتعرض بالسالب وبالأحمر لما صافي الجلسة سالب (القيمة المخزّنة موجبة)</li>
             <li><code>§LOG-JS</code> — جدول جلسات قابل للتوسيع (جلسة ← أوردر ← SKUs) · Pagination بصفحات (١٠٠/صفحة) عبر <code>get_logs</code> + <code>get_logs_count</code> · فلاتر server-side (<code>buildLogParams</code> مصدر واحد لـ<code>get_logs</code> و<code>get_logs_count</code> و<code>get_logs_export</code>) · تصدير XLSX للكل أو للمحدد عبر ExcelJS</li>
@@ -2616,7 +2739,11 @@ let currentEmployee = { username: ecoSession.username, displayName: ecoSession.d
 // ══════════════════════════════════════════════════════════════
 let currentTab = 'scan';
 function switchMainTab(tab) {
+  const prevTab = currentTab;
   currentTab = tab;
+  $('tabReady').classList.toggle('active', tab === 'ready');
+  $('panelReady').classList.toggle('active', tab === 'ready');
+  if (tab === 'ready' && prevTab === 'scan' && orders.length) READY.dirty = true;   // اللي اتحصّل في الجلسة لازم يطلع من القايمة
   $('tabScan').classList.toggle('active', tab === 'scan');
   $('tabBosta').classList.toggle('active', tab === 'bosta');
   $('tabBpr').classList.toggle('active', tab === 'bpr');
@@ -2626,6 +2753,7 @@ function switchMainTab(tab) {
   $('panelBpr').classList.toggle('active', tab === 'bpr');
   $('panelLog').classList.toggle('active', tab === 'log');
   if (tab === 'scan') refocus();
+  if (tab === 'ready') readyOnOpen();
   if (tab === 'log' && !logLoaded) fetchLog();
   if (tab === 'bpr' && !BPR.loaded && !BPR.loading) bprLoad();
 }
@@ -4450,6 +4578,171 @@ async function importAddSelected() {
   for (const o of sel) { if (orders.some(ex => ex.id === o.id)) continue; await addOrder(o.id); }
   importAdding = false; renderCourierChips();
 }
+</script>
+<script>
+// ══════════════════════════════════════════════════════════════
+// §READY-JS — تاب «جاهز للتحصيل» (v2.20.0 · Worker ≥ 3.31.0 · طلب أحمد 01-12-2026)
+// ══════════════════════════════════════════════════════════════
+// 🔴 الاستعلام تلقائي لما التاب يتفتح (getReadyForCollection) — كل المناديب ماعدا بوسطة، من 01-10-2026 (الأرضية في الـ Worker).
+//    مفيش polling في الخلفية (قرار الهب): الاستعلام عند الفتح لو الكاش أقدم من دقيقة، أو بزرار «تحديث».
+// 🔴 التحويل لـ«تحصيل المناديب»: جلسة التحصيل لمندوب واحد، فالاختيار بيتقفل على مندوب واحد، والأوردرات بتتضاف بنفس `addOrder`
+//    (يعني preview كامل من الـ Worker) — التاب ده ما بيكتبش حاجة على شوبيفاي ولا D1.
+const READY = { phase: 'idle', orders: [], byCourier: {}, at: 0, err: '', truncated: false, warning: '', courier: null, search: '', sel: new Set(), sortKey: 'courier', sortDir: 1, seq: 0, dirty: false };
+const READY_FRESH_MS = 60 * 1000;
+const READY_CAIRO_DATE = new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Cairo', day: '2-digit', month: '2-digit', year: 'numeric' });
+const readyDate = iso => { const d = new Date(iso); return isNaN(d) ? '—' : READY_CAIRO_DATE.format(d).replace(/\//g, '-'); };
+const readyInTable = o => orders.some(ex => ex.id === o.id);
+
+function readyBadge() {
+  const el = $('tabBadgeReady'); if (!el) return;
+  const n = READY.phase === 'done' ? READY.orders.length : 0;
+  el.textContent = n; el.style.display = n ? '' : 'none';
+}
+
+async function readyLoad() {
+  if (READY.phase === 'loading') return;
+  if (!isConfigured()) { READY.phase = 'unconfigured'; readyRender(); return; }
+  const seq = ++READY.seq;
+  READY.phase = 'loading'; READY.err = ''; ecoFreshUnitLoading('rdyFresh', true); readyRender();
+  try {
+    const d = await apiPostLegacy('getReadyForCollection', {});
+    if (seq !== READY.seq) return;
+    if (!d.success) { READY.phase = 'error'; READY.err = d.error || 'خطأ في الاستعلام — تأكد إن الـ Worker على 3.31.0 أو أحدث'; }
+    else {
+      READY.orders = d.orders || []; READY.byCourier = d.byCourier || {};
+      READY.truncated = !!d.truncated; READY.warning = d.warning || '';
+      READY.at = Date.now(); READY.dirty = false; READY.phase = 'done';
+      const ids = new Set(READY.orders.map(o => o.id));
+      READY.sel = new Set([...READY.sel].filter(id => ids.has(id)));
+      if (READY.courier && !READY.byCourier[READY.courier]) READY.courier = null;
+    }
+  } catch { if (seq !== READY.seq) return; READY.phase = 'error'; READY.err = 'خطأ في الاتصال'; }
+  ecoFreshUnitLoading('rdyFresh', false); ecoFreshUnitSet('rdyFresh', READY.at ? new Date(READY.at) : null);
+  readyRender(); readyBadge();
+}
+
+function readyVisible() {
+  const q = READY.search.trim().toLowerCase().replace(/^#/, '');
+  const k = READY.sortKey, dir = READY.sortDir;
+  const val = o => k === 'amount' ? parseFloat(o.amount) : k === 'createdAt' ? Date.parse(o.createdAt) : String(o[k] || '');
+  return READY.orders
+    .filter(o => (!READY.courier || o.courier === READY.courier) && (!q || String(o.orderName).toLowerCase().replace(/^#/, '').includes(q) || String(o.customerName || '').toLowerCase().includes(q)))
+    .sort((a, b) => { const x = val(a), y = val(b); const c = typeof x === 'number' ? x - y : String(x).localeCompare(String(y)); return (c || Date.parse(a.createdAt) - Date.parse(b.createdAt)) * dir; });
+}
+const readySelCourier = () => { for (const o of READY.orders) if (READY.sel.has(o.id)) return o.courier; return null; };
+function readyDisabledWhy(o) {
+  if (readyInTable(o)) return 'في جدول التحصيل بالفعل';
+  const lock = courierLock(), sc = readySelCourier();
+  if (lock && lock !== o.courier) return `جدول التحصيل فيه أوردرات ${lock}`;
+  if (sc && sc !== o.courier) return `الجلسة لمندوب واحد — المحدد ${sc}`;
+  return '';
+}
+
+function readyRender() {
+  const ph = READY.phase, done = ph === 'done';
+  // KPIs
+  const total = READY.orders.reduce((s, o) => s + (parseFloat(o.amount) || 0), 0);
+  const kpi = (cls, ico, l, v) => `<div class="rdy-kpi ${cls}"><span class="ico" aria-hidden="true">${ico}</span><span class="tx"><small>${l}</small><b>${v}</b></span></div>`;
+  $('rdyKpis').innerHTML = kpi('cnt', '📦', 'أوردرات جاهزة', done ? READY.orders.length : '—') + kpi('hi', '💰', 'إجمالي المطلوب تحصيله', done ? fmt(total) : '—') + kpi('cou', '🛵', 'عدد المناديب', done ? Object.keys(READY.byCourier).length : '—') + kpi('pre', '📋', 'مسجّل مسبقًا', done ? READY.orders.filter(o => o.preRegistered).length : '—');
+  // courier cards
+  const names = Object.keys(READY.byCourier).sort((a, b) => READY.byCourier[b].count - READY.byCourier[a].count || a.localeCompare(b));
+  const share = n => total > 0 ? Math.max(3, Math.round(READY.byCourier[n].total / total * 100)) : 0;
+  $('rdyCouriers').innerHTML = done && names.length
+    ? `<button type="button" class="rdy-cc${READY.courier ? '' : ' on'}" data-rc="" aria-pressed="${!READY.courier}"><span class="r1"><span class="n">كل المناديب</span><span class="cnt">${READY.orders.length}</span></span><span class="amt">${fmt(total)}</span><span class="bar"><i style="--w:100%"></i></span></button>` +
+      names.map(n => `<button type="button" class="rdy-cc${READY.courier === n ? ' on' : ''}" data-rc="${esc(n)}" aria-pressed="${READY.courier === n}"><span class="r1"><span class="n">${esc(n)}</span><span class="cnt">${READY.byCourier[n].count}</span></span><span class="amt">${fmt(READY.byCourier[n].total)}</span><span class="bar"><i style="--w:${share(n)}%"></i></span></button>`).join('')
+    : '';
+  // note
+  $('rdyNote').innerHTML = done && READY.truncated ? `<div class="rdy-note">⚠ ${esc(READY.warning)}</div>` : '';
+  // stamp
+  // table
+  const body = $('rdyBody');
+  const vis = done ? readyVisible() : [];
+  if (ph === 'loading') body.innerHTML = `<tr><td colspan="10" class="rdy-state"><span class="spinner"></span> جاري الاستعلام عن كل الأوردرات الجاهزة للتحصيل من شوبيفاي...</td></tr>`;
+  else if (ph === 'unconfigured') body.innerHTML = `<tr><td colspan="10" class="rdy-state err">⚠ الأداة غير مضبوطة — افتح الإعدادات وأدخل بيانات الاتصال</td></tr>`;
+  else if (ph === 'error') body.innerHTML = `<tr><td colspan="10" class="rdy-state err">${esc(READY.err)}<div class="btn-row2"><button type="button" class="bx-sec" data-ract="reload">إعادة المحاولة</button></div></td></tr>`;
+  else if (ph === 'idle') body.innerHTML = '';
+  else if (!READY.orders.length) body.innerHTML = `<tr><td colspan="10" class="rdy-state">✓ لا توجد أوردرات جاهزة للتحصيل (من 01-10-2026)</td></tr>`;
+  else if (!vis.length) body.innerHTML = `<tr><td colspan="10" class="rdy-state">لا توجد نتائج مطابقة للفلتر</td></tr>`;
+  else body.innerHTML = vis.map(o => {
+    const why = readyDisabledWhy(o), dis = !!why, on = READY.sel.has(o.id);
+    const s1 = o.s1 === 'Delivered' ? `<span class="s-badge s-badge-delivered">${esc(o.s1)}</span>` : o.s1 ? `<span class="s-badge s-badge-returned">${esc(o.s1)}</span>` : `<span class="s-badge-empty">—</span>`;
+    const s2 = o.s2 ? `<span class="s-badge s-badge-returned">${esc(o.s2)}</span>` : `<span class="s-badge-empty">—</span>`;
+    const st = readyInTable(o) ? `<span class="import-already-badge">في جدول التحصيل</span>` : o.preRegistered ? `<span class="import-prereg-badge">📋 مسجل مسبقاً</span>` : `<span style="color:var(--green);font-size:11px;font-weight:700">✓ جاهز</span>`;
+    return `<tr class="${on ? 'sel' : ''}${dis && !on ? ' dis' : ''}" data-rid="${esc(o.id)}"${why ? ` title="${esc(why)}"` : ''}>
+      <td class="col-check"><input type="checkbox" class="rdy-cb" data-rid="${esc(o.id)}" aria-label="تحديد ${esc(o.orderName)}" ${on ? 'checked' : ''} ${dis && !on ? 'disabled' : ''}></td>
+      <td class="cell-mono">${orderLink(o.orderName, o.id)}</td>
+      <td class="cell-dim">${esc(o.customerName) || '—'}</td>
+      <td class="rdy-cou">${esc(o.courier)}</td>
+      <td class="rdy-money">${fmt(parseFloat(o.amount))}</td>
+      <td class="rdy-money" style="color:var(--text-secondary);font-weight:600">${fmt(parseFloat(o.shippingAmount))}</td>
+      <td class="cell-dim">${readyDate(o.createdAt)}</td>
+      <td class="col-center">${s1}</td><td class="col-center">${s2}</td><td class="col-center">${st}</td></tr>`;
+  }).join('');
+  // sort arrows
+  document.querySelectorAll('#panelReady th[data-rsort]').forEach(th => {
+    th.dataset.arrow = th.dataset.rsort === READY.sortKey ? (READY.sortDir === 1 ? ' ▲' : ' ▼') : '';
+    th.textContent = th.textContent.replace(/ [▲▼]$/, '') + th.dataset.arrow;
+  });
+  // counts / clear / header checkbox
+  $('rdyCount').textContent = done ? `النتائج: ${vis.length}${vis.length !== READY.orders.length ? ` من ${READY.orders.length}` : ''}` : '—';
+  $('rdyClear').hidden = !(READY.courier || READY.search.trim());
+  const elig = vis.filter(o => !readyDisabledWhy(o) || READY.sel.has(o.id));
+  const oneCourier = new Set(vis.map(o => o.courier)).size === 1;
+  const hc = $('rdyHeadCb');
+  hc.disabled = !done || !oneCourier || !elig.length;
+  hc.checked = !hc.disabled && elig.length > 0 && elig.every(o => READY.sel.has(o.id));
+  $('rdyHint').textContent = done && !oneCourier ? 'جلسة التحصيل لمندوب واحد — اختر مندوبًا من الأعلى لتحديد كل أوردراته دفعة واحدة، أو حدّد الأوردرات واحدًا واحدًا.' : '';
+  readyActionBar();
+}
+
+function readyActionBar() {
+  const sel = READY.orders.filter(o => READY.sel.has(o.id));
+  const total = sel.reduce((s, o) => s + (parseFloat(o.amount) || 0), 0);
+  $('rdySelN').textContent = sel.length;
+  $('rdySelCourier').textContent = sel.length ? sel[0].courier : '—';
+  $('rdySelTotal').textContent = sel.length ? fmt(total) : '—';
+  $('rdyGo').disabled = !sel.length || isProcessing;
+}
+
+async function readyTransfer() {
+  const sel = READY.orders.filter(o => READY.sel.has(o.id));
+  if (!sel.length || isProcessing) return;
+  if (!isConfigured()) { openSettings(); return; }
+  const courier = sel[0].courier, lock = courierLock();
+  if (lock && lock !== courier) { showToast(`⚠ جدول التحصيل فيه أوردرات المندوب ${lock} — سجّلها أو امسحها الأول`, 'error'); return; }
+  importAdding = true; lockedCourier = courier; courierConfirm = false;   // القفل فورًا — الإضافة بتتم واحد واحد
+  READY.sel.clear(); READY.dirty = true;
+  importPanelClose();
+  switchMainTab('scan');
+  showToast(`➕ جاري إضافة ${sel.length} أوردر للمندوب ${courier}...`);
+  for (const o of sel) { if (orders.some(ex => ex.id === o.id)) continue; await addOrder(o.id); }
+  importAdding = false; renderCourierChips(); readyRender();
+}
+
+$('rdyFreshMount').innerHTML = ecoFreshUnitHTML({ id: 'rdyFresh', onclick: 'readyLoad()' });   // الوحدة الموحّدة (§FRESH-UNIT) زي باقي أدوات المركز
+setInterval(() => ecoFreshUnitSet('rdyFresh'), 30000);                                         // نبضة العمر — صفر شبكة
+$('rdyClear').addEventListener('click', () => { READY.courier = null; READY.search = ''; $('rdySearch').value = ''; readyRender(); });
+$('rdySearch').addEventListener('input', e => { READY.search = e.target.value.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)); readyRender(); });
+$('rdyCouriers').addEventListener('click', e => { const b = e.target.closest('[data-rc]'); if (!b) return; READY.courier = b.dataset.rc || null; readyRender(); });
+$('rdyGo').addEventListener('click', readyTransfer);
+$('rdyBody').addEventListener('click', e => {
+  if (e.target.closest('[data-ract="reload"]')) { readyLoad(); return; }
+  const cb = e.target.closest('.rdy-cb');
+  if (cb) { cb.checked ? READY.sel.add(cb.dataset.rid) : READY.sel.delete(cb.dataset.rid); readyRender(); }
+});
+$('rdyHeadCb').addEventListener('change', e => {
+  const vis = readyVisible().filter(o => !readyDisabledWhy(o) || READY.sel.has(o.id));
+  vis.forEach(o => e.target.checked ? READY.sel.add(o.id) : READY.sel.delete(o.id));
+  readyRender();
+});
+document.querySelector('#panelReady thead').addEventListener('click', e => {
+  const th = e.target.closest('th[data-rsort]'); if (!th) return;
+  const k = th.dataset.rsort;
+  if (READY.sortKey === k) READY.sortDir = -READY.sortDir; else { READY.sortKey = k; READY.sortDir = 1; }
+  readyRender();
+});
+// فتح التاب: استعلام تلقائي لو مفيش بيانات أو أقدم من دقيقة أو اتحوّلت أوردرات (dirty)
+function readyOnOpen() { if (READY.phase !== 'loading' && (READY.phase !== 'done' || READY.dirty || Date.now() - READY.at > READY_FRESH_MS)) readyLoad(); else readyRender(); }
 </script>
 <script>
 // ══════════════════════════════════════════════════════════════
