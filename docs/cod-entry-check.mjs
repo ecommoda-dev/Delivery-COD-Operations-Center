@@ -95,17 +95,16 @@ console.log('\n══ المكرر · التحذير · القفل ══');
   await page.evaluate(() => { isProcessing = false; syncEntryLock(); });
   is(await page.evaluate(() => !document.getElementById('entryInput').disabled), 'وبيتفتحوا بعد ما يخلص'); }
 
-console.log('\n══ شحن إضافي · التهريب ══');
+console.log('\n══ شحن إضافي · التهريب (v2.23.0: وضع في المربع الرئيسي) ══');
 { const { page, calls } = await open();
   await page.fill('#entryInput', ID_A); await page.press('#entryInput', 'Enter'); await page.waitForFunction(() => orders.length === 1 && orders[0].status === 'ready');
-  await page.evaluate(() => showExtraScanner());
-  await page.fill('#extraEntryInput', ID_B); await sleep(500);
+  await page.click('#entryModes .entry-mode[data-purpose="extra"]');
+  await page.fill('#entryInput', ID_B); await sleep(500);
   is(n(calls, 'preview') === 1, 'شحن إضافي: مفيش إضافة من غير Enter');
-  await page.press('#extraEntryInput', 'Enter'); await page.waitForFunction(() => extraEntries.length === 1 && extraEntries[0].status === 'ok');
+  await page.press('#entryInput', 'Enter'); await page.waitForFunction(() => extraEntries.length === 1 && extraEntries[0].status === 'ok');
   is(n(calls, 'preview') === 2, 'Enter ← preview');
   is(await page.locator('#xss').count() === 0, 'اسم مندوب فيه HTML اتهرّب (مفيش عنصر #xss في الـ DOM)');
-  await page.evaluate(() => showExtraScanner());
-  await page.fill('#extraEntryInput', 'xyz'); await page.press('#extraEntryInput', 'Enter');
+  await page.fill('#entryInput', 'xyz'); await page.press('#entryInput', 'Enter');
   is(await page.locator('.bc-fail-row').count() === 1, 'مدخل غلط في الشحن الإضافي ← نفس الصندوق الأحمر'); }
 
 await browser.close(); server.close();
