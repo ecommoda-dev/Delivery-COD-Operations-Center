@@ -54,10 +54,9 @@ const kp = await txt(page, '#rdyKpis'); is(/5/.test(kp) && /2,025/.test(kp) && /
 is(await page.$$eval('#rdyCouriers .rdy-cc', r => r.length) === 4, 'كروت المناديب: كل + 3');
 is(await txt(page, '#tabBadgeReady') === '5', 'بادج التاب = 5');
 is(/📋 مسجل مسبقاً/.test(await txt(page, '#rdyBody')), 'شارة «مسجل مسبقاً»');
-is(/آخر تحديث \d\d:\d\d/.test(await txt(page, '#rdyStamp')), 'ختم آخر تحديث');
 await page.click('#tabLog'); await page.click('#tabReady');
 is(names(calls).filter(a => a === 'getReadyForCollection').length === 1, 'رجوع للتاب خلال دقيقة = بلا نداء جديد');
-await page.click('#rdyRefresh'); await page.waitForTimeout(150);
+await page.click('#rdyFreshBtn'); await page.waitForTimeout(300);
 is(names(calls).filter(a => a === 'getReadyForCollection').length === 2, 'زرار «تحديث» بينادي تاني');
 
 console.log('\n══ ② الفلاتر والبحث ══');

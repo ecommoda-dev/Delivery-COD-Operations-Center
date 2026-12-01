@@ -1086,25 +1086,34 @@ body.bt-resizing, body.bt-resizing * { cursor:col-resize !important; user-select
 .log-tag.bx-co { background:var(--purple-light); color:var(--purple); }
 
 /* ══ §READY-CSS — تاب «جاهز للتحصيل» (v2.20.0) ══ */
-.rdy-head { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; padding:14px 18px; margin-bottom:12px; }
-.rdy-title { font-size:17px; font-weight:800; color:var(--text-primary); }
-.rdy-sub { font-size:12px; color:var(--text-secondary); margin-top:3px; }
-.rdy-head-l { display:flex; align-items:center; gap:10px; }
-.rdy-stamp { font-size:12px; color:var(--text-muted); font-family:var(--font-mono); }
-.rdy-kpis { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; margin-bottom:12px; }
-.rdy-kpi { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-sm); padding:10px 14px; display:flex; flex-direction:column; gap:2px; }
-.rdy-kpi small { font-size:11px; color:var(--text-muted); font-weight:600; }
-.rdy-kpi b { font-size:20px; font-weight:800; color:var(--text-primary); font-family:var(--font-mono); direction:ltr; text-align:right; }
-.rdy-kpi.hi { background:var(--accent-light); border-color:var(--accent-border); }
+.rdy-top { display:flex; align-items:stretch; gap:12px; margin-bottom:12px; flex-wrap:wrap; }
+.rdy-kpis { flex:1; min-width:0; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); overflow:hidden; }
+.rdy-kpi { display:flex; align-items:center; gap:12px; padding:12px 16px; border-inline-start:1px solid var(--border); min-width:0; }
+.rdy-kpi:first-child { border-inline-start:0; }
+.rdy-kpi .ico { flex:0 0 38px; width:38px; height:38px; border-radius:10px; display:grid; place-items:center; font-size:18px; background:var(--surface-2); }
+.rdy-kpi .tx { display:flex; flex-direction:column; gap:1px; min-width:0; }
+.rdy-kpi small { font-size:11.5px; color:var(--text-secondary); font-weight:700; white-space:nowrap; }
+.rdy-kpi b { font-size:22px; font-weight:800; color:var(--text-primary); font-family:var(--font-mono); direction:ltr; text-align:right; line-height:1.15; }
+.rdy-kpi.hi { background:var(--accent-light); }
+.rdy-kpi.hi .ico { background:var(--accent); color:var(--on-accent); }
 .rdy-kpi.hi b { color:var(--accent-dark); }
-.rdy-couriers { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; }
-.rdy-cc { display:flex; flex-direction:column; align-items:flex-start; gap:1px; min-width:104px; padding:8px 12px; border-radius:10px; border:1px solid var(--border-strong); background:var(--surface); color:var(--text-primary); font-family:inherit; cursor:pointer; transition:border-color .15s, background .15s; text-align:right; }
-.rdy-cc:hover { border-color:var(--accent); }
-.rdy-cc .n { font-size:13px; font-weight:700; }
-.rdy-cc .c { font-size:11px; color:var(--text-secondary); }
-.rdy-cc .c b { font-family:var(--font-mono); }
+.rdy-kpi.pre .ico { background:var(--purple-light); }
+.rdy-kpi.cou .ico { background:var(--teal-light); }
+.rdy-kpi.cnt .ico { background:var(--amber-light); }
+.rdy-couriers { display:grid; grid-template-columns:repeat(auto-fill,minmax(168px,1fr)); gap:10px; margin-bottom:12px; }
+.rdy-cc { position:relative; display:flex; flex-direction:column; gap:7px; padding:11px 14px 12px; border-radius:var(--radius-sm); border:1px solid var(--border-strong); background:var(--surface); color:var(--text-primary); font-family:inherit; cursor:pointer; text-align:right; transition:border-color .15s, box-shadow .15s; }
+.rdy-cc:hover { border-color:var(--accent); box-shadow:var(--shadow); }
+.rdy-cc .r1 { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.rdy-cc .n { font-size:14px; font-weight:800; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.rdy-cc .cnt { flex:0 0 auto; min-width:24px; padding:1px 8px; border-radius:20px; background:var(--surface-2); font-size:12px; font-weight:800; font-family:var(--font-mono); text-align:center; }
+.rdy-cc .amt { font-size:17px; font-weight:800; font-family:var(--font-mono); direction:ltr; text-align:right; color:var(--accent-dark); }
+.rdy-cc .bar { height:5px; border-radius:3px; background:var(--border); overflow:hidden; }
+.rdy-cc .bar i { display:block; height:100%; width:var(--w,0%); background:var(--accent); border-radius:3px; }
 .rdy-cc.on { background:var(--accent); border-color:var(--accent); color:var(--on-accent); }
-.rdy-cc.on .c { color:var(--on-accent); opacity:.9; }
+.rdy-cc.on .amt { color:var(--on-accent); }
+.rdy-cc.on .cnt { background:rgba(255,255,255,.25); }
+.rdy-cc.on .bar { background:rgba(255,255,255,.3); }
+.rdy-cc.on .bar i { background:var(--on-accent); }
 .rdy-section { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); overflow:hidden; }
 .rdy-bar { display:flex; align-items:center; gap:10px; padding:10px 14px; border-bottom:1px solid var(--border); flex-wrap:wrap; }
 .rdy-search { flex:1; min-width:180px; max-width:340px; height:36px; padding:0 12px; border:1px solid var(--border-strong); border-radius:8px; font-family:inherit; font-size:13px; background:var(--surface); color:var(--text-primary); }
@@ -1137,7 +1146,7 @@ body.bt-resizing, body.bt-resizing * { cursor:col-resize !important; user-select
 .rdy-go { flex:1; border:0; background:var(--accent); color:var(--on-accent); font-family:inherit; font-size:14px; font-weight:800; padding:14px 18px; cursor:pointer; }
 .rdy-go:hover:not(:disabled) { background:var(--accent-hover); }
 .rdy-go:disabled { background:var(--border); color:var(--text-muted); cursor:not-allowed; }
-@media (max-width:720px) { .rdy-kpis { grid-template-columns:repeat(2,minmax(0,1fr)); } .rdy-act-cell { padding:8px 10px; min-width:0; } }
+@media (max-width:720px) { .rdy-kpis { grid-template-columns:repeat(2,minmax(0,1fr)); } .rdy-kpi:nth-child(3) { border-inline-start:0; } .rdy-kpi:nth-child(n+3) { border-top:1px solid var(--border); } .rdy-top { flex-direction:column; } .rdy-kpi { padding:10px 12px; gap:9px; } .rdy-kpi .ico { flex-basis:32px; width:32px; height:32px; } .rdy-kpi small { white-space:normal; line-height:1.25; } .rdy-kpi b { font-size:19px; } .rdy-act-cell { padding:8px 10px; min-width:0; } }
 
 /* ══ §BPR-CSS — تاب «استرداد جزئي بوسطة» (v1.95.0 · Worker ≥ 3.19.0) ══ */
 .bpr-head { display:flex; flex-direction:column; gap:6px; }
@@ -1228,16 +1237,16 @@ body.bt-resizing, body.bt-resizing * { cursor:col-resize !important; user-select
       🔫 تحصيل المناديب
       <span class="mtb-badge" id="tabBadgeCount" style="display:none">0</span>
     </button>
-    <button class="main-tab-btn" id="tabReady" onclick="switchMainTab('ready')">
-      ✅ جاهز للتحصيل
-      <span class="mtb-badge" id="tabBadgeReady" style="display:none">0</span>
+    <button class="main-tab-btn" id="tabBpr" onclick="switchMainTab('bpr')">
+      💸 استرداد جزئي بوسطة
+      <span class="mtb-badge" id="tabBadgeBpr" style="display:none">0</span>
     </button>
     <button class="main-tab-btn" id="tabBosta" onclick="switchMainTab('bosta')">
       🚚 تحصيل بوسطة
     </button>
-    <button class="main-tab-btn" id="tabBpr" onclick="switchMainTab('bpr')">
-      💸 استرداد جزئي بوسطة
-      <span class="mtb-badge" id="tabBadgeBpr" style="display:none">0</span>
+    <button class="main-tab-btn" id="tabReady" onclick="switchMainTab('ready')">
+      ✅ جاهز للتحصيل
+      <span class="mtb-badge" id="tabBadgeReady" style="display:none">0</span>
     </button>
     <button class="main-tab-btn" id="tabLog" onclick="switchMainTab('log')">
       📜 سجل العمليات
@@ -1402,18 +1411,10 @@ body.bt-resizing, body.bt-resizing * { cursor:col-resize !important; user-select
 
   <!-- ══════════ §READY-TAB — جاهز للتحصيل (v2.20.0 · Worker ≥ 3.31.0) ══════════ -->
   <div class="tab-panel" id="panelReady">
-    <div class="card rdy-head">
-      <div class="rdy-head-r">
-        <div class="rdy-title">✅ جاهز للتحصيل</div>
-        <div class="rdy-sub">كل أوردرات المناديب الجاهزة للتحصيل · من <b>01-10-2026</b> · بوسطة خارج القايمة (مسارها «تحصيل بوسطة»)</div>
-      </div>
-      <div class="rdy-head-l">
-        <span class="rdy-stamp" id="rdyStamp">—</span>
-        <button type="button" class="bx-sec" id="rdyRefresh">↻ تحديث</button>
-      </div>
+    <div class="rdy-top">
+      <div class="rdy-kpis" id="rdyKpis" role="group" aria-label="ملخّص الأوردرات الجاهزة للتحصيل"></div>
+      <div id="rdyFreshMount"></div>
     </div>
-
-    <div class="rdy-kpis" id="rdyKpis"></div>
     <div class="rdy-couriers" id="rdyCouriers" role="group" aria-label="تصفية بالمندوب"></div>
     <div id="rdyNote"></div>
 
@@ -4588,7 +4589,6 @@ async function importAddSelected() {
 //    (يعني preview كامل من الـ Worker) — التاب ده ما بيكتبش حاجة على شوبيفاي ولا D1.
 const READY = { phase: 'idle', orders: [], byCourier: {}, at: 0, err: '', truncated: false, warning: '', courier: null, search: '', sel: new Set(), sortKey: 'courier', sortDir: 1, seq: 0, dirty: false };
 const READY_FRESH_MS = 60 * 1000;
-const READY_CAIRO_TIME = new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Cairo', hour: '2-digit', minute: '2-digit', hour12: false });
 const READY_CAIRO_DATE = new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Cairo', day: '2-digit', month: '2-digit', year: 'numeric' });
 const readyDate = iso => { const d = new Date(iso); return isNaN(d) ? '—' : READY_CAIRO_DATE.format(d).replace(/\//g, '-'); };
 const readyInTable = o => orders.some(ex => ex.id === o.id);
@@ -4603,7 +4603,7 @@ async function readyLoad() {
   if (READY.phase === 'loading') return;
   if (!isConfigured()) { READY.phase = 'unconfigured'; readyRender(); return; }
   const seq = ++READY.seq;
-  READY.phase = 'loading'; READY.err = ''; readyRender();
+  READY.phase = 'loading'; READY.err = ''; ecoFreshUnitLoading('rdyFresh', true); readyRender();
   try {
     const d = await apiPostLegacy('getReadyForCollection', {});
     if (seq !== READY.seq) return;
@@ -4617,6 +4617,7 @@ async function readyLoad() {
       if (READY.courier && !READY.byCourier[READY.courier]) READY.courier = null;
     }
   } catch { if (seq !== READY.seq) return; READY.phase = 'error'; READY.err = 'خطأ في الاتصال'; }
+  ecoFreshUnitLoading('rdyFresh', false); ecoFreshUnitSet('rdyFresh', READY.at ? new Date(READY.at) : null);
   readyRender(); readyBadge();
 }
 
@@ -4641,19 +4642,18 @@ function readyRender() {
   const ph = READY.phase, done = ph === 'done';
   // KPIs
   const total = READY.orders.reduce((s, o) => s + (parseFloat(o.amount) || 0), 0);
-  const kpi = (l, v, hi) => `<div class="rdy-kpi${hi ? ' hi' : ''}"><small>${l}</small><b>${v}</b></div>`;
-  $('rdyKpis').innerHTML = done ? kpi('أوردرات جاهزة', READY.orders.length) + kpi('إجمالي المطلوب تحصيله', fmt(total), true) + kpi('عدد المناديب', Object.keys(READY.byCourier).length) + kpi('مسجّل مسبقًا 📋', READY.orders.filter(o => o.preRegistered).length) : '';
+  const kpi = (cls, ico, l, v) => `<div class="rdy-kpi ${cls}"><span class="ico" aria-hidden="true">${ico}</span><span class="tx"><small>${l}</small><b>${v}</b></span></div>`;
+  $('rdyKpis').innerHTML = kpi('cnt', '📦', 'أوردرات جاهزة', done ? READY.orders.length : '—') + kpi('hi', '💰', 'إجمالي المطلوب تحصيله', done ? fmt(total) : '—') + kpi('cou', '🛵', 'عدد المناديب', done ? Object.keys(READY.byCourier).length : '—') + kpi('pre', '📋', 'مسجّل مسبقًا', done ? READY.orders.filter(o => o.preRegistered).length : '—');
   // courier cards
   const names = Object.keys(READY.byCourier).sort((a, b) => READY.byCourier[b].count - READY.byCourier[a].count || a.localeCompare(b));
+  const share = n => total > 0 ? Math.max(3, Math.round(READY.byCourier[n].total / total * 100)) : 0;
   $('rdyCouriers').innerHTML = done && names.length
-    ? `<button type="button" class="rdy-cc${READY.courier ? '' : ' on'}" data-rc=""><span class="n">كل المناديب</span><span class="c"><b>${READY.orders.length}</b> أوردر · ${fmt(total)}</span></button>` +
-      names.map(n => `<button type="button" class="rdy-cc${READY.courier === n ? ' on' : ''}" data-rc="${esc(n)}" aria-pressed="${READY.courier === n}"><span class="n">${esc(n)}</span><span class="c"><b>${READY.byCourier[n].count}</b> أوردر · ${fmt(READY.byCourier[n].total)}</span></button>`).join('')
+    ? `<button type="button" class="rdy-cc${READY.courier ? '' : ' on'}" data-rc="" aria-pressed="${!READY.courier}"><span class="r1"><span class="n">كل المناديب</span><span class="cnt">${READY.orders.length}</span></span><span class="amt">${fmt(total)}</span><span class="bar"><i style="--w:100%"></i></span></button>` +
+      names.map(n => `<button type="button" class="rdy-cc${READY.courier === n ? ' on' : ''}" data-rc="${esc(n)}" aria-pressed="${READY.courier === n}"><span class="r1"><span class="n">${esc(n)}</span><span class="cnt">${READY.byCourier[n].count}</span></span><span class="amt">${fmt(READY.byCourier[n].total)}</span><span class="bar"><i style="--w:${share(n)}%"></i></span></button>`).join('')
     : '';
   // note
   $('rdyNote').innerHTML = done && READY.truncated ? `<div class="rdy-note">⚠ ${esc(READY.warning)}</div>` : '';
   // stamp
-  $('rdyStamp').textContent = READY.at ? `آخر تحديث ${READY_CAIRO_TIME.format(new Date(READY.at))}` : '—';
-  $('rdyRefresh').disabled = ph === 'loading';
   // table
   const body = $('rdyBody');
   const vis = done ? readyVisible() : [];
@@ -4719,7 +4719,8 @@ async function readyTransfer() {
   importAdding = false; renderCourierChips(); readyRender();
 }
 
-$('rdyRefresh').addEventListener('click', readyLoad);
+$('rdyFreshMount').innerHTML = ecoFreshUnitHTML({ id: 'rdyFresh', onclick: 'readyLoad()' });   // الوحدة الموحّدة (§FRESH-UNIT) زي باقي أدوات المركز
+setInterval(() => ecoFreshUnitSet('rdyFresh'), 30000);                                         // نبضة العمر — صفر شبكة
 $('rdyClear').addEventListener('click', () => { READY.courier = null; READY.search = ''; $('rdySearch').value = ''; readyRender(); });
 $('rdySearch').addEventListener('input', e => { READY.search = e.target.value.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)); readyRender(); });
 $('rdyCouriers').addEventListener('click', e => { const b = e.target.closest('[data-rc]'); if (!b) return; READY.courier = b.dataset.rc || null; readyRender(); });
