@@ -328,13 +328,13 @@
 #extraShippingSection { margin-top:12px; }
 
 /* ══ §PAY-BAR (v1.75.0) — زرار التسجيل بثلاث خانات: المندوب · الصافي · الإجراء ══ */
-.btn-pay.pay-bar-btn { display:flex; align-items:stretch; flex-wrap:wrap; padding:0; overflow:hidden; text-align:right; min-height:56px; }
-.pb-cell { display:flex; flex-direction:column; justify-content:center; padding:8px 16px; min-width:150px; background:rgba(255,255,255,.14); line-height:1.35; }
+.btn-pay.pay-bar-btn { display:flex; align-items:stretch; flex-wrap:wrap; padding:0; overflow:hidden; text-align:right; min-height:84px; border-radius:var(--radius); }
+.pb-cell { display:flex; flex-direction:column; justify-content:center; padding:12px 22px; min-width:190px; background:rgba(255,255,255,.14); line-height:1.4; }
 .pb-cell + .pb-cell { border-inline-start:1px solid rgba(255,255,255,.28); }
-.pb-cell small { font-size:11px; font-weight:600; opacity:.85; }
-.pb-cell b { font-size:15px; font-weight:700; }
+.pb-cell small { font-size:13px; font-weight:600; opacity:.9; }
+.pb-cell b { font-size:21px; font-weight:800; }
 .pb-cell b.pb-num { font-family:var(--font-mono); direction:ltr; text-align:right; }
-.pb-act { flex:1; display:flex; align-items:center; justify-content:center; padding:8px 16px; min-width:200px; font-size:14px; font-weight:700; }
+.pb-act { flex:1; display:flex; align-items:center; justify-content:center; padding:12px 20px; min-width:240px; font-size:19px; font-weight:800; }
 .pay-hint { text-align:center; font-size:12px; color:var(--text-muted); }
 .pay-hint:empty { display:none; }
 .pay-hint.err { color:var(--red); font-weight:600; }
@@ -444,6 +444,29 @@ tbody tr.detail-row td { padding:0 12px 12px; border-bottom:1px solid var(--bord
 .btn-import-add { padding:8px 20px; border-radius:var(--radius-sm); border:none; background:var(--green); color:var(--on-accent); font-family:inherit; font-size:12px; font-weight:700; cursor:pointer; transition:all .2s; white-space:nowrap; display:flex; align-items:center; gap:6px; }
 .btn-import-add:hover:not(:disabled) { filter:brightness(.95); }
 .btn-import-add:disabled { opacity:.4; cursor:not-allowed; }
+/* v2.21.0 — زرار «إغلاق» بثيم أحمر وعلامة ✕ (طلب أحمد) + «+ إضافة» لكل صف (نفس زرار Order-Status-Updater) */
+.btn-import-close { padding:8px 16px; border-radius:var(--radius-sm); border:1.5px solid var(--red-border); background:var(--red-light); color:var(--red); font-family:inherit; font-size:12px; font-weight:700; cursor:pointer; transition:all .15s; white-space:nowrap; display:inline-flex; align-items:center; gap:6px; }
+.btn-import-close svg { width:13px; height:13px; display:block; }
+.btn-import-close:hover { background:var(--red); border-color:var(--red); color:var(--on-accent); }
+.import-add-one { padding:5px 10px; border:1.5px solid var(--accent); background:var(--surface); color:var(--accent); border-radius:8px; font-family:inherit; font-size:12px; font-weight:700; cursor:pointer; white-space:nowrap; transition:all .15s; }
+.import-add-one:hover:not(:disabled) { background:var(--accent); color:var(--on-accent); }
+.import-add-one:disabled { opacity:.55; cursor:wait; }
+.import-table tbody tr.row-leaving { opacity:0; transition:opacity .25s; }
+/* v2.21.0 — نافذة «جاري التحديث» (نفس نافذة تقدّم رفع بوسطة) + نافذة ملخّص التحديث (ملخّص Order-Status-Updater + تفاصيل رفع بوسطة) */
+.up-prog-bar{height:16px;border-radius:99px;background:var(--surface-2);border:1px solid var(--border-strong);overflow:hidden;margin:6px 0 10px;}
+.up-prog-fill{height:100%;width:0;border-radius:99px;transition:width .4s ease;background:repeating-linear-gradient(45deg,var(--accent) 0 12px,var(--accent-dark) 12px 24px);background-size:34px 34px;animation:up-stripes 1s linear infinite;}
+@keyframes up-stripes{to{background-position:34px 0;}}
+.up-prog-num{font-family:var(--font-mono);font-size:34px;font-weight:800;text-align:center;color:var(--accent-dark);line-height:1.1;direction:ltr;}
+.up-prog-sub{text-align:center;font-size:13px;font-weight:700;color:var(--text-secondary);}
+.up-prog-warn{margin-top:12px;text-align:center;font-size:12.5px;font-weight:700;color:var(--amber-dark);}
+.psm-hdr.ok{background:var(--green-light);color:var(--green-dark);}
+.psm-hdr.warn{background:var(--amber-light);color:var(--amber-dark);}
+.psm-hdr.err{background:var(--red-light);color:var(--red-dark);}
+.psm-meta{display:flex;flex-wrap:wrap;gap:8px;font-size:12.5px;color:var(--text-secondary);margin-bottom:12px;}
+.psm-meta b{color:var(--text-primary);font-weight:700;}
+.psm-det td.num{font-family:var(--font-mono);direction:ltr;text-align:left;white-space:nowrap;}
+.psm-det .st-ok{color:var(--green-dark);font-weight:800;}.psm-det .st-warn{color:var(--amber-dark);font-weight:800;}.psm-det .st-err{color:var(--red-dark);font-weight:800;}
+.psm-ftr{gap:8px;flex-wrap:wrap;}
 .import-table-wrap { border:1px solid var(--border); border-radius:var(--radius-sm); overflow:hidden; margin-bottom:10px; overflow-x:auto; }
 .import-table { width:100%; border-collapse:collapse; font-size:12px; background:var(--surface); }
 .import-table thead { background:var(--border); }
@@ -1144,7 +1167,7 @@ body.bt-resizing, body.bt-resizing * { cursor:col-resize !important; user-select
 .rdy-act-cell small { font-size:10.5px; color:var(--text-muted); font-weight:600; }
 .rdy-act-cell b { font-size:15px; font-weight:800; color:var(--text-primary); }
 .rdy-go { flex:1; border:0; background:var(--accent); color:var(--on-accent); font-family:inherit; font-size:14px; font-weight:800; padding:14px 18px; cursor:pointer; }
-.rdy-go:hover:not(:disabled) { background:var(--accent-hover); }
+.rdy-go:hover:not(:disabled) { background:var(--accent-dark); color:var(--on-accent); }   /* v2.21.0 — كان --accent-hover (أزرق فاتح جدًا) والنص أبيض فكان الزرار «بيختفي» */
 .rdy-go:disabled { background:var(--border); color:var(--text-muted); cursor:not-allowed; }
 @media (max-width:720px) { .rdy-kpis { grid-template-columns:repeat(2,minmax(0,1fr)); } .rdy-kpi:nth-child(3) { border-inline-start:0; } .rdy-kpi:nth-child(n+3) { border-top:1px solid var(--border); } .rdy-top { flex-direction:column; } .rdy-kpi { padding:10px 12px; gap:9px; } .rdy-kpi .ico { flex-basis:32px; width:32px; height:32px; } .rdy-kpi small { white-space:normal; line-height:1.25; } .rdy-kpi b { font-size:19px; } .rdy-act-cell { padding:8px 10px; min-width:0; } }
 
@@ -1307,6 +1330,7 @@ body.bt-resizing, body.bt-resizing * { cursor:col-resize !important; user-select
                     <th class="col-center">S1</th>
                     <th class="col-center">S2</th>
                     <th class="col-center">الحالة</th>
+                    <th class="col-center">إجراء</th>
                   </tr>
                 </thead>
                 <tbody id="importTableBody"></tbody>
@@ -1316,7 +1340,7 @@ body.bt-resizing, body.bt-resizing * { cursor:col-resize !important; user-select
           <div class="courier-actions">
             <span class="import-sel-count" id="importSelCountFooter" style="display:none"></span>
             <div style="flex:1"></div>
-            <button class="btn-modal-cancel" id="importCloseBtn" type="button">إغلاق</button>
+            <button class="btn-import-close" id="importCloseBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>إغلاق</button>
             <button class="btn-import-add" id="importAddBtn" type="button" disabled>➕ <span id="importAddBtnTxt">إضافة المحدد للجدول</span></button>
           </div>
         </div>
@@ -1735,6 +1759,20 @@ body.bt-resizing, body.bt-resizing * { cursor:col-resize !important; user-select
     </div>
     <div class="eco-modal-body">
 
+      <div class="cl-version-block">
+        <div class="cl-version-row">
+          <span class="cl-ver-badge">v2.21.0</span>
+          <span class="cl-ver-date">01-12-2026 · «+ إضافة» لكل صف + نافذتا «جاري التحديث» و«ملخّص التحديث» + إصلاح hover</span>
+        </div>
+        <ul class="cl-items">
+          <li class="cl-item"><span class="cl-tag new">جديد</span><span><strong>«+ إضافة» لكل أوردر في جدول استيراد المندوب</strong> (تسليمات اليوم أو شوبيفاي مباشرة): بيضيف الأوردر لجدول التحصيل تحت ويختفي من جدول الاستيراد، والنافذة بتفضل مفتوحة. «إضافة المحدد» لسه شغّالة.</span></li>
+          <li class="cl-item"><span class="cl-tag new">جديد</span><span><strong>نافذة «جاري التحديث»</strong> (نفس نافذة تقدّم رفع بوسطة): عدّاد وشريط بيتحرّك بعد كل أوردر، بلا قفل لحد ما النتيجة تظهر.</span></li>
+          <li class="cl-item"><span class="cl-tag new">جديد</span><span><strong>نافذة «ملخّص التحديث»</strong> بعد كل تسجيل (تحصيل/استرداد): حكم ملوّن وبلاطات ✓ ناجح · ⚠ محتاج مراجعة · ✗ فشل، الصافي المسجّل، وجدول تفاصيل بكل أوردر وسببه. فشل جزئي = تنبيه «فلوس مستلَمة ومش مسجّلة» بدل نافذة الإقرار القديمة. بلا إغلاق بالضغط برّه.</span></li>
+          <li class="cl-item"><span class="cl-tag change">تغيير</span><span>زرار «إغلاق» بثيم أحمر وعلامة ✕ · زرار «تسجيل الدفع على شوبيفاي» اتكبّر.</span></li>
+          <li class="cl-item"><span class="cl-tag fix">إصلاح</span><span>زرار «تحصيل المحدد» في تاب «جاهز للتحصيل» كان بيختفي لونه عند المرور بالماوس (<code>--accent-hover</code> أزرق فاتح جدًا مع نص أبيض) — بقى <code>--accent-dark</code>.</span></li>
+          <li class="cl-item"><span class="cl-tag change">تغيير</span><span>صفحة بس — صفر تعديل Worker ولا <code>codPayment.min</code>. ⚠️ ما اتجرّبش على Worker/شوبيفاي حقيقيين.</span></li>
+        </ul>
+      </div>
       <div class="cl-version-block">
         <div class="cl-version-row">
           <span class="cl-ver-badge">v2.20.0</span>
@@ -2541,6 +2579,33 @@ body.bt-resizing, body.bt-resizing * { cursor:col-resize !important; user-select
   </div>
 </div>
 
+<!-- §PAY-PROG — نافذة «جاري التحديث» (نفس نافذة تقدّم رفع بوسطة): بلا زرار قفل ولا Esc ولا ضغط برّه — التسجيل فلوس -->
+<div class="eco-overlay" id="payProgOverlay">
+  <div class="eco-modal" style="max-width:520px;">
+    <div class="eco-modal-hdr"><span id="payProgTitle">⏳ جاري التحديث...</span></div>
+    <div class="eco-modal-body">
+      <div class="up-prog-num" id="payProgNum">0/0</div>
+      <div class="up-prog-bar"><div class="up-prog-fill" id="payProgFill"></div></div>
+      <div class="up-prog-sub" id="payProgSub"></div>
+      <div class="up-prog-warn">⚠️ متقفلش الصفحة ومتعيدش التسجيل لحد ما النتيجة تظهر</div>
+    </div>
+  </div>
+</div>
+
+<!-- §PAY-SUM — ملخّص التحديث بعد تسجيل الدفع/الاسترداد (ملخّص Order-Status-Updater + تفاصيل رفع بوسطة).
+     مفيش إغلاق بالضغط برّه ولا Esc: الموظف لازم يقرأ النتيجة (فلوس). -->
+<div class="eco-overlay" id="paySumOverlay">
+  <div class="eco-modal bxr-modal" style="max-width:680px;">
+    <div class="eco-modal-hdr psm-hdr" id="paySumHdr"><span id="paySumTitle">ملخص التحديث</span></div>
+    <div class="eco-modal-body" id="paySumBody"></div>
+    <div class="eco-modal-ftr psm-ftr">
+      <button type="button" class="bxr-ftr-btn details" id="paySumDetBtn" onclick="paySumToggleDetails()">▼ تفاصيل الأوردرات</button>
+      <button type="button" class="bxr-ftr-btn export" onclick="paySumOpenLog()">📜 سجل العمليات</button>
+      <button type="button" class="btn-modal-save" id="paySumOk" onclick="paySumClose()">تمام</button>
+    </div>
+  </div>
+</div>
+
 <!-- §BPR-RES — نتيجة تسجيل «استرداد جزئي بوسطة»: نافذة بدل التوست (نفس شكل نتيجة «تحصيل بوسطة» bxr-*) -->
 <div class="eco-overlay" id="bprResOverlay" onclick="if(event.target===this)bprResClose()">
   <div class="eco-modal bxr-modal" style="max-width:560px;">
@@ -2920,7 +2985,7 @@ function updateImportBtn() { if (typeof renderCourierChips === 'function') rende
 //    الفلوس اتحققت. (الاتجاه المعاكس لعطل 05-09-2026 — نفس السبب البنيوي.)
 function refocus() {
   if (!currentEmployee) return;
-  if ($('panelScan').classList.contains('active') && !$('extraAddPanel').classList.contains('show') && !$('confirmOverlay').classList.contains('open') && !entryInput.disabled) {
+  if ($('panelScan').classList.contains('active') && !$('extraAddPanel').classList.contains('show') && !$('confirmOverlay').classList.contains('open') && !$('paySumOverlay').classList.contains('open') && !$('payProgOverlay').classList.contains('open') && !entryInput.disabled) {
     entryInput.focus();
   }
 }
@@ -4170,6 +4235,7 @@ async function doBulkPayAndRefund() {
 
   isProcessing = true; syncEntryLock(); $('payBtn').disabled = true; setProgress(0); hideResult();
   const total = [...readyOrders, ...refundOrders].length;
+  payProgOpen(total);
   let successPay=0, failPay=0, successRefund=0, failRefund=0, done=0;
   // 🆕 Step 3C — النتيجة تلات حالات. `warning` = الفعل الأساسي تم بس فيه حاجة
   //    ما اتأكدتش (مسح PRE_REG_KV فشل مثلاً) — **ممنوع تتحسب نجاح**.
@@ -4199,7 +4265,7 @@ async function doBulkPayAndRefund() {
       else { order.status = 'error'; order.result = 'error'; order.error = d.error||'فشل'; failPay++; if (d.blocked) blockedStop = `${order.orderName || '#'+order.id}: ${d.error||''}`; }
     // 🔴 فشل شبكة/مهلة بعد ما النداء ممكن يكون وصل = «معرفناش» مش «فشل» — الكتابة ممكن تكون تمّت.
     } catch (e) { order.status = 'error'; order.error = 'ما اتأكدناش إن التحصيل اتسجّل (انقطع الاتصال) — راجع تاب سجل العمليات قبل ما تعيد المحاولة'; failPay++; }
-    done++; setProgress(done/total*100); updateStats(); renderTable();
+    done++; setProgress(done/total*100); payProgSet(done, total, order); updateStats(); renderTable();
     if (blockedStop) break;
   }
 
@@ -4221,11 +4287,12 @@ async function doBulkPayAndRefund() {
         else { order.status = 'refund-error'; order.result = 'error'; order.error = d.error||'فشل'; failRefund++; }
       }
     } catch (e) { order.status = 'refund-error'; order.error = order.feeOnly ? 'ما اتأكدناش إن الأجر اتسجّل (انقطع الاتصال) — راجع تاب سجل العمليات قبل ما تعيد المحاولة' : 'ما اتأكدناش إن الاسترداد اتسجّل (انقطع الاتصال) — راجع تاب سجل العمليات قبل ما تعيد المحاولة'; failRefund++; }
-    done++; setProgress(done/total*100); updateStats(); renderTable();
+    done++; setProgress(done/total*100); payProgSet(done, total, order); updateStats(); renderTable();
     if (blockedStop) break;   // 🆕 v2.7.0 — «أجر مشوار فقط» اتمنع من الـ Worker (حالة مش متوقعة) = الجلسة بتقف
   }
 
   isProcessing = false; syncEntryLock(); updatePayBtn(); updatePayMethodsCard();
+  payProgClose();
 
   const allProcessed = [...readyOrders, ...refundOrders];
   const successfulOrders = allProcessed.filter(o => o.status === 'done' || o.status === 'refund-done');
@@ -4254,7 +4321,6 @@ async function doBulkPayAndRefund() {
     const unrecMoney   = unrecorded.reduce((s,o) => s + Math.abs(calcCourierCollect(o)||0), 0);
     showResult(false, `⛔ الجلسة اتوقفت — ${successPay+successRefund} اتسجّل · ${unrecorded.length} ما اتسجّلش`,
       `${blockedStop} — الأوردرات اللي ما اتسجّلتش لسه في الجدول (${fmt(unrecMoney)} جنيه). راجع الأوردر قبل ما تكمّل.`);
-    if (successPay+successRefund > 0) alertPartialFailure(courierName, unrecorded, unrecMoney, { cash, instapay, wallet });
   } else if (anySuccess && !anyFail && (warnCount || unloggedCount)) {
     // ⚠️ حالة صفرا — الفعل الأساسي تم بس فيه حاجة ما اتأكدتش. قبل كده كانت
     //    بتتعرض **خضرا** لأن الواجهة كانت بتقرا `d.success` بس وبترمي
@@ -4278,11 +4344,13 @@ async function doBulkPayAndRefund() {
     playBeep('error');
     showResult(false, `⛔ الجلسة ناقصة — ${successPay+successRefund} نجح · ${failPay+failRefund} فشل`,
       `${fmt(failedMoney)} جنيه محصّلين من المندوب ومش مسجّلين على أي أوردر. راجع الجدول قبل ما تكمّل.`);
-    alertPartialFailure(courierName, failedOrders, failedMoney, { cash, instapay, wallet });
   } else {
     playBeep('error');
     showResult(false, 'فشلت جميع العمليات', 'راجع الجدول');
   }
+
+  // v2.21.0 — نافذة ملخّص التحديث (بتغطي كمان اللي كان بيعمله alertPartialFailure: الفلوس المستلَمة ومش المسجّلة)
+  paySumShow({ allProcessed, courierName, cash, instapay, wallet, extraTotal, warnCount, unloggedCount, warnNotes, blockedStop, failedMoney, blocked: !!blockedStop });
 
   if (anySuccess && !anyFail && !warnCount && !unloggedCount) { payReset(); }
 
@@ -4293,6 +4361,65 @@ async function doBulkPayAndRefund() {
   refocus();
 }
 
+// ─── §PAY-PROG / §PAY-SUM (v2.21.0 · طلب أحمد 01-12-2026) ───
+// 🔴 «جاري التحديث»: نفس نافذة تقدّم رفع بوسطة — شريط بيتحرّك بعد كل أوردر وخطوط متحركة، ومالهاش قفل (التسجيل فلوس).
+// 🔴 «ملخّص التحديث»: ملخّص Order-Status-Updater (حكم + بلاطات ✓/⚠/✗) + جدول تفاصيل رفع بوسطة (أوردر · نوع · مبلغ · نتيجة · سبب).
+function payProgOpen(total) {
+  $('payProgTitle').textContent = '⏳ جاري تسجيل الدفع على شوبيفاي...';
+  $('payProgNum').textContent = `0/${total}`; $('payProgFill').style.width = '4%'; $('payProgSub').textContent = '';
+  $('payProgOverlay').classList.add('open');
+}
+function payProgSet(done, total, order) {
+  const pct = total ? Math.round(done / total * 100) : 0;
+  $('payProgNum').textContent = `${done}/${total}`;
+  $('payProgFill').style.width = Math.max(pct, 4) + '%';
+  $('payProgSub').textContent = `${order && order.orderName ? order.orderName + ' — ' : ''}${pct}٪`;
+}
+function payProgClose() { $('payProgOverlay').classList.remove('open'); }
+
+function paySumShow(x) {
+  const rows = x.allProcessed.map(o => {
+    const kind = o.feeOnly ? 'أجر مشوار' : (o.status === 'refund-done' || o.status === 'refund-error' || o.status === 'refund') ? 'استرداد' : 'تحصيل';
+    const amt = calcCourierCollect(o) || 0;
+    let cls, label, why = '';
+    if (o.status === 'done' || o.status === 'refund-done') {
+      const w = o.result === 'warning' || o.logged === false;
+      cls = w ? 'warn' : 'ok'; label = w ? '⚠ تم — راجعه' : '✓ تم';
+      why = [o.warning, o.logged === false ? 'اتنفّذ على شوبيفاي بس ما اتسجّلش في السجل' : ''].filter(Boolean).join(' • ');
+    } else if (o.status === 'error' || o.status === 'refund-error') { cls = 'err'; label = '✗ فشل'; why = o.error || 'فشل غير معروف'; }
+    else { cls = 'err'; label = '⏸ ما اتنفّذش'; why = o.error || 'الجلسة اتوقفت قبله'; }
+    return { o, kind, amt, cls, label, why };
+  });
+  const ok = rows.filter(r => r.cls === 'ok').length, warn = rows.filter(r => r.cls === 'warn').length;
+  const err = rows.filter(r => r.cls === 'err' && r.label.startsWith('✗')).length, skipped = rows.filter(r => r.label.startsWith('⏸')).length;
+  const recorded = rows.filter(r => r.cls !== 'err').reduce((s, r) => s + r.amt, 0);
+  const unrecMoney = rows.filter(r => r.cls === 'err').reduce((s, r) => s + Math.abs(r.amt), 0);
+  const bad = err + skipped > 0, hasWarn = warn > 0 || x.unloggedCount > 0;
+  const hdrCls = bad ? 'err' : hasWarn ? 'warn' : 'ok';
+  $('paySumHdr').className = `eco-modal-hdr psm-hdr ${hdrCls}`;
+  $('paySumTitle').textContent = ok + warn === 0 ? '❌ فشلت كل العمليات'
+    : bad ? `⛔ الجلسة ناقصة — ${ok + warn} اتسجّل · ${err + skipped} ما اتسجّلش`
+    : hasWarn ? '⚠️ تم التحديث — فيه أوردرات محتاجة مراجعة' : '✅ تم التحديث بنجاح';
+  const stat = (n, lbl, c) => `<div class="bxr-stat ${n > 0 ? 'on ' + c : ''}"><b>${n}</b><span>${lbl}</span></div>`;
+  const meths = [['نقدي', x.cash], ['انستاباي', x.instapay], ['محفظة', x.wallet]].filter(m => Math.abs(parseFloat(m[1]) || 0) > 0).map(m => `${m[0]}: <b>${fmt(Math.abs(parseFloat(m[1])))}</b>`).join(' · ');
+  let h = `<div class="psm-meta"><span>المندوب: <b>🛵 ${esc(x.courierName || '—')}</b></span><span>·</span><span>عدد الأوردرات: <b>${rows.length}</b></span>${meths ? `<span>·</span><span>${meths}</span>` : ''}</div>`;
+  h += `<div class="bxr-stats">${stat(ok, '✓ ناجح', 'ok')}${stat(warn, '⚠ محتاج مراجعة', 'warn')}${stat(err, '✗ فشل', 'err')}${skipped ? stat(skipped, '⏸ ما اتنفّذش', 'err') : ''}</div>`;
+  if (ok + warn > 0) h += `<div class="bxr-net"><span>${x.extraTotal > 0 ? 'الصافي المسجّل (بعد الشحن الإضافي ' + fmt(x.extraTotal) + ')' : 'الصافي المسجّل للخزنة'}</span><b>${fmtSigned(recorded - (bad ? 0 : (x.extraTotal || 0)))} ج</b></div>`;
+  if (bad) h += `<div class="bxr-verdict bad">⛔ <b>${fmt(unrecMoney)} جنيه</b> مستلَمة من المندوب ومش مسجّلة على أي أوردر. متكملش قبل ما تتصرّف — الأوردرات دي لسه في الجدول وخانات الدفع اتسابت عشان تعيد المحاولة، ولو مش هتعيد دلوقتي سجّل الأرقام قبل ما تقفل الصفحة.${x.blockedStop ? `<div class="bxr-verdict-note">${esc(x.blockedStop)}</div>` : ''}</div>`;
+  else if (hasWarn) h += `<div class="bxr-verdict warn">${x.warnNotes && x.warnNotes.length ? esc(x.warnNotes.join(' • ')) : 'راجع الأوردرات المعلّمة في التفاصيل.'}</div>`;
+  h += `<div class="bxr-details psm-det${bad || hasWarn ? '' : ' collapsed'}" id="paySumDet"><div class="bxr-scroll"><table><thead><tr><th>الأوردر</th><th>النوع</th><th>المبلغ</th><th>النتيجة</th><th>السبب</th></tr></thead><tbody>` +
+    rows.map(r => `<tr><td>${orderLink(r.o.orderName || r.o.id, r.o.id)}</td><td>${r.kind}</td><td class="num">${fmtSigned(r.amt)}</td><td class="st-${r.cls}">${r.label}</td><td class="bxr-why">${esc(r.why) || '—'}</td></tr>`).join('') +
+    `</tbody></table></div></div>`;
+  $('paySumBody').innerHTML = h;
+  paySumSyncBtn();
+  $('paySumOverlay').classList.add('open'); $('paySumOk').focus();
+}
+function paySumSyncBtn() { const c = $('paySumDet').classList.contains('collapsed'); $('paySumDetBtn').textContent = (c ? '▼ ' : '▲ ') + (c ? 'تفاصيل الأوردرات' : 'إخفاء التفاصيل'); }
+function paySumToggleDetails() { $('paySumDet').classList.toggle('collapsed'); paySumSyncBtn(); }
+function paySumClose() { $('paySumOverlay').classList.remove('open'); refocus(); }
+function paySumOpenLog() { paySumClose(); switchMainTab('log'); }
+
+// ⚠️ alertPartialFailure مابقتش بتتنادى — paySumShow بتغطي نفس الرسالة (الفلوس المستلَمة ومش المسجّلة) في نافذة الملخّص. الدالة فضلت للرجوع.
 // ─── §TOOL-JS::alertPartialFailure ───
 // نافذة إقرار **بتوقف الموظف** لما جلسة تخلص بنجاح جزئي.
 //
@@ -4529,6 +4656,7 @@ function importMakeRow(o, i) {
     <td class="col-center">${s1Badge}</td>
     <td class="col-center">${s2Badge}</td>
     <td class="col-center">${statusBadge}</td>
+    <td class="col-center">${(alreadyInTable||statusErr) ? '' : `<button type="button" class="import-add-one" data-iadd="${esc(o.id)}">+ إضافة</button>`}</td>
   </tr>`;
 }
 
@@ -4543,7 +4671,7 @@ function importRenderTable() {
   let html = '';
   eligible.forEach(({o,i}) => { html += importMakeRow(o,i); });
   if (errored.length) {
-    html += `<tr><td colspan="9" style="padding:0"><div class="import-section-divider"><div class="import-section-divider-line"></div><div class="import-section-divider-label">⚠ أوردرات لا يمكن إضافتها (${errored.length})</div><div class="import-section-divider-line"></div></div></td></tr>`;
+    html += `<tr><td colspan="10" style="padding:0"><div class="import-section-divider"><div class="import-section-divider-line"></div><div class="import-section-divider-label">⚠ أوردرات لا يمكن إضافتها (${errored.length})</div><div class="import-section-divider-line"></div></div></td></tr>`;
     errored.forEach(({o,i}) => { html += importMakeRow(o,i); });
   }
   tbody.innerHTML = html;
@@ -4578,6 +4706,37 @@ async function importAddSelected() {
   for (const o of sel) { if (orders.some(ex => ex.id === o.id)) continue; await addOrder(o.id); }
   importAdding = false; renderCourierChips();
 }
+
+// v2.21.0 — «+ إضافة» لكل صف: بيضيف الأوردر ده لجدول التحصيل (نفس `addOrder` = preview كامل من الـ Worker)
+// وبيختفي من جدول الاستيراد. النافذة بتفضل مفتوحة عشان الموظف يكمّل. أول إضافة بتقفل الجلسة على المندوب (زي «إضافة المحدد»).
+let importAddPending = 0;
+async function importAddOne(id, btn) {
+  if (isProcessing) { showToast('التسجيل شغّال — استنى لحد ما يخلص', 'warning'); return; }
+  if (!isConfigured()) { openSettings(); return; }
+  if (!importOrders.some(x => x.id === id)) return;
+  if (btn) { btn.disabled = true; btn.textContent = 'جاري...'; }
+  if (!orders.some(ex => ex.id === id)) {
+    importAddPending++; importAdding = true; lockedCourier = importCourier; courierConfirm = false; renderCourierChips();
+    try { await addOrder(id); }
+    finally { importAddPending--; importAdding = importAddPending > 0; }
+  }
+  importDropOrder(id);
+  renderCourierChips();
+}
+function importDropOrder(id) {
+  if (!importCourier) return;                                    // اللوحة اتقفلت أثناء الإضافة
+  const keep = new Set(importGetSelected().map(o => o.id));
+  keep.delete(id);
+  importOrders = importOrders.filter(o => o.id !== id);
+  if (!importOrders.length) { importPanelClose(); showToast('✅ اتضافت كل الأوردرات لجدول التحصيل', 'success'); return; }
+  renderCourierPanel();
+  document.querySelectorAll('.import-row-cb:not(:disabled)').forEach(c => { const o = importOrders[parseInt(c.dataset.idx)]; if (o && keep.has(o.id)) c.checked = true; });
+  importOnCheckChange();
+}
+$('importTableBody').addEventListener('click', e => {
+  const b = e.target.closest('[data-iadd]'); if (!b || b.disabled) return;
+  importAddOne(b.dataset.iadd, b);
+});
 </script>
 <script>
 // ══════════════════════════════════════════════════════════════
