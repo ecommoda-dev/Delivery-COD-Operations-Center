@@ -90,6 +90,26 @@
 .btn-entry { min-width: 96px; padding: 0 18px; border: 1px solid var(--accent); border-radius: var(--radius-sm); background: var(--accent); color: var(--on-accent); font-family: var(--font-body); font-size: 15px; font-weight: 800; cursor: pointer; }
 .entry-bar[data-view=manual] .btn-entry { background: var(--text-secondary); border-color: var(--text-secondary); }
 .btn-entry:disabled { opacity: .55; cursor: not-allowed; }
+/* §EXTRA-MODE (v2.23.0) — وضع «شحن إضافي» في مربع الإدخال: الصندوق كله بيتحوّل برتقالي (الوضع بيتقري من بعيد) */
+.entry-modes { display: inline-flex; align-self: flex-start; gap: 3px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 11px; padding: 3px; }
+.entry-mode { border: 0; background: transparent; border-radius: 8px; padding: 7px 18px; font-family: var(--font-body); font-size: 13.5px; font-weight: 800; color: var(--text-secondary); cursor: pointer; }
+.entry-mode:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
+.entry-mode.is-on { background: var(--accent); color: var(--on-accent); }
+.entry-mode[data-purpose=extra].is-on { background: var(--orange); }
+.entry-mode:disabled { opacity: .55; cursor: not-allowed; }
+.entry-bar[data-purpose=extra] { --accent: var(--orange); --accent-light: var(--orange-light); --accent-dark: var(--orange-dark); background: var(--orange-light); border-color: var(--orange-border); border-top-color: var(--orange); }
+.entry-bar[data-purpose=extra] .entry-modes { background: var(--surface); }
+.entry-bar[data-purpose=extra] .entry-input:focus { box-shadow: 0 0 0 3px rgba(234,88,12,.2); }
+.entry-bar[data-purpose=extra] .entry-chip[data-m=manual].is-on { background: var(--orange-dark); }
+.entry-bar[data-purpose=extra] .entry-hint[data-m=manual] { background: var(--surface); border-color: var(--orange-dark); color: var(--orange-dark); }
+tbody tr.extra-group td { background: var(--surface-2); color: var(--orange); font-size: 11.5px; font-weight: 800; padding: 5px 12px; text-align: start; border-bottom: 1px solid var(--orange-border); }
+.extra-amt { display: inline-flex; align-items: center; gap: 5px; direction: ltr; }
+.extra-amt .minus { color: var(--red); font-family: var(--font-mono); font-weight: 800; }
+.extra-amt small { color: var(--text-muted); font-size: 10px; }
+.extra-amount-input { width: 96px; padding: 5px 8px; border: 1.5px solid var(--orange-border); border-radius: 7px; background: var(--surface); color: var(--orange); font-family: var(--font-mono); font-size: 13px; font-weight: 700; text-align: center; outline: none; direction: ltr; }
+.extra-amount-input:focus { border-color: var(--orange); box-shadow: 0 0 0 2px rgba(234,88,12,.15); }
+.extra-amount-input.bad { border-color: var(--red); background: var(--red-light); }
+.extra-amount-input:disabled { opacity: .6; cursor: not-allowed; }
 .bc-fails { margin: 6px 0 4px; padding: 10px 14px; border-radius: var(--radius-sm); background: var(--red-light); border: 1px solid var(--red-border); color: var(--red-dark); font-size: 12.5px; font-weight: 700; line-height: 1.8; }
 .bc-fails[hidden] { display: none; }
 .bc-fail-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
@@ -1325,7 +1345,11 @@ body.bt-resizing, body.bt-resizing * { cursor:col-resize !important; user-select
         <div class="input-methods">
 
           <!-- §ENTRY-BAR — مربع واحد: الأداة بتعرف النوع من الطول، والإضافة بـ Enter أو «إضافة» بس -->
-          <div class="entry-bar" id="entryBar" data-view="shopify">
+          <div class="entry-bar" id="entryBar" data-view="shopify" data-purpose="collect">
+            <div class="entry-modes" id="entryModes" role="group" aria-label="نوع الإضافة">
+              <button type="button" class="entry-mode is-on" data-purpose="collect" aria-pressed="true">💳 تحصيل</button>
+              <button type="button" class="entry-mode" data-purpose="extra" aria-pressed="false">🚚 شحن إضافي</button>
+            </div>
             <div class="entry-chips" id="entryChips" role="group" aria-label="مصدر الإدخال">
               <div class="entry-segs">
                 <button type="button" class="entry-chip is-on" data-m="shopify" aria-pressed="true">🔫 فاتورة شوبيفاي</button>
@@ -1345,30 +1369,7 @@ body.bt-resizing, body.bt-resizing * { cursor:col-resize !important; user-select
       </div>
     </div>
 
-    <!-- §EXTRA-SHIP (v2.22.0) — مصاريف الشحن الإضافية تحت مربع الإدخال الرئيسي مباشرة -->
-    <div class="extra-shipping-section" id="extraShippingSection">
-      <div class="extra-shipping-header">
-        <div class="extra-shipping-title">
-          🚚 مصاريف شحن إضافية
-          <span class="extra-shipping-total" id="extraShippingTotal" style="display:none"></span>
-        </div>
-        <div style="display:flex;align-items:center;gap:8px;">
-          <span class="extra-shipping-net" id="extraNet"></span>
-          <button class="btn-add-extra" onclick="showExtraScanner()">+ إضافة أوردر</button>
-        </div>
-      </div>
-      <div class="extra-add-panel" id="extraAddPanel">
-        <div style="display:flex;align-items:center;justify-content:space-between;">
-          <span class="extra-add-panel-title">إضافة أوردر شحن إضافي</span>
-          <button class="btn-extra-cancel" onclick="hideExtraScanner()">✕ إلغاء</button>
-        </div>
-        <div class="extra-manual-row">
-          <input type="text" id="extraEntryInput" class="extra-manual-input" dir="auto" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-label="رقم الأوردر أو باركود الفاتورة">
-          <button class="btn-extra-action" id="extraEntryBtn" type="button">إضافة</button>
-        </div>
-      </div>
-      <div class="extra-entries-list" id="extraEntriesList"></div>
-    </div>
+    <!-- §EXTRA-SHIP (v2.23.0) — الشحن الإضافي بقى وضع في مربع الإدخال الرئيسي (زرار «🚚 شحن إضافي») وصفوفه في آخر جدول الأوردرات -->
 
     <!-- §COURIER-STRIP — المناديب كلهم ظاهرين في الصفحة؛ الضغطة على الاسم بتبدأ الاستعلام فورًا (تسليمات اليوم أولاً ثم شوبيفاي لو فاضية) -->
     <div class="card courier-card" id="courierCard">
@@ -1801,6 +1802,21 @@ body.bt-resizing, body.bt-resizing * { cursor:col-resize !important; user-select
     </div>
     <div class="eco-modal-body">
 
+      <div class="cl-version-block">
+        <div class="cl-version-row">
+          <span class="cl-ver-badge">v2.23.0</span>
+          <span class="cl-ver-date">01-12-2026 · الشحن الإضافي: وضع في مربع الإدخال + صفوفه في الجدول + المبلغ إجباري + جلسة لوحدها</span>
+        </div>
+        <ul class="cl-items">
+          <li class="cl-item"><span class="cl-tag change">تغيير</span><span><strong>مربع واحد بوضعين:</strong> زرار «💳 تحصيل / 🚚 شحن إضافي» فوق مربع الإدخال. في وضع الشحن الإضافي المربع كله بيبقى برتقالي والزرار بيكتب «إضافة كشحن إضافي». الوضع ثابت لحد ما تغيّره. كارت «مصاريف شحن إضافية» اتشال.</span></li>
+          <li class="cl-item"><span class="cl-tag change">تغيير</span><span><strong>صفوف الشحن الإضافي في آخر جدول الأوردرات</strong> بخلفية برتقالية وبادج «شحن إضافي»، والمبلغ بيتكتب جوّه الصف. ما بتتعدّش في أوردرات التحصيل وبتتخصم من صافي المندوب.</span></li>
+          <li class="cl-item"><span class="cl-tag fix">إصلاح</span><span><strong>مبلغ الشحن الإضافي لازم يكون أكبر من 0:</strong> المبلغ الفاضي أو الصفر كان بيتسجّل والخزنة بتحجب الجلسة كلها بعدها بلا ما حد ياخد باله. دلوقتي الزرار بيتقفل بسبب مكتوب، والـ Worker بيرفض كمان (حارس على <code>pay</code>/<code>refund</code>).</span></li>
+          <li class="cl-item"><span class="cl-tag fix">إصلاح</span><span><strong>حارس التكرار في الاتجاهين:</strong> الأوردر المضاف تحصيل مينفعش يتضاف شحن إضافي، والعكس — برسالة في الصندوق الأحمر (الخزنة مابتفحصش ده).</span></li>
+          <li class="cl-item"><span class="cl-tag fix">إصلاح</span><span><strong>مقارنة المندوب:</strong> بتشمل أوردرات الاسترداد ومندوب الاستيراد الجاري (كانت أوردرات التحصيل بس). شحن إضافي لمندوب تاني = شارة حمرا على الصف وتسجيل مقفول («أكثر من مندوب»).</span></li>
+          <li class="cl-item"><span class="cl-tag new">جديد</span><span><strong>جلسة شحن إضافي لوحدها</strong> (من غير تحصيل ولا استرداد): بتتسجّل بصف علامة لكل أوردر في السجل (action <code>extraShipping</code> في الـ Worker ≥ 3.32.0)، <b>من غير أي حركة على شوبيفاي</b>. الصافي سالب والخزنة بتدفع للمندوب، وطرق الدفع لازم تساوي المبلغ.</span></li>
+          <li class="cl-item"><span class="cl-tag change">تغيير</span><span>🔴 <code>codPayment.min = 3.32.0</code> — <b>انشر الـ Worker قبل الصفحة</b>.</span></li>
+        </ul>
+      </div>
       <div class="cl-version-block">
         <div class="cl-version-row">
           <span class="cl-ver-badge">v2.22.1</span>
@@ -2556,7 +2572,7 @@ body.bt-resizing, body.bt-resizing * { cursor:col-resize !important; user-select
             <li><code>MIN_WORKER_VERSION = '3.8.0'</code> — أقل نسخة Worker الواجهة بتشتغل معاها. Worker أقدم بيسيب <code>status</code>/<code>logged</code>/<code>truncated</code> فاضيين <strong>في صمت</strong>، فالواجهة تعرض «تم» على كل حاجة — عشان كده الحارس ده إلزامي</li>
             <li><code>TOOL_NAME</code> — <strong>اتشال من الواجهة</strong>. قيمة <code>tool</code> في جدول logs (<code>cod_payment</code>) متحدّدة في كود الـ Worker ومابتتبعتش من العميل — قيمة جاية من العميل معناها أي طلب معاه السر يقدر يكتب صفوف بأي اسم أداة في الجدول المشترك.</li>
             <li><code>orders[]</code> — الأوردرات في الجدول الرئيسي (تحصيل/استرجاع/استبدال)</li>
-            <li><code>extraEntries[]</code> — أوردرات الشحن الإضافي (منفصلة عن الجدول الرئيسي)</li>
+            <li><code>extraEntries[]</code> — أوردرات الشحن الإضافي (منفصلة عن <code>orders[]</code> في الداتا، وبتتعرض في آخر نفس الجدول بصف برتقالي · v2.23.0) · <code>entryPurpose</code> — وضع الإضافة (تحصيل/شحن إضافي) · <code>extraRun</code> — batchId إعادة محاولة جلسة الشحن الإضافي لوحدها</li>
             <li><code>importSource</code> / <code>importPhase</code> / <code>importAuto</code> — 'osu' (getCourierOrdersToday — تسليمات اليوم Delivered فقط، من D1 مباشرة) هو الافتراضي عند اختيار مندوب، و'shopify' (getCourierOrders) بيتفتح تلقائيًا لو فاضي أو بزرار · <code>lockedCourier</code> — المندوب المقفول عليه الجلسة · <code>payTiles</code> — حالة بلاطات الدفع</li>
             <li><code>TOOL_VERSION</code> — مصدر واحد لرقم نسخة الواجهة: زرار الهيدر + بادج الـ Changelog + نص شاشة الدخول (<code>#loginVersionText</code>)، كلهم عبر <code>renderVersionUI()</code></li>
             <li><code>msState</code> — حالة فلاتر الاختيار المتعدد في تاب سجل العمليات (logType/logCourier/logEmp) · <code>HF</code> — تعريف قمعات الرؤوس · <code>COL_LS_KEY</code> — مفتاح عروض الأعمدة</li>
@@ -2918,6 +2934,8 @@ const ENTRY_MODES = {
 const entryInput = $('entryInput');
 let entryCurMode = 'shopify', entryStartMode = 'shopify', entryAuto = false;
 let entryBusy = false, entryMeTimer = null, entryFails = [], entryFseq = 0;
+let entryPurpose = 'collect';   // 'collect' | 'extra' — 🆕 v2.23.0: وضع الإضافة (ثابت لحد ما الموظف يغيّره)
+let extraRun = null;            // 🆕 v2.23.0: لو جلسة «شحن إضافي فقط» فشل جزء منها، الإعادة بتستخدم نفس batchId (الـ Worker بيرجّع already للي اتكتب)
 
 const ENTRY_AR = '٠١٢٣٤٥٦٧٨٩', ENTRY_FA = '۰۱۲۳۴۵۶۷۸۹';
 const entryToWestern = s => String(s ?? '').replace(/[٠-٩]/g, d => ENTRY_AR.indexOf(d)).replace(/[۰-۹]/g, d => ENTRY_FA.indexOf(d));
@@ -2981,6 +2999,19 @@ function entryRenderBar() {
   hint.textContent = entryAuto ? 'اتحوّل تلقائيًا إلى ' + ENTRY_MODES[entryCurMode].to
     : (entryCurMode === 'manual' ? '⌨️ كتابة الرقم يدوي' : '🔫 سكانر');
 }
+function entryPurposeRender() {
+  const extra = entryPurpose === 'extra';
+  $('entryBar').dataset.purpose = entryPurpose;
+  document.querySelectorAll('#entryModes .entry-mode').forEach(b => {
+    const on = b.dataset.purpose === entryPurpose;
+    b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  $('entryAddBtn').textContent = extra ? 'إضافة كشحن إضافي' : 'إضافة';
+}
+function entrySetPurpose(p) {
+  if (isProcessing || entryBusy || p === entryPurpose) return;
+  entryPurpose = p; entryPurposeRender(); entryInput.focus();
+}
 function entryLiveHint() {
   clearTimeout(entryMeTimer);
   const w = entryToWestern(entryInput.value);
@@ -3033,12 +3064,10 @@ function syncEntryLock() {
   const lock = isProcessing || entryBusy;
   entryInput.disabled = lock;
   $('entryAddBtn').disabled = lock;
-  const xi = $('extraEntryInput'), xb = $('extraEntryBtn');
-  if (xi) xi.disabled = lock;
-  if (xb) xb.disabled = lock;
+  document.querySelectorAll('#entryModes .entry-mode').forEach(b => { b.disabled = lock; });
   entryRenderFails();
   if (typeof renderCourierChips === 'function') renderCourierChips();
-  if (!lock && $('panelScan').classList.contains('active') && !$('extraAddPanel').classList.contains('show')) entryInput.focus();
+  if (!lock && $('panelScan').classList.contains('active')) entryInput.focus();
 }
 
 // ⛔ v1.75.0 — كارت «البحث عن أوردرات المندوب» اتشال؛ شريط المناديب (§COURIER-STRIP) بيتبني في السكربت التاني.
@@ -3049,12 +3078,12 @@ function updateImportBtn() { if (typeof renderCourierChips === 'function') rende
 //    الفلوس اتحققت. (الاتجاه المعاكس لعطل 05-09-2026 — نفس السبب البنيوي.)
 function refocus() {
   if (!currentEmployee) return;
-  if ($('panelScan').classList.contains('active') && !$('extraAddPanel').classList.contains('show') && !$('confirmOverlay').classList.contains('open') && !$('paySumOverlay').classList.contains('open') && !$('payProgOverlay').classList.contains('open') && !entryInput.disabled) {
+  if ($('panelScan').classList.contains('active') && !$('confirmOverlay').classList.contains('open') && !$('paySumOverlay').classList.contains('open') && !$('payProgOverlay').classList.contains('open') && !entryInput.disabled) {
     entryInput.focus();
   }
 }
 document.addEventListener('click', e => {
-  const skip = ['.settings-overlay','.eco-overlay','.confirm-overlay','.courier-card','.log-tab-wrap','.pay-methods-card','.table-wrap','.result-box','.entry-bar','.bc-fails','#settingsBtn','#extraAddPanel'];
+  const skip = ['.settings-overlay','.eco-overlay','.confirm-overlay','.courier-card','.log-tab-wrap','.pay-methods-card','.table-wrap','.result-box','.entry-bar','.bc-fails','#settingsBtn'];
   if (skip.some(s => e.target.closest(s))) return;
   if (e.target.tagName === 'INPUT' || e.target.tagName === 'BUTTON') return;
   setTimeout(refocus, 50);
@@ -3094,9 +3123,26 @@ async function entryFire() {
   entryFinish();
   await entrySubmit(c);
 }
+const EXTRA_AS_COLLECT = 'الأوردر ده مضاف كشحن إضافي في نفس الجلسة — مينفعش يتحصّل معاه';
+const COLLECT_AS_EXTRA = 'الأوردر ده في جدول التحصيل — مينفعش يبقى شحن إضافي في نفس الجلسة';
+function extraFindDup(c) {
+  return extraEntries.findIndex(e => c.type === 'order_name'
+    ? String(e.orderName || '').replace(/^#/, '') === c.value
+    : String(e.id) === c.value);
+}
+function extraDup(i) {
+  playBeep('dup');
+  entryToast(`${extraEntries[i].orderName || '#' + extraEntries[i].id} موجود في الشحن الإضافي بالفعل`, 'dup');
+  const tr = document.querySelector(`#tableBody tr[data-type="extra"][data-idx="${i}"]`);
+  if (tr) { tr.classList.remove('row-flash'); void tr.offsetWidth; tr.classList.add('row-flash'); }
+}
 async function entrySubmit(c) {
+  if (entryPurpose === 'extra') { await entrySubmitExtra(c); return; }
   const dup = entryFindDup(c);
   if (dup >= 0) { entryDup(dup); return; }
+  // 🔴 v2.23.0 — حارس التكرار في الاتجاهين (الخزنة مابتفحصوش): أوردر شحن إضافي مينفعش يتحصّل في نفس الجلسة
+  const dupX = extraFindDup(c);
+  if (dupX >= 0) { entryAddFail(c.type === 'order_name' ? '#' + c.value : c.value, EXTRA_AS_COLLECT); return; }
   entryBusy = true; syncEntryLock();
   try {
     let id = c.value;
@@ -3108,6 +3154,7 @@ async function entrySubmit(c) {
       id = String(d.orderId);
       const dup2 = orders.findIndex(o => String(o.id) === id);
       if (dup2 >= 0) { entryDup(dup2); return; }
+      if (extraEntries.some(e => String(e.id) === id)) { entryAddFail('#' + c.value, EXTRA_AS_COLLECT); return; }
     }
     await addOrder(id);
     const o = orders.find(x => String(x.id) === id);
@@ -3125,6 +3172,35 @@ function entryDup(i) {
   entryToast(`${orders[i].orderName || '#' + orders[i].id} موجود في الجدول بالفعل`, 'dup');
   entryFlashRow(i);
 }
+async function entrySubmitExtra(c) {
+  const label = c.type === 'order_name' ? '#' + c.value : c.value;
+  if (entryFindDup(c) >= 0) { entryAddFail(label, COLLECT_AS_EXTRA); return; }
+  const dupX = extraFindDup(c);
+  if (dupX >= 0) { extraDup(dupX); return; }
+  entryBusy = true; syncEntryLock();
+  try {
+    let id = c.value;
+    if (c.type === 'order_name') {
+      let d;
+      try { d = await apiPostLegacy('resolveByName', { orderName: '#' + c.value }); }
+      catch (e) { entryAddFail(label, 'تعذّر الاتصال — راجع النت وجرّب تاني'); return; }
+      if (!d.success || !d.orderId) { entryAddFail(label, d.notFound ? 'لا يوجد أوردر بالرقم ده على شوبيفاي' : 'خطأ في الاستعلام'); return; }
+      id = String(d.orderId);
+      if (orders.some(o => String(o.id) === id)) { entryAddFail(label, COLLECT_AS_EXTRA); return; }
+      const dx = extraEntries.findIndex(e => String(e.id) === id);
+      if (dx >= 0) { extraDup(dx); return; }
+    } else if (orders.some(o => String(o.id) === id)) { entryAddFail(label, COLLECT_AS_EXTRA); return; }
+    await addExtra(id);
+    const e = extraEntries.find(x => String(x.id) === id);
+    if (!e || e.status === 'error' || e.status === 'notfound') {
+      playBeep('fail');
+      entryToast(`${label} — ${e && e.status === 'notfound' ? 'لا يوجد أوردر بباركود الفاتورة ده على شوبيفاي' : 'تعذّر الاستعلام عن الأوردر'}`, 'error');
+    } else {
+      playBeep('success');
+      entryToast(`اتضاف ${e.orderName || label} كشحن إضافي — اكتب المبلغ في الجدول`, 'success');
+    }
+  } finally { entryBusy = false; syncEntryLock(); }
+}
 function entrySelectChip(m) {
   if (isProcessing || entryBusy) return;
   entryCurMode = m; entryStartMode = m;
@@ -3137,11 +3213,17 @@ entryInput.addEventListener('input', entryLiveHint);
 entryInput.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); entryFire(); } });
 $('entryAddBtn').addEventListener('click', entryFire);
 $('entryChips').addEventListener('click', e => { const ch = e.target.closest('.entry-chip'); if (ch) entrySelectChip(ch.dataset.m); });
+$('entryModes').addEventListener('click', e => { const b = e.target.closest('.entry-mode'); if (b) entrySetPurpose(b.dataset.purpose); });
+entryPurposeRender();
 entryRenderBar();
 
 // 🆕 v2.7.0 — أسباب عدم إتاحة «أجر مشوار فقط» (الـ Worker ≥ 3.28.0 هو اللي بيحدد الحالة)
 const FEE_ONLY_SKIP = { trip_pending: 'مشوار المرتجع لسه ما خلصش — الأجر بعد قفل المرتجع', already_recorded: 'أجر المشوار اتسجّل قبل كده', check_failed: 'تعذّر التأكد من أجر المشوار — أعد الإضافة' };
 async function addOrder(numericId) {
+  // 🔴 v2.23.0 — أوردر مضاف كشحن إضافي مينفعش يتضاف تحصيل (الاستيراد/الإضافة المباشرة بتعدّي من هنا كمان)
+  if (extraEntries.some(e => String(e.id) === String(numericId))) {
+    playBeep('fail'); entryToast(EXTRA_AS_COLLECT, 'error'); return;
+  }
   const order = {
     id: numericId, orderName: null, amount: null, subtotal: null, shippingAmount: null,
     canMarkAsPaid: null, skipReason: null, financialStatus: null,
@@ -3223,133 +3305,90 @@ function deleteOrder(idx) {
 }
 
 // ══════════════════════════════════════════════════════════════
-// §SCAN::extra — Extra Shipping Scanner
+// §SCAN::extra — الشحن الإضافي (v2.23.0: وضع في مربع الإدخال الرئيسي · صفوفه في آخر جدول الأوردرات · المبلغ جوّه الصف)
+//   · الإضافة من `entrySubmitExtra` (فوق). الأوردر الإضافي مابيدخلش `orders[]` أبدًا — بيفضل في `extraEntries[]` (عقد الخزنة: `extraShipping[]` منفصل).
+//   · المبلغ إجباري > 0 (الخزنة بتحجب الجلسة لو صفر — buildSession) والمندوب لازم يطابق مندوب الجلسة (تنبيه + قفل التسجيل).
 // ══════════════════════════════════════════════════════════════
-const extraEntryInput = $('extraEntryInput');
+// بيقرا `lockedCourier` (معرّف في السكربت التاني) بأمان — renderTable ممكن تتنادى قبل ما يتعرّف
+const lockedCourierSafe = () => { try { return lockedCourier || null; } catch (e) { return null; } };
 
-function showExtraScanner() { $('extraAddPanel').classList.add('show'); extraEntryInput.focus(); }
-function hideExtraScanner() { $('extraAddPanel').classList.remove('show'); extraEntryInput.value = ''; refocus(); }
-
-// نفس تصنيف المربع الموحّد (الطول يحدد النوع) · Enter أو «إضافة» بس · الفشل في الصندوق الأحمر
-async function extraEntryFire() {
-  if (isProcessing || entryBusy) {
-    playBeep('fail');
-    entryToast(isProcessing ? 'جاري التنفيذ — الإدخال مقفول لحد ما يخلص' : 'جاري الاستعلام — استنى لحد ما يخلص', 'error');
-    return;
-  }
-  const raw = extraEntryInput.value;
-  const c = entryClassify(raw);
-  if (c.kind === 'empty') return;
-  extraEntryInput.value = '';
-  if (c.kind === 'invalid') {
-    entryAddFail((entryNormalize(raw).clean || String(raw).trim()).slice(0, 40), c.reason);
-    extraEntryInput.focus();
-    return;
-  }
-  if (!isConfigured()) { openSettings(); return; }
-  entryBusy = true; syncEntryLock();
-  try {
-    if (c.type === 'order_name') await processExtraOrderByName(c.value);
-    else await processExtraOrderById(c.value);
-  } finally { entryBusy = false; syncEntryLock(); }
+// 🔴 المندوب المتوقع للشحن الإضافي: مندوب أوردرات التحصيل **والاسترداد** + مندوب الاستيراد الجاري (`lockedCourier`)؛
+//    ولو مفيش لسه، أول أوردر شحن إضافي هو اللي بيحدد. أكتر من مندوب = null (الخطأ بيتعرض من `getReadyCourierError`).
+function extraExpectedCourier() {
+  const set = new Set(orders.filter(o => o.status === 'ready' || o.status === 'refund').map(o => o.courier).filter(Boolean));
+  const lc = lockedCourierSafe(); if (lc) set.add(lc);
+  if (set.size === 1) return [...set][0];
+  if (set.size > 1) return null;
+  const first = extraEntries.find(x => x.status === 'ok' && x.courier);
+  return first ? first.courier : null;
 }
-extraEntryInput.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); extraEntryFire(); } });
-$('extraEntryBtn').addEventListener('click', extraEntryFire);
-
-async function processExtraOrderByName(orderNumber) {
-  if (!isConfigured()) { openSettings(); return; }
-  try {
-    const d = await apiPostLegacy('resolveByName', { orderName: '#'+orderNumber });
-    if (!d.success || !d.orderId) { showToast(d.notFound ? `⚠ #${orderNumber} غير موجود` : '⚠ خطأ', 'error'); return; }
-    await processExtraOrderById(d.orderId);
-  } catch (e) { showToast('خطأ في الاتصال', 'error'); }
-}
-async function processExtraOrderById(numericId) {
-  if (orders.find(o => o.id === numericId)) { showToast('⚠ هذا الأوردر موجود بالفعل في الجدول', 'error'); return; }
-  if (extraEntries.find(e => e.id === numericId)) { showToast('⚠ هذا الأوردر موجود بالفعل في الشحن الإضافي', 'error'); return; }
-
-  const entry = { id: numericId, orderName: null, courier: null, amount: '', status: 'loading', error: null, s1: null, s2: null, statusError: null, cancelled: false };
+async function addExtra(numericId) {
+  const entry = { id: numericId, orderName: null, courier: null, amount: '', status: 'loading', error: null, s1: null, s2: null, statusError: null, cancelled: false, run: null };
   extraEntries.push(entry);
-  hideExtraScanner();
-  renderExtraEntries();
-
+  showTable(); renderTable(); updateStats(); updatePayBtn(); updatePayMethodsCard();
   try {
     const d = await apiPostLegacy('preview', { orderId: numericId });
     if (d.success && !d.notFound) {
       entry.orderName   = d.orderName || ('#'+numericId);
-      entry.courier      = d.courier || null;
-      entry.s1            = d.s1 || null;
-      entry.s2            = d.s2 || null;
-      entry.cancelled      = d.cancelled || false;
-      entry.statusError    = calcStatusError(entry, true);
-      entry.status         = 'ok';
+      entry.courier     = d.courier || null;
+      entry.s1          = d.s1 || null;
+      entry.s2          = d.s2 || null;
+      entry.cancelled   = d.cancelled || false;
+      entry.statusError = calcStatusError(entry, true);
+      entry.status      = 'ok';
     } else if (d.notFound) { entry.status = 'notfound'; entry.error = 'غير موجود'; }
     else { entry.status = 'error'; entry.error = d.error || 'خطأ'; }
   } catch (e) { entry.status = 'error'; entry.error = 'خطأ في الاتصال'; }
-
-  renderExtraEntries(); updateStats(); updatePayValidation(); updatePayBtn();
+  renderTable(); updateStats(); updatePayValidation(); updatePayMethodsCard(); updatePayBtn();
 }
 function deleteExtraEntry(idx) {
+  if (isProcessing || (extraEntries[idx] && extraEntries[idx].run === 'done')) return;
   extraEntries.splice(idx, 1);
-  renderExtraEntries(); updateStats(); updatePayValidation(); updatePayBtn();
+  if (!orders.length && !extraEntries.length) { $('tableWrap').classList.remove('show'); $('statsBar').classList.remove('show'); }
+  renderTable(); updateStats(); updatePayValidation(); updatePayMethodsCard(); updatePayBtn(); hideResult(); updateImportBtn(); refocus();
 }
+// تُترك للتوافق: الصفوف بقت في الجدول (`renderTable`) فمفيش قايمة مستقلة تتعاد رسمها
+function renderExtraEntries() { /* v2.23.0 — الصفوف في renderTable */ }
 
-function renderExtraEntries() {
-  const list = $('extraEntriesList'), totalEl = $('extraShippingTotal');
-  const total = getTotalExtraShipping();
-  if (total > 0) { totalEl.style.display = 'inline'; totalEl.textContent = `إجمالي: ${fmt(total)}`; }
-  else totalEl.style.display = 'none';
-  if (!extraEntries.length) { list.innerHTML = ''; return; }
-
-  const expectedCourier = (() => {
-    const readyOrders = orders.filter(o => o.status === 'ready');
-    const couriers = [...new Set(readyOrders.map(o => o.courier).filter(Boolean))];
-    return couriers.length === 1 ? couriers[0] : null;
-  })();
-
-  list.innerHTML = extraEntries.map((e, i) => {
-    const hasStatusErr = e.statusError && e.status === 'ok';
-    const hasCourierErr = e.status === 'ok' && (!e.courier || (expectedCourier && e.courier !== expectedCourier));
-    const rowBg = hasStatusErr ? 'border-color:var(--amber-border);background:var(--amber-light);'
-      : hasCourierErr ? 'border-color:var(--red-border);background:var(--red-light);' : '';
-
-    let statusHtml = '';
-    if (e.status === 'loading') statusHtml = `<span class="extra-entry-status extra-entry-loading"><span class="spinner"></span></span>`;
-    else if (e.status === 'error' || e.status === 'notfound') statusHtml = `<span class="extra-entry-status extra-entry-error">⚠ ${esc(e.error)}</span>`;
-    else if (e.cancelled) statusHtml = `<span class="extra-entry-status" style="color:var(--text-muted);font-size:10px">ملغي</span>`;
-
-    let courierHtml = '';
-    if (e.status === 'loading') courierHtml = `<span class="extra-entry-courier" style="color:var(--text-muted)">...</span>`;
-    else if (!e.courier) courierHtml = `<span class="extra-entry-courier-warn"><span class="warn-name">⚠ لا يوجد مندوب</span></span>`;
-    else if (expectedCourier && e.courier !== expectedCourier) courierHtml = `<span class="extra-entry-courier-warn"><span class="warn-name">⚠ ${esc(e.courier)}</span><span class="warn-label">مندوب مختلف!</span></span>`;
-    else courierHtml = `<span class="extra-entry-courier">${esc(e.courier)}</span>`;
-
-    const statusErrHtml = hasStatusErr ? `<div class="extra-status-err-row">⚠ ${esc(e.statusError)}</div>` : '';
-    const nameLink = orderLink(e.orderName || ('#'+e.id), e.id);
-
-    return `<div class="extra-entry-wrap">
-      <div class="extra-entry" style="${rowBg}">
-        <span class="extra-entry-order">${nameLink}</span>
-        ${courierHtml}
-        ${statusHtml}
-        <div class="extra-entry-amount-wrap">
-          <input type="number" class="extra-entry-amount" min="0" step="0.01"
-            value="${e.amount}" oninput="updateExtraAmount(${i}, this.value)" ${e.status === 'loading' ? 'disabled' : ''}>
-          <span class="extra-entry-currency">EGP</span>
-        </div>
-        <button class="btn-del-extra" onclick="deleteExtraEntry(${i})" title="حذف">❌</button>
-      </div>
-      ${statusErrHtml}
-    </div>`;
-  }).join('');
+// خلية «حالة الدفع» لصف الشحن الإضافي — مصدر واحد للرسم الكامل والتحديث وقت الكتابة
+function extraFlagHtml(e) {
+  if (e.status === 'loading') return `<span class="badge badge-loading"><span class="spinner"></span> جاري...</span>`;
+  if (e.status === 'error' || e.status === 'notfound') return `<span class="badge badge-error">${esc(e.error)}</span>`;
+  if (e.run === 'loading') return `<span class="badge badge-loading"><span class="spinner"></span> جاري التسجيل...</span>`;
+  if (e.run === 'done')    return `<span class="badge badge-done">✓ اتسجّل</span>`;
+  if (e.run === 'error')   return `<span class="badge badge-error" title="${esc(e.error || '')}">✗ فشل — أعد المحاولة</span>`;
+  if (!(parseFloat(e.amount) > 0)) return `<span class="badge badge-error">المبلغ مطلوب (&gt; 0)</span>`;
+  if (!e.courier) return `<span class="badge badge-error">⚠ لا يوجد مندوب</span>`;
+  const exp = extraExpectedCourier();
+  if (exp && e.courier !== exp) return `<span class="badge badge-error">⚠ مندوب مختلف عن ${esc(exp)}</span>`;
+  if (e.statusError) return `<span class="badge badge-status-err">⚠ حالة خاطئة</span>`;
+  return `<span class="badge badge-extra">🚚 شحن إضافي${e.cancelled ? ' <span style="font-size:9px;opacity:.7">ملغي</span>' : ''}</span>`;
 }
-
-function updateExtraAmount(idx, val) {
-  extraEntries[idx].amount = val;
-  const total = getTotalExtraShipping(), totalEl = $('extraShippingTotal');
-  if (total > 0) { totalEl.style.display = 'inline'; totalEl.textContent = `إجمالي: ${fmt(total)}`; }
-  else totalEl.style.display = 'none';
-  updateStats(); updatePayValidation(); updatePayBtn();
+function updateExtraFlags() {
+  extraEntries.forEach((e, i) => {
+    const cell = document.querySelector(`#tableBody td[data-xflag="${i}"]`);
+    if (cell) cell.innerHTML = extraFlagHtml(e);
+    const inp = document.querySelector(`#tableBody input[data-xamt="${i}"]`);
+    if (inp) inp.classList.toggle('bad', e.status === 'ok' && !(parseFloat(e.amount) > 0));
+    const cc = document.querySelector(`#tableBody tr[data-type="extra"][data-idx="${i}"] .cell-courier`);
+    if (cc) cc.innerHTML = extraCourierHtml(e);
+  });
+}
+function extraCourierHtml(e) {
+  if (!e.courier) return `<span style="color:var(--text-muted)">—</span>`;
+  const exp = extraExpectedCourier();
+  const bad = exp && e.courier !== exp;
+  return `<span style="${bad ? 'background:var(--red-light);border:1px solid var(--red-border);border-radius:6px;padding:1px 8px;color:var(--red)' : 'color:var(--purple)'};font-weight:600">${esc(e.courier)}</span>`;
+}
+let extraMinusToastAt = 0;
+function updateExtraAmount(idx, val, inputEl) {
+  const raw = entryToWestern(val);
+  // 🔴 المبلغ بيتكتب بالموجب بس (نفس قرار طرق الدفع): أي «-» بيتشال مع توست
+  if (/[-−–]/.test(raw) && Date.now() - extraMinusToastAt > 2500) { extraMinusToastAt = Date.now(); showToast('اكتب مبلغ الشحن الإضافي بالموجب — الخصم بيتحسب لوحده', 'warning', 3200); }
+  const clean = raw.replace(/[^\d.]/g, '').replace(/^(\d*\.\d*).*$/, '$1');
+  if (inputEl && inputEl.value !== clean) inputEl.value = clean;
+  extraEntries[idx].amount = clean;
+  updateExtraFlags(); updateStats(); updatePayValidation(); updatePayMethodsCard(); updatePayBtn();
 }
 // 🔴 v1.78.0 (الواجهة الأصلية v3.7.1) — الإجمالي لازم يتحسب من **نفس** البنود اللي بتتبعت في `extraShipping[]` (status==='ok').
 //    كان بيجمع كل بند حتى لو البحث عنه فشل (error/notfound) أو لسه بيتحمّل، فالجلسة كانت بتتسجّل بـ
@@ -3357,10 +3396,14 @@ function updateExtraAmount(idx, val) {
 function getTotalExtraShipping() { return extraEntries.filter(e => e.status === 'ok').reduce((s, e) => s + (parseFloat(e.amount) || 0), 0); }
 // بنود شحن إضافي لسه ما اتحلّتش (جاري التحميل / خطأ / غير موجود) — بتقفل التسجيل لحد ما تتحذف أو تتحلّ.
 function getExtraNotOk() { return extraEntries.filter(e => e.status !== 'ok'); }
+// 🆕 v2.23.0 — مبلغ الشحن الإضافي لازم يكون أكبر من 0: الخزنة بتحجب الجلسة كلها لو بند مبلغه صفر أو فاضي (buildSession)
+function getExtraAmountBad() { return extraEntries.filter(e => e.status === 'ok' && !(parseFloat(e.amount) > 0)); }
 function getExtraNotOkError() {
   const bad = getExtraNotOk();
-  if (!bad.length) return null;
-  return `فيه ${bad.length} بند شحن إضافي مش متحقق منه (${bad.map(e => e.orderName || e.error || 'جاري التحميل').join('، ')}) — احذفه أو انتظر لحد ما يتحمّل، وبعدين سجّل.`;
+  if (bad.length) return `فيه ${bad.length} بند شحن إضافي مش متحقق منه (${bad.map(e => e.orderName || e.error || 'جاري التحميل').join('، ')}) — احذفه أو انتظر لحد ما يتحمّل، وبعدين سجّل.`;
+  const amt = getExtraAmountBad();
+  if (amt.length) return `مبلغ الشحن الإضافي لازم يكون أكبر من 0: ${amt.map(e => e.orderName || e.id).join('، ')} — اكتب المبلغ في الجدول قبل التسجيل.`;
+  return null;
 }
 </script>
 <script>
@@ -3667,18 +3710,12 @@ function renderTable() {
     if (fsRow) rows.push(fsRow);
   });
 
+  if (extraEntries.length) rows.push(`<tr class="extra-group"><td colspan="11">🚚 مصاريف شحن إضافية — بتتخصم من صافي المندوب، وليها صف منفصل في الخزنة</td></tr>`);
   extraEntries.forEach((e, i) => {
-    const amount = parseFloat(e.amount) || 0;
     const nameDisplay = orderLink(e.orderName || ('#'+e.id), e.id);
-    const courierDisplay = e.courier ? `<span style="color:var(--purple);font-weight:600">${esc(e.courier)}</span>` : `<span style="color:var(--text-muted)">—</span>`;
-    const moneyDisplay = amount > 0 ? `<span style="color:var(--orange);font-family:var(--font-mono);font-weight:700">−${fmt(amount)}</span>` : `<span style="color:var(--text-muted)">—</span>`;
-    const statusHtml = e.status === 'loading' ? `<span class="badge badge-loading"><span class="spinner"></span> جاري...</span>`
-      : (e.status === 'error' || e.status === 'notfound') ? `<span class="badge badge-error">${esc(e.error)}</span>`
-      : e.statusError ? `<span class="badge badge-status-err">⚠ حالة خاطئة</span>`
-      : e.cancelled ? `<span class="badge badge-extra">🚚 شحن إضافي <span style="font-size:9px;opacity:.7">ملغي</span></span>`
-      : `<span class="badge badge-extra">🚚 شحن إضافي</span>`;
-
     const isOk = e.status === 'ok';
+    const locked = isProcessing || e.status === 'loading' || e.run === 'loading' || e.run === 'done';
+    const amtBad = isOk && !(parseFloat(e.amount) > 0);
     let s1Cell, s2Cell;
     if (!isOk) { s1Cell = `<span class="s-badge-empty">—</span>`; s2Cell = `<span class="s-badge-empty">—</span>`; }
     else if (e.statusError) {
@@ -3687,24 +3724,26 @@ function renderTable() {
       s2Cell = renderSBadge(e.s2, !eitherOk || (!s1ok && !s2ok));
     } else { s1Cell = renderSBadge(e.s1, false); s2Cell = renderSBadge(e.s2, false); }
 
-    const extraRowClass = 'order-row extra-row' + (e.statusError ? ' status-err-row' : '');
-    rows.push(`<tr class="${extraRowClass}" data-type="extra" data-idx="${i}">
-      <td style="padding:6px 8px;text-align:center"><button class="row-del-btn" onclick="deleteExtraEntry(${i})" title="حذف">❌</button></td>
+    rows.push(`<tr class="order-row extra-row${e.statusError ? ' status-err-row' : ''}" data-type="extra" data-idx="${i}">
+      <td style="padding:6px 8px;text-align:center">${e.run === 'done' || isProcessing ? '' : `<button class="row-del-btn" onclick="deleteExtraEntry(${i})" title="حذف">❌</button>`}</td>
       <td class="cell-order">${nameDisplay}${e.statusError?`<div style="font-size:10px;color:var(--red);font-weight:700;margin-top:3px">⚠ ${esc(e.statusError)}</div>`:''}</td>
-      <td class="cell-courier">${courierDisplay}</td>
-      <td class="cell-money">${moneyDisplay}</td>
+      <td class="cell-courier">${extraCourierHtml(e)}</td>
+      <td class="cell-money">${isOk ? `<span class="extra-amt"><span class="minus">−</span><input type="text" inputmode="decimal" autocomplete="off" maxlength="9" class="extra-amount-input${amtBad ? ' bad' : ''}" data-xamt="${i}" value="${esc(e.amount)}" oninput="updateExtraAmount(${i}, this.value, this)" aria-label="مبلغ الشحن الإضافي لـ ${esc(e.orderName || e.id)}" ${locked ? 'disabled' : ''}><small>EGP</small></span>` : `<span style="color:var(--text-muted)">—</span>`}</td>
       <td class="cell-money"><span style="color:var(--text-muted)">—</span></td>
       <td class="cell-money"><span style="color:var(--text-muted)">—</span></td>
       <td class="cell-center"><span style="background:var(--orange-light);color:var(--orange);border:1px solid var(--orange-border);padding:2px 8px;border-radius:6px;font-size:11px;font-weight:700">شحن إضافي</span></td>
       <td class="cell-center"><span style="color:var(--text-muted);font-size:11px">—</span></td>
-      <td class="cell-center">${statusHtml}</td>
+      <td class="cell-center" data-xflag="${i}">${extraFlagHtml(e)}</td>
       <td class="cell-center">${s1Cell}</td>
       <td class="cell-center">${s2Cell}</td>
     </tr>`);
     rows.push(`<tr class="detail-row"><td colspan="11"></td></tr>`);
   });
 
+  const ae = document.activeElement;
+  const keepX = ae && ae.dataset && ae.dataset.xamt !== undefined && tbody.contains(ae) ? { i: ae.dataset.xamt, a: ae.selectionStart, b: ae.selectionEnd } : null;
   tbody.innerHTML = rows.join('');
+  if (keepX) { const ni = tbody.querySelector(`input[data-xamt="${keepX.i}"]`); if (ni && !ni.disabled) { ni.focus(); try { ni.setSelectionRange(keepX.a, keepX.b); } catch (_) {} } }
   if (orders.length || extraEntries.length) { $('tableWrap').classList.add('show'); $('statsBar').classList.add('show'); }
 }
 
@@ -3920,7 +3959,7 @@ function updatePayMethodsCard() {
   const readyOrders = orders.filter(o => o.status === 'ready');
   const refundOrders = orders.filter(o => o.status === 'refund');
   const card = $('payMethodsCard');
-  if (!readyOrders.length && !refundOrders.length) { card.classList.remove('show'); return; }
+  if (!readyOrders.length && !refundOrders.length && !extraEntries.some(e => e.status === 'ok')) { card.classList.remove('show'); return; }
   card.classList.add('show');
   updatePayValidation();
 }
@@ -3928,7 +3967,6 @@ function updatePayMethodsCard() {
 function updatePayValidation() {
   const target = getCourierCollectNet(), entered = getPaySum();
   const extraTotal = getTotalExtraShipping();
-  $('extraNet').textContent = extraTotal > 0 ? `صافي اليوم: ${fmtSigned(target)}` : '';
 
   // العدّاد: «المتبقي» و«الإجمالي» (المكتوب) بس — الإشارة سالبة لو صافي الجلسة سالب
   const abs = Math.abs(target), neg = target < 0;
@@ -3954,7 +3992,7 @@ function isZeroNetSession() {
   const live = orders.filter(o => o.status === 'ready' || o.status === 'refund');
   if (!orders.some(o => o.status === 'ready')) return false;
   if (!live.every(o => Number.isFinite(calcCourierCollect(o)))) return false;
-  if (getExtraNotOk().length > 0) return false;
+  if (getExtraNotOkError()) return false;
   const net = getCourierCollectNet();
   return Number.isFinite(net) && Math.abs(net) < 0.01;
 }
@@ -3995,21 +4033,26 @@ function updatePayBtn() {
   const hasReady = orders.filter(o => o.status === 'ready').length > 0;
   const hasRefund = orders.filter(o => o.status === 'refund').length > 0;
   const courierErr = getReadyCourierError();
-  const hasStatusErr = orders.some(o => o.statusError && (o.status==='ready'||o.status==='refund')) || extraEntries.some(e => e.statusError && e.status==='ok') || getExtraNotOk().length > 0;
+  // 🆕 v2.23.0 — جلسة «شحن إضافي فقط» (بلا تحصيل ولا استرداد): الـ Worker ≥ 3.32.0 بيكتب صف علامة D1 لكل أوردر (بلا أي حركة على شوبيفاي)
+  const extraOk = extraEntries.filter(e => e.status === 'ok');
+  const extraOnly = !hasReady && !hasRefund && extraOk.length > 0;
+  const extraErr = getExtraNotOkError();
+  const hasStatusErr = orders.some(o => o.statusError && (o.status==='ready'||o.status==='refund')) || extraEntries.some(e => e.statusError && e.status==='ok') || !!extraErr;
   const btn = $('payBtn');
   // 🔴 v1.88.0 — الاسترداد البحت كمان لازم طرق دفع تساوي الصافي (كان `hasReady` بس: #65609 اتسجّل بلا طرق دفع و#53764 بفرق 75)
   //    صافي جلسة الاسترداد البحتة دايمًا < 0 (`refundAmount > 0`)، فمفيش جلسة استرداد صفرية تتقفل بالغلط.
-  const needsPayValid = hasReady || hasRefund;
+  const needsPayValid = hasReady || hasRefund || extraOnly;
   const fsErr = getFreeShipError();   // شحن مجاني لسه ما اتأكدش (أو بلا مندوب) — Worker ≥ 3.14.0
-  btn.disabled = (!hasReady && !hasRefund) || !!courierErr || !!fsErr || (needsPayValid && !isPayValid()) || isProcessing || hasStatusErr || (typeof entryFails !== 'undefined' && entryFails.length > 0);
+  btn.disabled = (!hasReady && !hasRefund && !extraOnly) || !!courierErr || !!fsErr || (needsPayValid && !isPayValid()) || isProcessing || hasStatusErr || (typeof entryFails !== 'undefined' && entryFails.length > 0);
   // §PAY-BAR — الزرار ثلاث خانات (المندوب · صافي التحصيل · الإجراء)؛ النص بيتكتب في خانة الإجراء بس
   let label;
   if (hasReady && hasRefund) label = '💵 تسجيل الدفع + 💸 تنفيذ الاسترداد';
+  else if (extraOnly) label = '🚚 تسجيل الشحن الإضافي';
   else if (hasRefund && !hasReady) label = '💸 تنفيذ الاسترداد';
   else label = '💵 تسجيل الدفع على شوبيفاي';
   btn.classList.toggle('has-refund', hasRefund);
   $('payBarLabel').textContent = label;
-  const courier = getReadyCourier(), has = hasReady || hasRefund;
+  const courier = getReadyCourier(), has = hasReady || hasRefund || extraOnly;
   const nameEl = $('payBarCourier');
   nameEl.textContent = courierErr ? '⚠ خطأ في المندوب' : (courier || '—');
   nameEl.style.color = courierErr ? 'var(--red-lighter, #fecaca)' : '';
@@ -4017,6 +4060,7 @@ function updatePayBtn() {
   const hintEl = $('payHint');
   let hint = '', err = false;
   if (courierErr) { hint = courierErr; err = true; }
+  else if (extraErr) { hint = extraErr; err = true; }
   else if (fsErr) { hint = fsErr; err = true; }
   else if (needsPayValid && !isPayValid()) {
     const rem = Math.round((Math.abs(getCourierCollectNet()) - getPaySum()) * 100) / 100;
@@ -4068,14 +4112,15 @@ function payAccountsRows(groupId) {
 async function confirmBulkPay() {
   const readyOrders = orders.filter(o => o.status === 'ready');
   const refundOrders = orders.filter(o => o.status === 'refund');
-  if (!readyOrders.length && !refundOrders.length) return;
+  const extraOnly = !readyOrders.length && !refundOrders.length && extraEntries.some(e => e.status === 'ok');
+  if (!readyOrders.length && !refundOrders.length && !extraOnly) return;
   const courierErr = getReadyCourierError();
   if (courierErr) { showResult(false, '⚠ لا يمكن تسجيل الدفع', courierErr); return; }
   const extraErr = getExtraNotOkError();
   if (extraErr) { showResult(false, '⚠ لا يمكن تسجيل الدفع', extraErr); return; }
   const fsErrBulk = getFreeShipError();
   if (fsErrBulk) { showResult(false, '⚠ لا يمكن تسجيل الدفع', fsErrBulk); return; }
-  if ((readyOrders.length || refundOrders.length) && !isPayValid()) { showResult(false, '⚠ طريقة الدفع غير مكتملة', ''); return; }
+  if (!isPayValid()) { showResult(false, '⚠ طريقة الدفع غير مكتملة', ''); return; }
 
   const courierName = getReadyCourier();
   const cash = payVal('pmCash'), instapay = payVal('pmInstapay'), wallet = payVal('pmWallet');
@@ -4128,6 +4173,11 @@ async function confirmBulkPay() {
     ${wallet>0?`<div class="confirm-detail-row"><span class="confirm-detail-label">👛 محفظة</span><span class="confirm-detail-val">${fmt(wallet)} جنيه</span></div>`+payAccountsRows('wallet'):''}`;
 
   const bodyHTML = `${paySection}
+    ${extraOnly ? `<div class="confirm-warning" style="background:var(--orange-light);border-color:var(--orange-border)">
+      <span class="confirm-warning-icon">🚚</span>
+      <div><div class="confirm-warning-title" style="color:var(--orange-dark)">جلسة شحن إضافي بلا تحصيل</div>
+      <div class="confirm-warning-text">هتتسجّل في السجل فقط (صف لكل أوردر للخزنة) — من غير أي حركة على شوبيفاي. الصافي سالب: الخزنة هتدفع للمندوب ${fmt(extraTotal)} جنيه.</div></div>
+    </div>` : ''}
     ${multiCycleOrders.length ? `<div class="confirm-warning" style="background:var(--amber-light);border-color:var(--amber-border)">
       <span class="confirm-warning-icon">⚠️</span>
       <div><div class="confirm-warning-title">أكتر من دورة مرتجع/استبدال: ${multiCycleOrders.map(o => esc(o.orderName || o.id)).join('، ')}</div>
@@ -4139,7 +4189,7 @@ async function confirmBulkPay() {
       <div class="confirm-warning-text">برجاء مراجعة الأرقام جيداً مع المندوب وعد الفلوس مرة أخرى قبل تنفيذ العملية</div></div>
     </div>`;
 
-  const btnLabel = readyOrders.length && refundOrders.length ? 'تأكيد التحصيل والاسترداد' : refundOrders.length ? 'تأكيد الاسترداد' : 'تأكيد وتسجيل';
+  const btnLabel = extraOnly ? 'تأكيد تسجيل الشحن الإضافي' : readyOrders.length && refundOrders.length ? 'تأكيد التحصيل والاسترداد' : refundOrders.length ? 'تأكيد الاسترداد' : 'تأكيد وتسجيل';
   openConfirm('✅ تأكيد العملية', bodyHTML, btnLabel, 'green-btn', doBulkPayAndRefund);
 }
 
@@ -4188,9 +4238,12 @@ function allocatePaymentSplit(weights, methods) {
 async function doBulkPayAndRefund() {
   const readyOrders = orders.filter(o => o.status === 'ready');
   const refundOrders = orders.filter(o => o.status === 'refund');
+  const extraOkList = extraEntries.filter(e => e.status === 'ok');
+  const extraOnly = !readyOrders.length && !refundOrders.length && extraOkList.length > 0;   // 🆕 v2.23.0
   const courierName = getReadyCourier();
   const cash = payVal('pmCash'), instapay = payVal('pmInstapay'), wallet = payVal('pmWallet');
   const extraTotal = getTotalExtraShipping();
+  if (!readyOrders.length && !refundOrders.length && !extraOnly) return;
 
   // 🔴 إعادة تحقق قبل أول نداء — `confirmBulkPay()` بتتحقق **مرة واحدة** قبل
   //    ما ديالوج التأكيد يفتح، وبعدها الجدول بيفضل حيّ: مسحة سكانر، أو
@@ -4211,7 +4264,7 @@ async function doBulkPayAndRefund() {
     isProcessing = false; syncEntryLock(); updatePayBtn(); updatePayMethodsCard();
     return;
   }
-  if ((readyOrders.length || refundOrders.length) && !isPayValid()) {
+  if (!isPayValid()) {
     playBeep('error');
     showResult(false, '⛔ الجدول اتغيّر بعد التأكيد — لا يوجد أي عملية اتنفّذت',
       `المطلوب دلوقتي ${fmtSigned(getCourierCollectNet())} والمُدخل ${fmt(getPaySum())} — راجع الأرقام واضغط تسجيل الدفع من تاني.`);
@@ -4250,17 +4303,21 @@ async function doBulkPayAndRefund() {
   const readyCollectOnly  = readyOrders.reduce((s,o) => s + (calcCourierCollect(o)||0), 0);
   const refundCollectOnly = refundOrders.reduce((s,o) => s + (calcCourierCollect(o)||0), 0);
 
-  const batchId = (crypto.randomUUID ? crypto.randomUUID() : (Date.now()+'-'+Math.random().toString(36).slice(2)));
+  let batchId = (crypto.randomUUID ? crypto.randomUUID() : (Date.now()+'-'+Math.random().toString(36).slice(2)));
+  // 🆕 v2.23.0 — إعادة محاولة جلسة «شحن إضافي فقط» بعد فشل جزئي: نفس batchId (الـ Worker بيرجّع `already` للي اتكتب) فالخزنة ماتشوفش جلسة ناقصة جديدة
+  const runSig = extraOnly ? JSON.stringify([courierName, cash, instapay, wallet, extraOkList.map(e => [e.id, e.amount])]) : null;
+  if (extraOnly && extraRun && extraRun.sig === runSig) batchId = extraRun.batchId;
 
   // ترتيب التوزيع = ترتيب تنفيذ اللوبين تحت بالظبط (تحصيل الأول ثم استرداد)
-  const splitOrders = [...readyOrders, ...refundOrders];
-  const splits = allocatePaymentSplit(splitOrders.map(o => calcCourierCollect(o)||0), { cash, instapay, wallet });
+  const splitOrders = extraOnly ? extraOkList : [...readyOrders, ...refundOrders];
+  const splitW = o => extraOnly ? -(parseFloat(o.amount) || 0) : (calcCourierCollect(o)||0);   // شحن إضافي فقط: الوزن = المبلغ (سالب — الخزنة بتدفع)
+  const splits = allocatePaymentSplit(splitOrders.map(splitW), { cash, instapay, wallet });
   // 🆕 v1.76.0 — تفصيل حسابات الانستاباي/المحفظة: بيتوزّع على الأوردرات بنفس الطريقة التراكمية، وحصة الطريقة
   //    في الصف = مجموع حسابات الصف (فمجموع التفصيل == الحصة بالمليم). الـ Worker ≥ 3.10.0 بيخزّنه في `extra`.
   const acctTotals = payAccountTotals();
   const acctFlat = {};
   Object.entries(acctTotals).forEach(([m, accs]) => Object.entries(accs).forEach(([acc, v]) => { acctFlat[`${m}:${acc}`] = v; }));
-  const acctSplits = Object.keys(acctFlat).length ? allocateKeys(splitOrders.map(o => calcCourierCollect(o)||0), acctFlat) : null;
+  const acctSplits = Object.keys(acctFlat).length ? allocateKeys(splitOrders.map(splitW), acctFlat) : null;
   const acctOf = new Map();
   if (acctSplits) splitOrders.forEach((o, i) => {
     const pa = {};
@@ -4287,8 +4344,8 @@ async function doBulkPayAndRefund() {
     //    `collect` = فيه أوردر فشل ومش مسجّل. معروف وقت الطلب، فمش محتاج
     //    كتابة لاحقة على صفوف اتكتبت خلاص.
     batchExpected: {
-      orders:             readyOrders.length + refundOrders.length,
-      payOrders:          readyOrders.length,
+      orders:             extraOnly ? extraOkList.length : readyOrders.length + refundOrders.length,
+      payOrders:          extraOnly ? extraOkList.length : readyOrders.length,
       refundOrders:       refundOrders.length,
       collect:            (readyCollectOnly + refundCollectOnly).toFixed(2),
       extraShippingTotal: extraTotal.toFixed(2),
@@ -4298,9 +4355,9 @@ async function doBulkPayAndRefund() {
   };
 
   isProcessing = true; syncEntryLock(); $('payBtn').disabled = true; setProgress(0); hideResult();
-  const total = [...readyOrders, ...refundOrders].length;
+  const total = extraOnly ? extraOkList.length : [...readyOrders, ...refundOrders].length;
   payProgOpen(total);
-  let successPay=0, failPay=0, successRefund=0, failRefund=0, done=0;
+  let successPay=0, failPay=0, successRefund=0, failRefund=0, successExtra=0, failExtra=0, done=0;
   // 🆕 Step 3C — النتيجة تلات حالات. `warning` = الفعل الأساسي تم بس فيه حاجة
   //    ما اتأكدتش (مسح PRE_REG_KV فشل مثلاً) — **ممنوع تتحسب نجاح**.
   //    و`logged:false` = العملية حصلت على شوبيفاي بس ما اتسجّلتش في D1.
@@ -4355,35 +4412,59 @@ async function doBulkPayAndRefund() {
     if (blockedStop) break;   // 🆕 v2.7.0 — «أجر مشوار فقط» اتمنع من الـ Worker (حالة مش متوقعة) = الجلسة بتقف
   }
 
+  // 🆕 v2.23.0 — «شحن إضافي فقط»: نداء `extraShipping` لكل أوردر (صف علامة D1 بصفر · بلا أي كتابة على شوبيفاي) بنفس batchId وsessionMeta
+  if (extraOnly) {
+    for (const e of extraOkList) {
+      if (blockedStop) break;
+      e.run = 'loading'; e.error = null; renderTable();
+      try {
+        const orderMeta = { paymentSplit: splitOf.get(e), paymentAccounts: acctOf.get(e) || null, courierCollect: 0 };
+        const d = await apiPostLegacy('extraShipping', { orderId: e.id, orderName: e.orderName, extraAmount: (parseFloat(e.amount) || 0).toFixed(2), batchId, sessionMeta, orderMeta, employee: sessionMeta.employee });
+        if (d.success) { e.run = 'done'; successExtra++; absorbResult(e, d); }
+        else { e.run = 'error'; e.result = 'error'; e.error = d.error || 'فشل'; failExtra++; if (d.blocked) blockedStop = `${e.orderName || '#'+e.id}: ${d.error||''}`; }
+      // 🔴 فشل شبكة بعد ما النداء ممكن يكون وصل: الإعادة آمنة (الـ Worker بيرجّع already بدل ما يكتب تاني)
+      } catch (err) { e.run = 'error'; e.error = 'ما اتأكدناش إن الشحن الإضافي اتسجّل (انقطع الاتصال) — أعد المحاولة، والإعادة آمنة (مش هتتسجّل مرتين)'; failExtra++; }
+      done++; setProgress(done/total*100); payProgSet(done, total, e); updateStats(); renderTable();
+    }
+  }
+
   isProcessing = false; syncEntryLock(); updatePayBtn(); updatePayMethodsCard();
   payProgClose();
 
-  const allProcessed = [...readyOrders, ...refundOrders];
+  // صفوف الشحن الإضافي الوحيد بتتحوّل لشكل الصفوف العادية عشان الملخّص والرسائل (`status` done/error)
+  const allProcessed = extraOnly
+    ? extraOkList.map(e => ({ extraOnly: true, extraAmt: parseFloat(e.amount) || 0, orderName: e.orderName, id: e.id, status: e.run === 'done' ? 'done' : e.run === 'error' ? 'error' : 'ready', result: e.result, logged: e.logged, warning: e.warning, error: e.error }))
+    : [...readyOrders, ...refundOrders];
   const successfulOrders = allProcessed.filter(o => o.status === 'done' || o.status === 'refund-done');
+  const moneyOfRow = o => o.extraOnly ? o.extraAmt : Math.abs(calcCourierCollect(o)||0);
+  const extraRetry = extraOnly && (failExtra > 0 || !!blockedStop);
 
   orders = orders.filter(o => o.status!=='done' && o.status!=='refund-done');
-  extraEntries = [];
+  // شحن إضافي فقط وفيه فشل جزئي: الصفوف بتفضل (الناجح بعلامة ✓) والإعادة بنفس batchId. غير كده الشحن الإضافي بيتفضّى زي الأول.
+  if (extraOnly) extraRun = extraRetry ? { sig: runSig, batchId } : null;
+  else extraRun = null;
+  if (!extraRetry) extraEntries = [];
   renderExtraEntries();
   if (!orders.length) { $('tableWrap').classList.remove('show'); $('statsBar').classList.remove('show'); }
   updateStats(); renderTable(); updatePayMethodsCard(); updateImportBtn();
 
-  const anySuccess = successPay>0 || successRefund>0;
-  const anyFail = failPay>0 || failRefund>0;
+  const anySuccess = successPay>0 || successRefund>0 || successExtra>0;
+  const anyFail = failPay>0 || failRefund>0 || failExtra>0;
 
   // الأوردرات اللي فشلت لسه في `orders` (الناجحة بس هي اللي اتشالت فوق)
-  const failedOrders = [...readyOrders, ...refundOrders].filter(o => o.status === 'error' || o.status === 'refund-error');
-  const failedMoney  = failedOrders.reduce((s,o) => s + Math.abs(calcCourierCollect(o)||0), 0);
+  const failedOrders = allProcessed.filter(o => o.status === 'error' || o.status === 'refund-error');
+  const failedMoney  = failedOrders.reduce((s,o) => s + moneyOfRow(o), 0);
 
   if (blockedStop) {
     // ⛔ الجلسة وقفت في النص على أوردر مسجّل مسبقًا. اللي قبله اتسجّل فعلاً،
     //    واللي بعده ما اتلمسش — فالرسالة لازم تقول الاتنين، والفلوس بتفضل في
     //    الخانات لأن الجلسة مش كاملة.
     playBeep('error');
-    const notRunOrders = [...readyOrders, ...refundOrders].filter(o => o.status === 'ready' || o.status === 'refund');
+    const notRunOrders = allProcessed.filter(o => o.status === 'ready' || o.status === 'refund');
     notRunOrders.forEach(o => { o.error = 'ما اتنفّذش — الجلسة اتوقفت قبله'; });
     const unrecorded   = [...failedOrders, ...notRunOrders];
-    const unrecMoney   = unrecorded.reduce((s,o) => s + Math.abs(calcCourierCollect(o)||0), 0);
-    showResult(false, `⛔ الجلسة اتوقفت — ${successPay+successRefund} اتسجّل · ${unrecorded.length} ما اتسجّلش`,
+    const unrecMoney   = unrecorded.reduce((s,o) => s + moneyOfRow(o), 0);
+    showResult(false, `⛔ الجلسة اتوقفت — ${successPay+successRefund+successExtra} اتسجّل · ${unrecorded.length} ما اتسجّلش`,
       `${blockedStop} — الأوردرات اللي ما اتسجّلتش لسه في الجدول (${fmt(unrecMoney)} جنيه). راجع الأوردر قبل ما تكمّل.`);
   } else if (anySuccess && !anyFail && (warnCount || unloggedCount)) {
     // ⚠️ حالة صفرا — الفعل الأساسي تم بس فيه حاجة ما اتأكدتش. قبل كده كانت
@@ -4393,12 +4474,14 @@ async function doBulkPayAndRefund() {
     const parts = [];
     if (successPay>0) parts.push(`تحصيل ${successPay} أوردر`);
     if (successRefund>0) parts.push(`استرداد ${successRefund} أوردر`);
+    if (successExtra>0) parts.push(`شحن إضافي ${successExtra} أوردر`);
     showResult(false, `⚠ تم جزئيًا — ${parts.join(' — ')} · ${warnCount + unloggedCount} محتاج مراجعة`,
       warnNotes.join(' • '), 'warn');
   } else if (anySuccess && !anyFail) {
     const parts = [];
     if (successPay>0) parts.push(`✅ تحصيل ${successPay} أوردر`);
     if (successRefund>0) parts.push(`💸 استرداد ${successRefund} أوردر`);
+    if (successExtra>0) parts.push(`🚚 شحن إضافي ${successExtra} أوردر`);
     showResult(true, parts.join(' — '), courierName?`المندوب: ${courierName}`:'');
     setTimeout(hideResult, 5000);
   } else if (anySuccess) {
@@ -4406,7 +4489,7 @@ async function doBulkPayAndRefund() {
     //    فلوس. ده بالظبط اللي خلّى عطل 05-09-2026 يعدّي من غير ما حد ياخد
     //    باله: الرسالة ظهرت، بلون النجاح، والموظف كمّل شغله عادي.
     playBeep('error');
-    showResult(false, `⛔ الجلسة ناقصة — ${successPay+successRefund} نجح · ${failPay+failRefund} فشل`,
+    showResult(false, `⛔ الجلسة ناقصة — ${successPay+successRefund+successExtra} نجح · ${failPay+failRefund+failExtra} فشل`,
       `${fmt(failedMoney)} جنيه محصّلين من المندوب ومش مسجّلين على أي أوردر. راجع الجدول قبل ما تكمّل.`);
   } else {
     playBeep('error');
@@ -4414,7 +4497,7 @@ async function doBulkPayAndRefund() {
   }
 
   // v2.21.0 — نافذة ملخّص التحديث (بتغطي كمان اللي كان بيعمله alertPartialFailure: الفلوس المستلَمة ومش المسجّلة)
-  paySumShow({ allProcessed, courierName, cash, instapay, wallet, extraTotal, warnCount, unloggedCount, warnNotes, blockedStop, failedMoney, blocked: !!blockedStop });
+  paySumShow({ allProcessed, courierName, cash, instapay, wallet, extraTotal: extraOnly ? 0 : extraTotal, warnCount, unloggedCount, warnNotes, blockedStop, failedMoney, blocked: !!blockedStop });
 
   if (anySuccess && !anyFail && !warnCount && !unloggedCount) { payReset(); }
 
@@ -4443,8 +4526,8 @@ function payProgClose() { $('payProgOverlay').classList.remove('open'); }
 
 function paySumShow(x) {
   const rows = x.allProcessed.map(o => {
-    const kind = o.feeOnly ? 'أجر مشوار' : (o.status === 'refund-done' || o.status === 'refund-error' || o.status === 'refund') ? 'استرداد' : 'تحصيل';
-    const amt = calcCourierCollect(o) || 0;
+    const kind = o.extraOnly ? 'شحن إضافي' : o.feeOnly ? 'أجر مشوار' : (o.status === 'refund-done' || o.status === 'refund-error' || o.status === 'refund') ? 'استرداد' : 'تحصيل';
+    const amt = o.extraOnly ? -o.extraAmt : (calcCourierCollect(o) || 0);
     let cls, label, why = '';
     if (o.status === 'done' || o.status === 'refund-done') {
       const w = o.result === 'warning' || o.logged === false;
