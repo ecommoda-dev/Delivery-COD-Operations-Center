@@ -79,7 +79,7 @@ is(await txt(page, '#rdySelN') === '2' && /750/.test(await txt(page, '#rdySelTot
 
 console.log('\n══ ④ التحويل لـ«تحصيل المناديب» ══');
 calls.length = 0;
-await page.click('#rdyGo'); await page.waitForFunction(() => document.querySelectorAll('#tableBody tr').length >= 2, null, { timeout: 8000 });
+await page.click('#rdyGo'); await page.waitForFunction(() => document.querySelectorAll('#tableBody tr').length >= 2 && !importAdding, null, { timeout: 8000 });
 is(await page.evaluate(() => document.getElementById('panelScan').classList.contains('active')), 'اتنقل لتاب تحصيل المناديب');
 is(names(calls).filter(a => a === 'preview').length === 2, 'preview لكل أوردر', JSON.stringify(names(calls)));
 is(await page.evaluate(() => lockedCourier === 'Kareem' || getReadyCourier() === 'Kareem'), 'جلسة المندوب اتقفلت على Kareem');
