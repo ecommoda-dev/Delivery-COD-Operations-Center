@@ -276,6 +276,14 @@
 .courier-chip.on:disabled { opacity:1; cursor:default; }
 .courier-chip .av { --s:40px; width:var(--s); height:var(--s); border-radius:50%; overflow:hidden; flex-shrink:0; display:inline-flex; background:#9ca3af; border:2px solid var(--surface); box-shadow:0 0 0 1.5px var(--border-strong); }
 .courier-chip .av img, .courier-chip .av .av-def { width:100%; height:100%; object-fit:cover; display:block; }
+.courier-chips.locked { display:flex; flex-wrap:wrap; align-items:center; gap:12px; border:2px solid var(--accent); background:var(--accent-light); border-radius:14px; padding:10px 14px; }
+.courier-chips.locked .av.lg { --s:46px; width:var(--s); height:var(--s); border-radius:50%; overflow:hidden; flex-shrink:0; display:inline-flex; background:#9ca3af; border:2px solid var(--surface); box-shadow:0 0 0 1.5px var(--border-strong); }
+.courier-chips.locked .av.lg img, .courier-chips.locked .av.lg .av-def { width:100%; height:100%; object-fit:cover; display:block; }
+.cl-name { font-size:16px; font-weight:800; color:var(--accent-dark); }
+.cl-sp { flex:1; }
+.courier-pill { padding:8px 16px; border-radius:999px; border:2px solid var(--accent); background:var(--surface); color:var(--accent); font-family:inherit; font-size:13px; font-weight:800; cursor:pointer; }
+.courier-pill:hover, .courier-pill.on { background:var(--accent); color:var(--on-accent); }
+.courier-chips.locked .courier-lnk { min-height:0; padding:8px 16px; border-radius:999px; }
 .courier-lnk { display:flex; align-items:center; justify-content:center; gap:8px; min-height:58px; padding:8px 14px; border-radius:14px; border:2px dashed var(--accent); background:var(--surface); color:var(--accent); font-family:inherit; font-size:14px; font-weight:800; cursor:pointer; }
 .courier-lnk:hover:not(:disabled) { border-style:solid; }
 .courier-lnk.bad { color:var(--on-accent); background:var(--red); border:2px solid var(--red); }
@@ -1793,6 +1801,15 @@ body.bt-resizing, body.bt-resizing * { cursor:col-resize !important; user-select
     </div>
     <div class="eco-modal-body">
 
+      <div class="cl-version-block">
+        <div class="cl-version-row">
+          <span class="cl-ver-badge">v2.22.1</span>
+          <span class="cl-ver-date">01-12-2026 · المندوب المؤكَّد = شريط واحد وباقي المناديب بيختفوا</span>
+        </div>
+        <ul class="cl-items">
+          <li class="cl-item"><span class="cl-tag fix">إصلاح</span><span>أول أوردر يتضاف بيقفل على مندوبه ويتعرض شريط واحد (صورة + اسم 🔒 + «أوردرات المندوب» + «⇄ تغيير المندوب») بدل شبكة كل المناديب — زي Order-Status-Updater. تغيير المندوب بيرجّع الشبكة.</span></li>
+        </ul>
+      </div>
       <div class="cl-version-block">
         <div class="cl-version-row">
           <span class="cl-ver-badge">v2.22.0</span>
@@ -4560,13 +4577,21 @@ function renderCourierChips() {
     box.innerHTML = `<span class="courier-msg">${msg}</span>` + (courierListState === 'error' ? `<button type="button" class="courier-lnk" data-cact="reload">إعادة المحاولة</button>` : '');
     return;
   }
-  let h = courierList.map(n => {
-    const on = n === importCourier || n === lock, dis = !!lock && n !== lock;
-    return `<button type="button" class="courier-chip${on ? ' on' : ''}${COURIER_SYS.has(n) ? ' sys' : ''}" data-courier="${esc(n)}" aria-pressed="${on}" ${dis ? 'disabled' : ''}>${cAvatar(n)}${esc(n)}${n === lock ? ' 🔒' : ''}</button>`;
-  }).join('');
-  if (lock) h += courierConfirm
-    ? `<button type="button" class="courier-lnk bad" data-cact="change-yes">✓ تأكيد التغيير</button><button type="button" class="courier-lnk" data-cact="change-no">إلغاء</button>`
-    : `<button type="button" class="courier-lnk" data-cact="change" ${isProcessing ? 'disabled' : ''}>⇄ تغيير المندوب</button>`;
+  box.className = 'courier-chips' + (lock ? ' locked' : '');
+  let h;
+  if (lock) {
+    // v2.22.1 — مندوب مؤكَّد: شريط واحد (زي Order-Status-Updater) بدل شبكة كل المناديب
+    h = `${cAvatar(lock).replace('class="av"', 'class="av lg"')}<span class="cl-name">${esc(lock)} 🔒</span><span class="cl-sp"></span>`
+      + `<button type="button" class="courier-pill${importCourier === lock ? ' on' : ''}" data-courier="${esc(lock)}" aria-pressed="${importCourier === lock}">🔒 أوردرات المندوب</button>`
+      + (courierConfirm
+        ? `<button type="button" class="courier-lnk bad" data-cact="change-yes">✓ تأكيد التغيير</button><button type="button" class="courier-lnk" data-cact="change-no">إلغاء</button>`
+        : `<button type="button" class="courier-lnk" data-cact="change" ${isProcessing ? 'disabled' : ''}>⇄ تغيير المندوب</button>`);
+  } else {
+    h = courierList.map(n => {
+      const on = n === importCourier;
+      return `<button type="button" class="courier-chip${on ? ' on' : ''}${COURIER_SYS.has(n) ? ' sys' : ''}" data-courier="${esc(n)}" aria-pressed="${on}">${cAvatar(n)}${esc(n)}</button>`;
+    }).join('');
+  }
   box.innerHTML = h;
   const st = $('courierState');
   if (st) { st.className = 'courier-state' + (lock ? ' ok' : ''); st.textContent = lock ? '✓ مؤكد' : 'اختر مندوبًا'; }
