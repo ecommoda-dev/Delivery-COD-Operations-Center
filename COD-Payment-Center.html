@@ -124,8 +124,19 @@
 .not-configured-banner { background:var(--amber-light); border:1px solid var(--amber-border); border-radius:var(--radius-sm); padding:9px 13px; font-size:12px; color:var(--amber); margin-bottom:16px; display:none; }
 .not-configured-banner.show { display:block; }
 
-.stats-bar { display:none; gap:8px; margin-bottom:16px; flex-wrap:wrap; }
-.stats-bar.show { display:flex; }
+.stats-bar { display:none; margin-bottom:16px; }
+.stats-bar.show { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); overflow:hidden; box-shadow:var(--shadow); }
+.sk { display:flex; align-items:center; gap:12px; padding:12px 16px; border-inline-start:1px solid var(--border); min-width:0; }
+.sk:first-child { border-inline-start:0; }
+.sk .ico { flex:0 0 38px; width:38px; height:38px; border-radius:10px; display:grid; place-items:center; font-size:18px; background:var(--surface-2); }
+.sk .tx { display:flex; flex-direction:column; gap:1px; min-width:0; }
+.sk .stat-lbl { order:-1; margin:0; font-size:11.5px; font-weight:700; color:var(--text-secondary); text-transform:none; letter-spacing:0; white-space:nowrap; }
+.sk .stat-val { font-size:22px; font-weight:800; line-height:1.15; direction:ltr; text-align:right; }
+.sk.cnt .ico { background:var(--amber-light); } .sk.col .ico { background:var(--green-light); } .sk.ref .ico { background:var(--red-light); } .sk.shp .ico { background:var(--purple-light); }
+.sk.net { background:var(--accent-light); } .sk.net .ico { background:var(--accent); color:var(--on-accent); }
+.sk.net[data-sign="pos"] { background:var(--green-light); } .sk.net[data-sign="pos"] .ico { background:var(--green); }
+.sk.net[data-sign="neg"] { background:var(--red-light); } .sk.net[data-sign="neg"] .ico { background:var(--red); }
+@media (max-width:820px) { .stats-bar.show { grid-template-columns:repeat(2,minmax(0,1fr)); } .sk:nth-child(3) { border-inline-start:0; } .sk:nth-child(n+3) { border-top:1px solid var(--border); } .sk:last-child { grid-column:1 / -1; } .sk { padding:10px 12px; gap:9px; } .sk .stat-val { font-size:19px; } }
 .stat-chip { flex:1; min-width:80px; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-sm); padding:10px 12px; text-align:center; box-shadow:var(--shadow); }
 .stat-chip-highlight { border:2px solid var(--border-strong); background:var(--surface); box-shadow:var(--shadow-md); padding:12px 14px; position:relative; }
 .stat-chip-highlight .stat-val { font-size:22px; }
@@ -189,7 +200,8 @@
 .result-title  { font-weight:700; margin-bottom:3px; }
 .result-detail { font-size:11px; opacity:.8; font-family:var(--font-mono); }
 
-.pay-methods-card { display:none; margin-bottom:16px; }
+.pay-methods-card { display:none; margin-bottom:10px; }
+.pay-methods-card .card-body { padding:8px 12px 10px; }
 .pay-methods-card.show { display:block; }
 
 .extra-shipping-section { background:var(--orange-light); border:1px solid var(--orange-border); border-radius:var(--radius-sm); padding:10px 12px; margin-bottom:12px; }
@@ -250,15 +262,24 @@
 .entry-card-body { padding:12px 16px; }
 .entry-card-body .entry-bar { margin-bottom:0; }
 .courier-card .card-body { padding:12px 16px; }
-.courier-chips { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
-.courier-chip { display:inline-flex; align-items:center; gap:6px; min-height:40px; padding:8px 14px; border-radius:10px; border:1px solid var(--border-strong); background:var(--surface); color:var(--text-primary); font-family:inherit; font-size:13px; font-weight:600; cursor:pointer; transition:border-color .15s, background .15s; }
-.courier-chip:hover:not(:disabled) { border-color:var(--accent); }
-.courier-chip.sys { border-style:dashed; }
-.courier-chip.on { background:var(--accent); border-color:var(--accent); color:var(--on-accent); }
-.courier-chip:disabled { opacity:.38; cursor:not-allowed; }
+.courier-head { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px; }
+.courier-title { display:flex; align-items:center; gap:8px; font-size:14px; font-weight:800; }
+.courier-title .ct-ico { width:28px; height:28px; border-radius:8px; display:grid; place-items:center; background:var(--teal-light); font-size:15px; }
+.courier-state { display:inline-flex; align-items:center; border-radius:999px; padding:3px 11px; font-size:12px; font-weight:800; border:1.5px solid var(--amber-border); background:var(--amber-light); color:var(--amber-dark); }
+.courier-state.ok { background:var(--green-light); border-color:var(--green-border); color:var(--green-dark); }
+.courier-chips { display:grid; grid-template-columns:repeat(auto-fill,minmax(190px,1fr)); gap:10px; align-items:stretch; }
+.courier-chip { display:flex; align-items:center; gap:10px; min-width:0; min-height:58px; padding:8px 12px; border-radius:14px; border:2px solid var(--border-strong); background:var(--surface); color:var(--text-primary); font-family:inherit; font-size:14px; font-weight:800; text-align:start; cursor:pointer; transition:border-color .15s, background .15s; overflow-wrap:anywhere; }
+.courier-chip:hover:not(:disabled) { border-color:var(--accent); background:var(--accent-light); }
+.courier-chip.sys { border-style:dashed; background:var(--surface-2); }
+.courier-chip.on { background:var(--accent-light); border-color:var(--accent); color:var(--accent-dark); box-shadow:0 0 0 3px rgba(37,99,235,.12); }
+.courier-chip:disabled { opacity:.4; cursor:not-allowed; }
 .courier-chip.on:disabled { opacity:1; cursor:default; }
-.courier-lnk { min-height:40px; padding:0 14px; border-radius:10px; border:1px solid currentColor; background:transparent; color:var(--accent); font-family:inherit; font-size:13px; font-weight:600; cursor:pointer; }
-.courier-lnk.bad { color:var(--red); }
+.courier-chip .av { --s:40px; width:var(--s); height:var(--s); border-radius:50%; overflow:hidden; flex-shrink:0; display:inline-flex; background:#9ca3af; border:2px solid var(--surface); box-shadow:0 0 0 1.5px var(--border-strong); }
+.courier-chip .av img, .courier-chip .av .av-def { width:100%; height:100%; object-fit:cover; display:block; }
+.courier-lnk { display:flex; align-items:center; justify-content:center; gap:8px; min-height:58px; padding:8px 14px; border-radius:14px; border:2px dashed var(--accent); background:var(--surface); color:var(--accent); font-family:inherit; font-size:14px; font-weight:800; cursor:pointer; }
+.courier-lnk:hover:not(:disabled) { border-style:solid; }
+.courier-lnk.bad { color:var(--on-accent); background:var(--red); border:2px solid var(--red); }
+.courier-lnk[data-cact="change"] { color:var(--red); border-color:var(--red); background:var(--red-light); }
 .courier-lnk:disabled { opacity:.4; cursor:not-allowed; }
 .courier-msg { font-size:12px; color:var(--text-muted); }
 .courier-panel { display:flex; flex-direction:column; gap:10px; border-top:1px solid var(--border); margin-top:12px; padding-top:12px; }
@@ -275,7 +296,7 @@
 .courier-actions { display:flex; align-items:center; gap:8px; }
 
 /* ══ §PAY-TILES (v1.75.0) — طرق الدفع: اختيار مباشر + حسابات انستاباي/المحفظة ══ */
-.pay-meter { border:1px solid var(--border); border-radius:var(--radius-sm); padding:10px 14px; background:var(--surface-2); display:flex; flex-direction:column; gap:8px; margin-bottom:12px; transition:background .2s, border-color .2s; }
+.pay-meter { border:1px solid var(--border); border-radius:var(--radius-sm); padding:8px 14px; background:var(--surface-2); display:flex; flex-direction:column; gap:6px; margin-bottom:8px; transition:background .2s, border-color .2s; }
 .pm-row { display:flex; justify-content:space-between; align-items:flex-end; gap:12px; }
 .pm-cell { display:flex; flex-direction:column; line-height:1.35; }
 .pm-cell span { font-size:11.5px; color:var(--text-secondary); font-weight:600; }
@@ -292,7 +313,12 @@
 .pay-meter.over .pm-bar i { background:var(--red); }
 .pay-neg .pay-meter b, .pay-neg .pay-meter.over #pmLbl { color:var(--red); }
 .pay-neg .pm-bar i { background:var(--red); }
-.pay-cols { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:12px; }
+.pay-cols { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:0; }
+#payTiles { align-items:start; }
+#payTiles .pay-col { padding:8px 10px 10px; border:1.5px solid var(--border-strong); border-radius:var(--radius-sm); background:var(--surface-2); }
+#payTiles .pay-col-cash { border-color:color-mix(in srgb, var(--green) 40%, var(--border)); }
+#payTiles .pay-col-instapay { border-color:color-mix(in srgb, var(--purple) 40%, var(--border)); }
+#payTiles .pay-col-wallet { border-color:color-mix(in srgb, var(--orange) 40%, var(--border)); }
 @media (max-width:700px) { .pay-cols { grid-template-columns:1fr; } }
 .pay-col { display:flex; flex-direction:column; gap:6px; min-width:0; }
 .pay-col-head { display:flex; align-items:center; gap:8px; font-size:13px; font-weight:700; padding-bottom:2px; }
@@ -323,18 +349,24 @@
 .pay-tile-rest { border:0; border-radius:8px; background:var(--accent-light); color:var(--accent); font-family:inherit; font-size:11.5px; font-weight:700; padding:6px 10px; cursor:pointer; white-space:nowrap; }
 .pm-acc { display:inline-block; margin-inline-start:4px; font-size:9.5px; font-weight:600; color:var(--text-secondary); white-space:nowrap; }
 .pm-sep { color:var(--text-muted); }
-.extra-shipping-section { background:transparent; border-style:dashed; padding:6px 10px; margin-bottom:0; }
+.extra-shipping-section { background:color-mix(in srgb, var(--orange) 11%, var(--surface)); border:2px solid var(--orange); border-radius:var(--radius); padding:10px 14px; margin:0 0 16px; box-shadow:0 2px 8px color-mix(in srgb, var(--orange) 18%, transparent); }
 .extra-shipping-header { margin-bottom:0; }
-#extraShippingSection { margin-top:12px; }
+.extra-shipping-title { font-size:14px; font-weight:800; color:var(--orange-dark); }
+.extra-shipping-total { font-size:14px; font-weight:800; color:var(--orange-dark); }
+.extra-shipping-section .extra-entries-list:not(:empty) { margin-top:8px; }
+#extraShippingSection .btn-add-extra { padding:7px 14px; font-size:12.5px; font-weight:800; border:2px solid var(--orange); background:var(--orange); color:var(--on-accent); border-radius:8px; }
+#extraShippingSection .btn-add-extra:hover { background:var(--orange-dark); border-color:var(--orange-dark); }
+.extra-add-panel { background:var(--surface); border-color:var(--orange); margin-top:8px; }
+.extra-add-panel-title { font-size:12px; color:var(--orange-dark); }
 
 /* ══ §PAY-BAR (v1.75.0) — زرار التسجيل بثلاث خانات: المندوب · الصافي · الإجراء ══ */
-.btn-pay.pay-bar-btn { display:flex; align-items:stretch; flex-wrap:wrap; padding:0; overflow:hidden; text-align:right; min-height:56px; }
-.pb-cell { display:flex; flex-direction:column; justify-content:center; padding:8px 16px; min-width:150px; background:rgba(255,255,255,.14); line-height:1.35; }
+.btn-pay.pay-bar-btn { display:flex; align-items:stretch; flex-wrap:wrap; padding:0; overflow:hidden; text-align:right; min-height:84px; border-radius:var(--radius); }
+.pb-cell { display:flex; flex-direction:column; justify-content:center; padding:12px 22px; min-width:190px; background:rgba(255,255,255,.14); line-height:1.4; }
 .pb-cell + .pb-cell { border-inline-start:1px solid rgba(255,255,255,.28); }
-.pb-cell small { font-size:11px; font-weight:600; opacity:.85; }
-.pb-cell b { font-size:15px; font-weight:700; }
+.pb-cell small { font-size:13px; font-weight:600; opacity:.9; }
+.pb-cell b { font-size:21px; font-weight:800; }
 .pb-cell b.pb-num { font-family:var(--font-mono); direction:ltr; text-align:right; }
-.pb-act { flex:1; display:flex; align-items:center; justify-content:center; padding:8px 16px; min-width:200px; font-size:14px; font-weight:700; }
+.pb-act { flex:1; display:flex; align-items:center; justify-content:center; padding:12px 20px; min-width:240px; font-size:19px; font-weight:800; }
 .pay-hint { text-align:center; font-size:12px; color:var(--text-muted); }
 .pay-hint:empty { display:none; }
 .pay-hint.err { color:var(--red); font-weight:600; }
@@ -444,6 +476,29 @@ tbody tr.detail-row td { padding:0 12px 12px; border-bottom:1px solid var(--bord
 .btn-import-add { padding:8px 20px; border-radius:var(--radius-sm); border:none; background:var(--green); color:var(--on-accent); font-family:inherit; font-size:12px; font-weight:700; cursor:pointer; transition:all .2s; white-space:nowrap; display:flex; align-items:center; gap:6px; }
 .btn-import-add:hover:not(:disabled) { filter:brightness(.95); }
 .btn-import-add:disabled { opacity:.4; cursor:not-allowed; }
+/* v2.21.0 — زرار «إغلاق» بثيم أحمر وعلامة ✕ (طلب أحمد) + «+ إضافة» لكل صف (نفس زرار Order-Status-Updater) */
+.btn-import-close { padding:8px 16px; border-radius:var(--radius-sm); border:1.5px solid var(--red-border); background:var(--red-light); color:var(--red); font-family:inherit; font-size:12px; font-weight:700; cursor:pointer; transition:all .15s; white-space:nowrap; display:inline-flex; align-items:center; gap:6px; }
+.btn-import-close svg { width:13px; height:13px; display:block; }
+.btn-import-close:hover { background:var(--red); border-color:var(--red); color:var(--on-accent); }
+.import-add-one { padding:5px 10px; border:1.5px solid var(--accent); background:var(--surface); color:var(--accent); border-radius:8px; font-family:inherit; font-size:12px; font-weight:700; cursor:pointer; white-space:nowrap; transition:all .15s; }
+.import-add-one:hover:not(:disabled) { background:var(--accent); color:var(--on-accent); }
+.import-add-one:disabled { opacity:.55; cursor:wait; }
+.import-table tbody tr.row-leaving { opacity:0; transition:opacity .25s; }
+/* v2.21.0 — نافذة «جاري التحديث» (نفس نافذة تقدّم رفع بوسطة) + نافذة ملخّص التحديث (ملخّص Order-Status-Updater + تفاصيل رفع بوسطة) */
+.up-prog-bar{height:16px;border-radius:99px;background:var(--surface-2);border:1px solid var(--border-strong);overflow:hidden;margin:6px 0 10px;}
+.up-prog-fill{height:100%;width:0;border-radius:99px;transition:width .4s ease;background:repeating-linear-gradient(45deg,var(--accent) 0 12px,var(--accent-dark) 12px 24px);background-size:34px 34px;animation:up-stripes 1s linear infinite;}
+@keyframes up-stripes{to{background-position:34px 0;}}
+.up-prog-num{font-family:var(--font-mono);font-size:34px;font-weight:800;text-align:center;color:var(--accent-dark);line-height:1.1;direction:ltr;}
+.up-prog-sub{text-align:center;font-size:13px;font-weight:700;color:var(--text-secondary);}
+.up-prog-warn{margin-top:12px;text-align:center;font-size:12.5px;font-weight:700;color:var(--amber-dark);}
+.psm-hdr.ok{background:var(--green-light);color:var(--green-dark);}
+.psm-hdr.warn{background:var(--amber-light);color:var(--amber-dark);}
+.psm-hdr.err{background:var(--red-light);color:var(--red-dark);}
+.psm-meta{display:flex;flex-wrap:wrap;gap:8px;font-size:12.5px;color:var(--text-secondary);margin-bottom:12px;}
+.psm-meta b{color:var(--text-primary);font-weight:700;}
+.psm-det td.num{font-family:var(--font-mono);direction:ltr;text-align:left;white-space:nowrap;}
+.psm-det .st-ok{color:var(--green-dark);font-weight:800;}.psm-det .st-warn{color:var(--amber-dark);font-weight:800;}.psm-det .st-err{color:var(--red-dark);font-weight:800;}
+.psm-ftr{gap:8px;flex-wrap:wrap;}
 .import-table-wrap { border:1px solid var(--border); border-radius:var(--radius-sm); overflow:hidden; margin-bottom:10px; overflow-x:auto; }
 .import-table { width:100%; border-collapse:collapse; font-size:12px; background:var(--surface); }
 .import-table thead { background:var(--border); }
@@ -1144,7 +1199,7 @@ body.bt-resizing, body.bt-resizing * { cursor:col-resize !important; user-select
 .rdy-act-cell small { font-size:10.5px; color:var(--text-muted); font-weight:600; }
 .rdy-act-cell b { font-size:15px; font-weight:800; color:var(--text-primary); }
 .rdy-go { flex:1; border:0; background:var(--accent); color:var(--on-accent); font-family:inherit; font-size:14px; font-weight:800; padding:14px 18px; cursor:pointer; }
-.rdy-go:hover:not(:disabled) { background:var(--accent-hover); }
+.rdy-go:hover:not(:disabled) { background:var(--accent-dark); color:var(--on-accent); }   /* v2.21.0 — كان --accent-hover (أزرق فاتح جدًا) والنص أبيض فكان الزرار «بيختفي» */
 .rdy-go:disabled { background:var(--border); color:var(--text-muted); cursor:not-allowed; }
 @media (max-width:720px) { .rdy-kpis { grid-template-columns:repeat(2,minmax(0,1fr)); } .rdy-kpi:nth-child(3) { border-inline-start:0; } .rdy-kpi:nth-child(n+3) { border-top:1px solid var(--border); } .rdy-top { flex-direction:column; } .rdy-kpi { padding:10px 12px; gap:9px; } .rdy-kpi .ico { flex-basis:32px; width:32px; height:32px; } .rdy-kpi small { white-space:normal; line-height:1.25; } .rdy-kpi b { font-size:19px; } .rdy-act-cell { padding:8px 10px; min-width:0; } }
 
@@ -1282,9 +1337,35 @@ body.bt-resizing, body.bt-resizing * { cursor:col-resize !important; user-select
       </div>
     </div>
 
+    <!-- §EXTRA-SHIP (v2.22.0) — مصاريف الشحن الإضافية تحت مربع الإدخال الرئيسي مباشرة -->
+    <div class="extra-shipping-section" id="extraShippingSection">
+      <div class="extra-shipping-header">
+        <div class="extra-shipping-title">
+          🚚 مصاريف شحن إضافية
+          <span class="extra-shipping-total" id="extraShippingTotal" style="display:none"></span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span class="extra-shipping-net" id="extraNet"></span>
+          <button class="btn-add-extra" onclick="showExtraScanner()">+ إضافة أوردر</button>
+        </div>
+      </div>
+      <div class="extra-add-panel" id="extraAddPanel">
+        <div style="display:flex;align-items:center;justify-content:space-between;">
+          <span class="extra-add-panel-title">إضافة أوردر شحن إضافي</span>
+          <button class="btn-extra-cancel" onclick="hideExtraScanner()">✕ إلغاء</button>
+        </div>
+        <div class="extra-manual-row">
+          <input type="text" id="extraEntryInput" class="extra-manual-input" dir="auto" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-label="رقم الأوردر أو باركود الفاتورة">
+          <button class="btn-extra-action" id="extraEntryBtn" type="button">إضافة</button>
+        </div>
+      </div>
+      <div class="extra-entries-list" id="extraEntriesList"></div>
+    </div>
+
     <!-- §COURIER-STRIP — المناديب كلهم ظاهرين في الصفحة؛ الضغطة على الاسم بتبدأ الاستعلام فورًا (تسليمات اليوم أولاً ثم شوبيفاي لو فاضية) -->
     <div class="card courier-card" id="courierCard">
       <div class="card-body">
+        <div class="courier-head"><div class="courier-title"><span class="ct-ico" aria-hidden="true">🛵</span>المندوب</div><span class="courier-state" id="courierState">اختر مندوبًا</span></div>
         <div class="courier-chips" id="courierChips" role="group" aria-label="المناديب"></div>
         <div class="courier-panel" id="courierPanel" hidden>
           <div class="import-info" id="importInfo" aria-live="polite"></div>
@@ -1307,6 +1388,7 @@ body.bt-resizing, body.bt-resizing * { cursor:col-resize !important; user-select
                     <th class="col-center">S1</th>
                     <th class="col-center">S2</th>
                     <th class="col-center">الحالة</th>
+                    <th class="col-center">إجراء</th>
                   </tr>
                 </thead>
                 <tbody id="importTableBody"></tbody>
@@ -1316,7 +1398,7 @@ body.bt-resizing, body.bt-resizing * { cursor:col-resize !important; user-select
           <div class="courier-actions">
             <span class="import-sel-count" id="importSelCountFooter" style="display:none"></span>
             <div style="flex:1"></div>
-            <button class="btn-modal-cancel" id="importCloseBtn" type="button">إغلاق</button>
+            <button class="btn-import-close" id="importCloseBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>إغلاق</button>
             <button class="btn-import-add" id="importAddBtn" type="button" disabled>➕ <span id="importAddBtnTxt">إضافة المحدد للجدول</span></button>
           </div>
         </div>
@@ -1324,16 +1406,15 @@ body.bt-resizing, body.bt-resizing * { cursor:col-resize !important; user-select
     </div>
 
     <div class="stats-bar" id="statsBar">
-      <div class="stat-chip"><span class="stat-val accent" id="statCount">0</span><span class="stat-lbl">أوردر</span></div>
-      <div class="stat-chip"><span class="stat-val amber" id="statTotal">—</span><span class="stat-lbl">تحصيل شوبيفاي</span></div>
-      <div class="stat-chip"><span class="stat-val red" id="statRefundVal">—</span><span class="stat-lbl">استرداد شوبيفاي</span></div>
-      <div class="stat-chip"><span class="stat-val" id="statShipping">—</span><span class="stat-lbl">مصاريف الشحن</span></div>
-      <div class="stat-chip stat-chip-highlight" id="statNetChip"><span class="stat-val" id="statCourierCollect">—</span><span class="stat-lbl">صافي تحصيل المندوب</span></div>
+      <div class="sk cnt"><span class="ico" aria-hidden="true">📦</span><span class="tx"><span class="stat-lbl">أوردر</span><span class="stat-val accent" id="statCount">0</span></span></div>
+      <div class="sk col"><span class="ico" aria-hidden="true">💰</span><span class="tx"><span class="stat-lbl">تحصيل شوبيفاي</span><span class="stat-val amber" id="statTotal">—</span></span></div>
+      <div class="sk ref"><span class="ico" aria-hidden="true">💸</span><span class="tx"><span class="stat-lbl">استرداد شوبيفاي</span><span class="stat-val red" id="statRefundVal">—</span></span></div>
+      <div class="sk shp"><span class="ico" aria-hidden="true">🚚</span><span class="tx"><span class="stat-lbl">مصاريف الشحن</span><span class="stat-val" id="statShipping">—</span></span></div>
+      <div class="sk net" id="statNetChip"><span class="ico" aria-hidden="true">🧾</span><span class="tx"><span class="stat-lbl">صافي تحصيل المندوب</span><span class="stat-val" id="statCourierCollect">—</span></span></div>
     </div>
 
     <div class="card pay-methods-card" id="payMethodsCard">
-      <div class="card-header">طريقة الدفع</div>
-      <div class="card-body">
+      <div class="card-body" role="group" aria-label="طريقة الدفع">
         <div class="pay-meter" id="payMeter" aria-live="polite">
           <div class="pm-row">
             <div class="pm-cell"><span id="pmLbl">المتبقي</span><b id="pmRem">—</b></div>
@@ -1349,29 +1430,6 @@ body.bt-resizing, body.bt-resizing * { cursor:col-resize !important; user-select
         <input type="hidden" id="pmInstapay" oninput="normalizePayInput(this)">
         <input type="hidden" id="pmWallet" oninput="normalizePayInput(this)">
 
-        <div class="extra-shipping-section" id="extraShippingSection">
-          <div class="extra-shipping-header">
-            <div class="extra-shipping-title">
-              🚚 مصاريف شحن إضافية
-              <span class="extra-shipping-total" id="extraShippingTotal" style="display:none"></span>
-            </div>
-            <div style="display:flex;align-items:center;gap:8px;">
-              <span class="extra-shipping-net" id="extraNet"></span>
-              <button class="btn-add-extra" onclick="showExtraScanner()">+ إضافة أوردر</button>
-            </div>
-          </div>
-          <div class="extra-add-panel" id="extraAddPanel">
-            <div style="display:flex;align-items:center;justify-content:space-between;">
-              <span class="extra-add-panel-title">إضافة أوردر شحن إضافي</span>
-              <button class="btn-extra-cancel" onclick="hideExtraScanner()">✕ إلغاء</button>
-            </div>
-            <div class="extra-manual-row">
-              <input type="text" id="extraEntryInput" class="extra-manual-input" dir="auto" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-label="رقم الأوردر أو باركود الفاتورة">
-              <button class="btn-extra-action" id="extraEntryBtn" type="button">إضافة</button>
-            </div>
-          </div>
-          <div class="extra-entries-list" id="extraEntriesList"></div>
-        </div>
       </div>
     </div>
 
@@ -1735,6 +1793,33 @@ body.bt-resizing, body.bt-resizing * { cursor:col-resize !important; user-select
     </div>
     <div class="eco-modal-body">
 
+      <div class="cl-version-block">
+        <div class="cl-version-row">
+          <span class="cl-ver-badge">v2.22.0</span>
+          <span class="cl-ver-date">01-12-2026 · إعادة تصميم «تحصيل المناديب»: المربعات الخمسة · طرق الدفع · مصاريف الشحن · خطوة المندوب</span>
+        </div>
+        <ul class="cl-items">
+          <li class="cl-item"><span class="cl-tag change">تغيير</span><span><strong>المربعات الخمسة (أوردر · تحصيل · استرداد · شحن · صافي المندوب)</strong> بقت شريط واحد بأيقونات زي تاب «جاهز للتحصيل»؛ مربع الصافي بيتلوّن (أخضر/أحمر) حسب الإشارة.</span></li>
+          <li class="cl-item"><span class="cl-tag change">تغيير</span><span><strong>طرق الدفع:</strong> اتشالت كلمة «طريقة الدفع» والهوامش، وكل قسم (نقدي · انستاباي · محفظة) في إطار خفيف بلونه.</span></li>
+          <li class="cl-item"><span class="cl-tag change">تغيير</span><span><strong>مصاريف الشحن الإضافية</strong> اتنقلت تحت مربع الإدخال الرئيسي مباشرة (ظاهرة دايمًا) بلون برتقالي واضح وزرار مصمت.</span></li>
+          <li class="cl-item"><span class="cl-tag change">تغيير</span><span><strong>خطوة المندوب</strong> بنفس UX أداة Order-Status-Updater: بلاطات بصورة المندوب (<code>get_courier_photo</code> · الصورة الافتراضية بديل) وحالة «✓ مؤكد»، و«⇄ تغيير المندوب» بثيم أحمر.</span></li>
+          <li class="cl-item"><span class="cl-tag change">تغيير</span><span>صفحة بس — صفر تعديل Worker ولا <code>codPayment.min</code>.</span></li>
+        </ul>
+      </div>
+      <div class="cl-version-block">
+        <div class="cl-version-row">
+          <span class="cl-ver-badge">v2.21.0</span>
+          <span class="cl-ver-date">01-12-2026 · «+ إضافة» لكل صف + نافذتا «جاري التحديث» و«ملخّص التحديث» + إصلاح hover</span>
+        </div>
+        <ul class="cl-items">
+          <li class="cl-item"><span class="cl-tag new">جديد</span><span><strong>«+ إضافة» لكل أوردر في جدول استيراد المندوب</strong> (تسليمات اليوم أو شوبيفاي مباشرة): بيضيف الأوردر لجدول التحصيل تحت ويختفي من جدول الاستيراد، والنافذة بتفضل مفتوحة. «إضافة المحدد» لسه شغّالة.</span></li>
+          <li class="cl-item"><span class="cl-tag new">جديد</span><span><strong>نافذة «جاري التحديث»</strong> (نفس نافذة تقدّم رفع بوسطة): عدّاد وشريط بيتحرّك بعد كل أوردر، بلا قفل لحد ما النتيجة تظهر.</span></li>
+          <li class="cl-item"><span class="cl-tag new">جديد</span><span><strong>نافذة «ملخّص التحديث»</strong> بعد كل تسجيل (تحصيل/استرداد): حكم ملوّن وبلاطات ✓ ناجح · ⚠ محتاج مراجعة · ✗ فشل، الصافي المسجّل، وجدول تفاصيل بكل أوردر وسببه. فشل جزئي = تنبيه «فلوس مستلَمة ومش مسجّلة» بدل نافذة الإقرار القديمة. بلا إغلاق بالضغط برّه.</span></li>
+          <li class="cl-item"><span class="cl-tag change">تغيير</span><span>زرار «إغلاق» بثيم أحمر وعلامة ✕ · زرار «تسجيل الدفع على شوبيفاي» اتكبّر.</span></li>
+          <li class="cl-item"><span class="cl-tag fix">إصلاح</span><span>زرار «تحصيل المحدد» في تاب «جاهز للتحصيل» كان بيختفي لونه عند المرور بالماوس (<code>--accent-hover</code> أزرق فاتح جدًا مع نص أبيض) — بقى <code>--accent-dark</code>.</span></li>
+          <li class="cl-item"><span class="cl-tag change">تغيير</span><span>صفحة بس — صفر تعديل Worker ولا <code>codPayment.min</code>. ⚠️ ما اتجرّبش على Worker/شوبيفاي حقيقيين.</span></li>
+        </ul>
+      </div>
       <div class="cl-version-block">
         <div class="cl-version-row">
           <span class="cl-ver-badge">v2.20.0</span>
@@ -2541,6 +2626,33 @@ body.bt-resizing, body.bt-resizing * { cursor:col-resize !important; user-select
   </div>
 </div>
 
+<!-- §PAY-PROG — نافذة «جاري التحديث» (نفس نافذة تقدّم رفع بوسطة): بلا زرار قفل ولا Esc ولا ضغط برّه — التسجيل فلوس -->
+<div class="eco-overlay" id="payProgOverlay">
+  <div class="eco-modal" style="max-width:520px;">
+    <div class="eco-modal-hdr"><span id="payProgTitle">⏳ جاري التحديث...</span></div>
+    <div class="eco-modal-body">
+      <div class="up-prog-num" id="payProgNum">0/0</div>
+      <div class="up-prog-bar"><div class="up-prog-fill" id="payProgFill"></div></div>
+      <div class="up-prog-sub" id="payProgSub"></div>
+      <div class="up-prog-warn">⚠️ متقفلش الصفحة ومتعيدش التسجيل لحد ما النتيجة تظهر</div>
+    </div>
+  </div>
+</div>
+
+<!-- §PAY-SUM — ملخّص التحديث بعد تسجيل الدفع/الاسترداد (ملخّص Order-Status-Updater + تفاصيل رفع بوسطة).
+     مفيش إغلاق بالضغط برّه ولا Esc: الموظف لازم يقرأ النتيجة (فلوس). -->
+<div class="eco-overlay" id="paySumOverlay">
+  <div class="eco-modal bxr-modal" style="max-width:680px;">
+    <div class="eco-modal-hdr psm-hdr" id="paySumHdr"><span id="paySumTitle">ملخص التحديث</span></div>
+    <div class="eco-modal-body" id="paySumBody"></div>
+    <div class="eco-modal-ftr psm-ftr">
+      <button type="button" class="bxr-ftr-btn details" id="paySumDetBtn" onclick="paySumToggleDetails()">▼ تفاصيل الأوردرات</button>
+      <button type="button" class="bxr-ftr-btn export" onclick="paySumOpenLog()">📜 سجل العمليات</button>
+      <button type="button" class="btn-modal-save" id="paySumOk" onclick="paySumClose()">تمام</button>
+    </div>
+  </div>
+</div>
+
 <!-- §BPR-RES — نتيجة تسجيل «استرداد جزئي بوسطة»: نافذة بدل التوست (نفس شكل نتيجة «تحصيل بوسطة» bxr-*) -->
 <div class="eco-overlay" id="bprResOverlay" onclick="if(event.target===this)bprResClose()">
   <div class="eco-modal bxr-modal" style="max-width:560px;">
@@ -2920,7 +3032,7 @@ function updateImportBtn() { if (typeof renderCourierChips === 'function') rende
 //    الفلوس اتحققت. (الاتجاه المعاكس لعطل 05-09-2026 — نفس السبب البنيوي.)
 function refocus() {
   if (!currentEmployee) return;
-  if ($('panelScan').classList.contains('active') && !$('extraAddPanel').classList.contains('show') && !$('confirmOverlay').classList.contains('open') && !entryInput.disabled) {
+  if ($('panelScan').classList.contains('active') && !$('extraAddPanel').classList.contains('show') && !$('confirmOverlay').classList.contains('open') && !$('paySumOverlay').classList.contains('open') && !$('payProgOverlay').classList.contains('open') && !entryInput.disabled) {
     entryInput.focus();
   }
 }
@@ -3615,7 +3727,7 @@ function updateStats() {
   netEl.textContent = sumCourierCollect !== 0 ? fmtSigned(sumCourierCollect) : '—';
   netEl.className = 'stat-val ' + (sumCourierCollect<0?'red':sumCourierCollect>0?'green':'');
   const chip = $('statNetChip');
-  chip.style.borderColor = sumCourierCollect<0?'var(--red)':sumCourierCollect>0?'var(--green)':'var(--border-strong)';
+  chip.dataset.sign = sumCourierCollect<0 ? 'neg' : sumCourierCollect>0 ? 'pos' : '';
 
   const readyCount = orders.filter(o => o.status === 'ready').length;
   const refundCount = orders.filter(o => o.status === 'refund').length;
@@ -4170,6 +4282,7 @@ async function doBulkPayAndRefund() {
 
   isProcessing = true; syncEntryLock(); $('payBtn').disabled = true; setProgress(0); hideResult();
   const total = [...readyOrders, ...refundOrders].length;
+  payProgOpen(total);
   let successPay=0, failPay=0, successRefund=0, failRefund=0, done=0;
   // 🆕 Step 3C — النتيجة تلات حالات. `warning` = الفعل الأساسي تم بس فيه حاجة
   //    ما اتأكدتش (مسح PRE_REG_KV فشل مثلاً) — **ممنوع تتحسب نجاح**.
@@ -4199,7 +4312,7 @@ async function doBulkPayAndRefund() {
       else { order.status = 'error'; order.result = 'error'; order.error = d.error||'فشل'; failPay++; if (d.blocked) blockedStop = `${order.orderName || '#'+order.id}: ${d.error||''}`; }
     // 🔴 فشل شبكة/مهلة بعد ما النداء ممكن يكون وصل = «معرفناش» مش «فشل» — الكتابة ممكن تكون تمّت.
     } catch (e) { order.status = 'error'; order.error = 'ما اتأكدناش إن التحصيل اتسجّل (انقطع الاتصال) — راجع تاب سجل العمليات قبل ما تعيد المحاولة'; failPay++; }
-    done++; setProgress(done/total*100); updateStats(); renderTable();
+    done++; setProgress(done/total*100); payProgSet(done, total, order); updateStats(); renderTable();
     if (blockedStop) break;
   }
 
@@ -4221,11 +4334,12 @@ async function doBulkPayAndRefund() {
         else { order.status = 'refund-error'; order.result = 'error'; order.error = d.error||'فشل'; failRefund++; }
       }
     } catch (e) { order.status = 'refund-error'; order.error = order.feeOnly ? 'ما اتأكدناش إن الأجر اتسجّل (انقطع الاتصال) — راجع تاب سجل العمليات قبل ما تعيد المحاولة' : 'ما اتأكدناش إن الاسترداد اتسجّل (انقطع الاتصال) — راجع تاب سجل العمليات قبل ما تعيد المحاولة'; failRefund++; }
-    done++; setProgress(done/total*100); updateStats(); renderTable();
+    done++; setProgress(done/total*100); payProgSet(done, total, order); updateStats(); renderTable();
     if (blockedStop) break;   // 🆕 v2.7.0 — «أجر مشوار فقط» اتمنع من الـ Worker (حالة مش متوقعة) = الجلسة بتقف
   }
 
   isProcessing = false; syncEntryLock(); updatePayBtn(); updatePayMethodsCard();
+  payProgClose();
 
   const allProcessed = [...readyOrders, ...refundOrders];
   const successfulOrders = allProcessed.filter(o => o.status === 'done' || o.status === 'refund-done');
@@ -4254,7 +4368,6 @@ async function doBulkPayAndRefund() {
     const unrecMoney   = unrecorded.reduce((s,o) => s + Math.abs(calcCourierCollect(o)||0), 0);
     showResult(false, `⛔ الجلسة اتوقفت — ${successPay+successRefund} اتسجّل · ${unrecorded.length} ما اتسجّلش`,
       `${blockedStop} — الأوردرات اللي ما اتسجّلتش لسه في الجدول (${fmt(unrecMoney)} جنيه). راجع الأوردر قبل ما تكمّل.`);
-    if (successPay+successRefund > 0) alertPartialFailure(courierName, unrecorded, unrecMoney, { cash, instapay, wallet });
   } else if (anySuccess && !anyFail && (warnCount || unloggedCount)) {
     // ⚠️ حالة صفرا — الفعل الأساسي تم بس فيه حاجة ما اتأكدتش. قبل كده كانت
     //    بتتعرض **خضرا** لأن الواجهة كانت بتقرا `d.success` بس وبترمي
@@ -4278,11 +4391,13 @@ async function doBulkPayAndRefund() {
     playBeep('error');
     showResult(false, `⛔ الجلسة ناقصة — ${successPay+successRefund} نجح · ${failPay+failRefund} فشل`,
       `${fmt(failedMoney)} جنيه محصّلين من المندوب ومش مسجّلين على أي أوردر. راجع الجدول قبل ما تكمّل.`);
-    alertPartialFailure(courierName, failedOrders, failedMoney, { cash, instapay, wallet });
   } else {
     playBeep('error');
     showResult(false, 'فشلت جميع العمليات', 'راجع الجدول');
   }
+
+  // v2.21.0 — نافذة ملخّص التحديث (بتغطي كمان اللي كان بيعمله alertPartialFailure: الفلوس المستلَمة ومش المسجّلة)
+  paySumShow({ allProcessed, courierName, cash, instapay, wallet, extraTotal, warnCount, unloggedCount, warnNotes, blockedStop, failedMoney, blocked: !!blockedStop });
 
   if (anySuccess && !anyFail && !warnCount && !unloggedCount) { payReset(); }
 
@@ -4293,6 +4408,65 @@ async function doBulkPayAndRefund() {
   refocus();
 }
 
+// ─── §PAY-PROG / §PAY-SUM (v2.21.0 · طلب أحمد 01-12-2026) ───
+// 🔴 «جاري التحديث»: نفس نافذة تقدّم رفع بوسطة — شريط بيتحرّك بعد كل أوردر وخطوط متحركة، ومالهاش قفل (التسجيل فلوس).
+// 🔴 «ملخّص التحديث»: ملخّص Order-Status-Updater (حكم + بلاطات ✓/⚠/✗) + جدول تفاصيل رفع بوسطة (أوردر · نوع · مبلغ · نتيجة · سبب).
+function payProgOpen(total) {
+  $('payProgTitle').textContent = '⏳ جاري تسجيل الدفع على شوبيفاي...';
+  $('payProgNum').textContent = `0/${total}`; $('payProgFill').style.width = '4%'; $('payProgSub').textContent = '';
+  $('payProgOverlay').classList.add('open');
+}
+function payProgSet(done, total, order) {
+  const pct = total ? Math.round(done / total * 100) : 0;
+  $('payProgNum').textContent = `${done}/${total}`;
+  $('payProgFill').style.width = Math.max(pct, 4) + '%';
+  $('payProgSub').textContent = `${order && order.orderName ? order.orderName + ' — ' : ''}${pct}٪`;
+}
+function payProgClose() { $('payProgOverlay').classList.remove('open'); }
+
+function paySumShow(x) {
+  const rows = x.allProcessed.map(o => {
+    const kind = o.feeOnly ? 'أجر مشوار' : (o.status === 'refund-done' || o.status === 'refund-error' || o.status === 'refund') ? 'استرداد' : 'تحصيل';
+    const amt = calcCourierCollect(o) || 0;
+    let cls, label, why = '';
+    if (o.status === 'done' || o.status === 'refund-done') {
+      const w = o.result === 'warning' || o.logged === false;
+      cls = w ? 'warn' : 'ok'; label = w ? '⚠ تم — راجعه' : '✓ تم';
+      why = [o.warning, o.logged === false ? 'اتنفّذ على شوبيفاي بس ما اتسجّلش في السجل' : ''].filter(Boolean).join(' • ');
+    } else if (o.status === 'error' || o.status === 'refund-error') { cls = 'err'; label = '✗ فشل'; why = o.error || 'فشل غير معروف'; }
+    else { cls = 'err'; label = '⏸ ما اتنفّذش'; why = o.error || 'الجلسة اتوقفت قبله'; }
+    return { o, kind, amt, cls, label, why };
+  });
+  const ok = rows.filter(r => r.cls === 'ok').length, warn = rows.filter(r => r.cls === 'warn').length;
+  const err = rows.filter(r => r.cls === 'err' && r.label.startsWith('✗')).length, skipped = rows.filter(r => r.label.startsWith('⏸')).length;
+  const recorded = rows.filter(r => r.cls !== 'err').reduce((s, r) => s + r.amt, 0);
+  const unrecMoney = rows.filter(r => r.cls === 'err').reduce((s, r) => s + Math.abs(r.amt), 0);
+  const bad = err + skipped > 0, hasWarn = warn > 0 || x.unloggedCount > 0;
+  const hdrCls = bad ? 'err' : hasWarn ? 'warn' : 'ok';
+  $('paySumHdr').className = `eco-modal-hdr psm-hdr ${hdrCls}`;
+  $('paySumTitle').textContent = ok + warn === 0 ? '❌ فشلت كل العمليات'
+    : bad ? `⛔ الجلسة ناقصة — ${ok + warn} اتسجّل · ${err + skipped} ما اتسجّلش`
+    : hasWarn ? '⚠️ تم التحديث — فيه أوردرات محتاجة مراجعة' : '✅ تم التحديث بنجاح';
+  const stat = (n, lbl, c) => `<div class="bxr-stat ${n > 0 ? 'on ' + c : ''}"><b>${n}</b><span>${lbl}</span></div>`;
+  const meths = [['نقدي', x.cash], ['انستاباي', x.instapay], ['محفظة', x.wallet]].filter(m => Math.abs(parseFloat(m[1]) || 0) > 0).map(m => `${m[0]}: <b>${fmt(Math.abs(parseFloat(m[1])))}</b>`).join(' · ');
+  let h = `<div class="psm-meta"><span>المندوب: <b>🛵 ${esc(x.courierName || '—')}</b></span><span>·</span><span>عدد الأوردرات: <b>${rows.length}</b></span>${meths ? `<span>·</span><span>${meths}</span>` : ''}</div>`;
+  h += `<div class="bxr-stats">${stat(ok, '✓ ناجح', 'ok')}${stat(warn, '⚠ محتاج مراجعة', 'warn')}${stat(err, '✗ فشل', 'err')}${skipped ? stat(skipped, '⏸ ما اتنفّذش', 'err') : ''}</div>`;
+  if (ok + warn > 0) h += `<div class="bxr-net"><span>${x.extraTotal > 0 ? 'الصافي المسجّل (بعد الشحن الإضافي ' + fmt(x.extraTotal) + ')' : 'الصافي المسجّل للخزنة'}</span><b>${fmtSigned(recorded - (bad ? 0 : (x.extraTotal || 0)))} ج</b></div>`;
+  if (bad) h += `<div class="bxr-verdict bad">⛔ <b>${fmt(unrecMoney)} جنيه</b> مستلَمة من المندوب ومش مسجّلة على أي أوردر. متكملش قبل ما تتصرّف — الأوردرات دي لسه في الجدول وخانات الدفع اتسابت عشان تعيد المحاولة، ولو مش هتعيد دلوقتي سجّل الأرقام قبل ما تقفل الصفحة.${x.blockedStop ? `<div class="bxr-verdict-note">${esc(x.blockedStop)}</div>` : ''}</div>`;
+  else if (hasWarn) h += `<div class="bxr-verdict warn">${x.warnNotes && x.warnNotes.length ? esc(x.warnNotes.join(' • ')) : 'راجع الأوردرات المعلّمة في التفاصيل.'}</div>`;
+  h += `<div class="bxr-details psm-det${bad || hasWarn ? '' : ' collapsed'}" id="paySumDet"><div class="bxr-scroll"><table><thead><tr><th>الأوردر</th><th>النوع</th><th>المبلغ</th><th>النتيجة</th><th>السبب</th></tr></thead><tbody>` +
+    rows.map(r => `<tr><td>${orderLink(r.o.orderName || r.o.id, r.o.id)}</td><td>${r.kind}</td><td class="num">${fmtSigned(r.amt)}</td><td class="st-${r.cls}">${r.label}</td><td class="bxr-why">${esc(r.why) || '—'}</td></tr>`).join('') +
+    `</tbody></table></div></div>`;
+  $('paySumBody').innerHTML = h;
+  paySumSyncBtn();
+  $('paySumOverlay').classList.add('open'); $('paySumOk').focus();
+}
+function paySumSyncBtn() { const c = $('paySumDet').classList.contains('collapsed'); $('paySumDetBtn').textContent = (c ? '▼ ' : '▲ ') + (c ? 'تفاصيل الأوردرات' : 'إخفاء التفاصيل'); }
+function paySumToggleDetails() { $('paySumDet').classList.toggle('collapsed'); paySumSyncBtn(); }
+function paySumClose() { $('paySumOverlay').classList.remove('open'); refocus(); }
+function paySumOpenLog() { paySumClose(); switchMainTab('log'); }
+
+// ⚠️ alertPartialFailure مابقتش بتتنادى — paySumShow بتغطي نفس الرسالة (الفلوس المستلَمة ومش المسجّلة) في نافذة الملخّص. الدالة فضلت للرجوع.
 // ─── §TOOL-JS::alertPartialFailure ───
 // نافذة إقرار **بتوقف الموظف** لما جلسة تخلص بنجاح جزئي.
 //
@@ -4388,12 +4562,43 @@ function renderCourierChips() {
   }
   let h = courierList.map(n => {
     const on = n === importCourier || n === lock, dis = !!lock && n !== lock;
-    return `<button type="button" class="courier-chip${on ? ' on' : ''}${COURIER_SYS.has(n) ? ' sys' : ''}" data-courier="${esc(n)}" aria-pressed="${on}" ${dis ? 'disabled' : ''}>${esc(n)}${n === lock ? ' 🔒' : ''}</button>`;
+    return `<button type="button" class="courier-chip${on ? ' on' : ''}${COURIER_SYS.has(n) ? ' sys' : ''}" data-courier="${esc(n)}" aria-pressed="${on}" ${dis ? 'disabled' : ''}>${cAvatar(n)}${esc(n)}${n === lock ? ' 🔒' : ''}</button>`;
   }).join('');
   if (lock) h += courierConfirm
-    ? `<button type="button" class="courier-lnk bad" data-cact="change-yes">تأكيد التغيير</button><button type="button" class="courier-lnk" data-cact="change-no">إلغاء</button>`
-    : `<button type="button" class="courier-lnk" data-cact="change" ${isProcessing ? 'disabled' : ''}>تغيير المندوب</button>`;
+    ? `<button type="button" class="courier-lnk bad" data-cact="change-yes">✓ تأكيد التغيير</button><button type="button" class="courier-lnk" data-cact="change-no">إلغاء</button>`
+    : `<button type="button" class="courier-lnk" data-cact="change" ${isProcessing ? 'disabled' : ''}>⇄ تغيير المندوب</button>`;
   box.innerHTML = h;
+  const st = $('courierState');
+  if (st) { st.className = 'courier-state' + (lock ? ' ok' : ''); st.textContent = lock ? '✓ مؤكد' : 'اختر مندوبًا'; }
+  ensureCourierPhotos(courierList);
+}
+
+// ─── §COURIER-AVATARS (v2.22.0) — صور المناديب من Worker «أسماء المناديب» (get_courier_photo) — نفس آلية Order-Status-Updater ───
+// الصورة تحسين عرض: الفشل أو غيابها = الصورة الافتراضية. ٣ نداءات في نفس الوقت.
+const courierApi = ecoApi(ECO_WORKERS.couriers);
+const courierPhotos = {}, photoQueue = new Set();
+let courierProf = null, courierProfOk = false, courierProfBusy = null;
+const DEFAULT_AVATAR_SVG = '<svg class="av-def" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" fill="#9ca3af"/><circle cx="20" cy="15.5" r="7.2" fill="#111827"/><path d="M5.5 40c0-8.6 6.5-14 14.5-14s14.5 5.4 14.5 14z" fill="#111827"/></svg>';
+function cAvatar(name) { const u = courierPhotos[name]; return `<span class="av" data-av="${esc(name)}">${u ? `<img src="${u}" alt="">` : DEFAULT_AVATAR_SVG}</span>`; }
+function paintAvatar(name) { const u = courierPhotos[name]; if (!u) return; document.querySelectorAll('.av[data-av]').forEach(el => { if (el.dataset.av === name) el.innerHTML = `<img src="${u}" alt="">`; }); }
+async function loadCourierProfiles() {
+  if (courierProfOk && courierProf) return courierProf;
+  if (courierProfBusy) return courierProfBusy;
+  courierProfBusy = courierApi.apiGet('get_couriers').then(d => { courierProf = d.profiles || {}; courierProfOk = true; return courierProf; })
+    .catch(() => { courierProfOk = false; return courierProf || {}; }).finally(() => { courierProfBusy = null; });
+  return courierProfBusy;
+}
+async function ensureCourierPhotos(names) {
+  const fresh = [...new Set(names)].filter(n => n && !(n in courierPhotos) && !photoQueue.has(n));
+  if (!fresh.length || !isConfigured()) return;
+  fresh.forEach(n => photoQueue.add(n));
+  const prof = await loadCourierProfiles();
+  if (!courierProfOk) { fresh.forEach(n => photoQueue.delete(n)); return; }
+  const todo = fresh.filter(n => prof[n] && prof[n].hasPhoto);
+  fresh.filter(n => !todo.includes(n)).forEach(n => { courierPhotos[n] = null; photoQueue.delete(n); });
+  let i = 0;
+  const work = async () => { while (i < todo.length) { const n = todo[i++]; try { const d = await courierApi.apiGet('get_courier_photo', { name: n }); courierPhotos[n] = (d && d.dataUrl) || null; paintAvatar(n); } catch { courierPhotos[n] = null; } finally { photoQueue.delete(n); } } };
+  await Promise.all([work(), work(), work()]);
 }
 
 function renderImportInfo() {
@@ -4529,6 +4734,7 @@ function importMakeRow(o, i) {
     <td class="col-center">${s1Badge}</td>
     <td class="col-center">${s2Badge}</td>
     <td class="col-center">${statusBadge}</td>
+    <td class="col-center">${(alreadyInTable||statusErr) ? '' : `<button type="button" class="import-add-one" data-iadd="${esc(o.id)}">+ إضافة</button>`}</td>
   </tr>`;
 }
 
@@ -4543,7 +4749,7 @@ function importRenderTable() {
   let html = '';
   eligible.forEach(({o,i}) => { html += importMakeRow(o,i); });
   if (errored.length) {
-    html += `<tr><td colspan="9" style="padding:0"><div class="import-section-divider"><div class="import-section-divider-line"></div><div class="import-section-divider-label">⚠ أوردرات لا يمكن إضافتها (${errored.length})</div><div class="import-section-divider-line"></div></div></td></tr>`;
+    html += `<tr><td colspan="10" style="padding:0"><div class="import-section-divider"><div class="import-section-divider-line"></div><div class="import-section-divider-label">⚠ أوردرات لا يمكن إضافتها (${errored.length})</div><div class="import-section-divider-line"></div></div></td></tr>`;
     errored.forEach(({o,i}) => { html += importMakeRow(o,i); });
   }
   tbody.innerHTML = html;
@@ -4578,6 +4784,37 @@ async function importAddSelected() {
   for (const o of sel) { if (orders.some(ex => ex.id === o.id)) continue; await addOrder(o.id); }
   importAdding = false; renderCourierChips();
 }
+
+// v2.21.0 — «+ إضافة» لكل صف: بيضيف الأوردر ده لجدول التحصيل (نفس `addOrder` = preview كامل من الـ Worker)
+// وبيختفي من جدول الاستيراد. النافذة بتفضل مفتوحة عشان الموظف يكمّل. أول إضافة بتقفل الجلسة على المندوب (زي «إضافة المحدد»).
+let importAddPending = 0;
+async function importAddOne(id, btn) {
+  if (isProcessing) { showToast('التسجيل شغّال — استنى لحد ما يخلص', 'warning'); return; }
+  if (!isConfigured()) { openSettings(); return; }
+  if (!importOrders.some(x => x.id === id)) return;
+  if (btn) { btn.disabled = true; btn.textContent = 'جاري...'; }
+  if (!orders.some(ex => ex.id === id)) {
+    importAddPending++; importAdding = true; lockedCourier = importCourier; courierConfirm = false; renderCourierChips();
+    try { await addOrder(id); }
+    finally { importAddPending--; importAdding = importAddPending > 0; }
+  }
+  importDropOrder(id);
+  renderCourierChips();
+}
+function importDropOrder(id) {
+  if (!importCourier) return;                                    // اللوحة اتقفلت أثناء الإضافة
+  const keep = new Set(importGetSelected().map(o => o.id));
+  keep.delete(id);
+  importOrders = importOrders.filter(o => o.id !== id);
+  if (!importOrders.length) { importPanelClose(); showToast('✅ اتضافت كل الأوردرات لجدول التحصيل', 'success'); return; }
+  renderCourierPanel();
+  document.querySelectorAll('.import-row-cb:not(:disabled)').forEach(c => { const o = importOrders[parseInt(c.dataset.idx)]; if (o && keep.has(o.id)) c.checked = true; });
+  importOnCheckChange();
+}
+$('importTableBody').addEventListener('click', e => {
+  const b = e.target.closest('[data-iadd]'); if (!b || b.disabled) return;
+  importAddOne(b.dataset.iadd, b);
+});
 </script>
 <script>
 // ══════════════════════════════════════════════════════════════
