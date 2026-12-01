@@ -1804,6 +1804,17 @@ body.bt-resizing, body.bt-resizing * { cursor:col-resize !important; user-select
 
       <div class="cl-version-block">
         <div class="cl-version-row">
+          <span class="cl-ver-badge">v2.23.1</span>
+          <span class="cl-ver-date">02-12-2026 · «تسليمات اليوم» مابتعرضش الأوردر اللي اتحصّل خلاص</span>
+        </div>
+        <ul class="cl-items">
+          <li class="cl-item"><span class="cl-tag fix">إصلاح</span><span><strong>أوردر مدفوع بالفعل كان بيظهر «✓ مؤهل» ومحدَّد</strong> في جدول «تسليمات اليوم المسجّلة» (المصدر بيقرا Delivered من السجل من غير فلتر مالي). دلوقتي الأوردر اللي رصيده صفر ومش مسجّل مسبقًا وS2 فاضي بيتعلّم «⚠ مدفوع بالفعل (رصيده صفر)» وبيتقفل ومش بيتحدّد.</span></li>
+          <li class="cl-item"><span class="cl-tag change">تغيير</span><span>أوردر S2 فيه قيمة (مرتجع/استبدال) برصيد صفر أو مسجّل مسبقًا أو عليه تحصيل/استرداد <b>بيفضل</b> زي ما هو.</span></li>
+          <li class="cl-item"><span class="cl-tag change">تغيير</span><span>الـ Worker ≥ 3.33.0 بيشيل الأوردرات دي من القايمة أصلًا — الطبقة دي حماية لو الـ Worker أقدم. <code>codPayment.min</code> ما اترفعش.</span></li>
+        </ul>
+      </div>
+      <div class="cl-version-block">
+        <div class="cl-version-row">
           <span class="cl-ver-badge">v2.23.0</span>
           <span class="cl-ver-date">01-12-2026 · الشحن الإضافي: وضع في مربع الإدخال + صفوفه في الجدول + المبلغ إجباري + جلسة لوحدها</span>
         </div>
@@ -2589,7 +2600,7 @@ body.bt-resizing, body.bt-resizing * { cursor:col-resize !important; user-select
             <li><strong>طرق الدفع على مستوى الصف (v3.3.0):</strong> كل صف في D1 بيحمل <strong>حصته</strong> من طرق الدفع، مش إجمالي الجلسة. الصف بيتكتب على النجاح بس، فلو أوردر فشل، قيمته مابتتسجّلش على غيره. <code>extra.pmScope</code> بيفرّق الصفوف الجديدة (<code>'order'</code> — بتتجمع) عن القديمة (<code>'session'</code> — أول صف بس)؛ من غيره جمع الصفوف القديمة بيضرب الإجمالي في عددها.</li>
             <li><strong>كشف الجلسة الناقصة:</strong> <code>extra.batchExpected</code> بيحفظ عدد الأوردرات وقيمة التحصيل اللي الجلسة اتحققت عليها قبل التنفيذ. تاب سجل العمليات والتصدير بيقارنوه بالمسجّل فعلاً — أي فرق = أوردر فشل ومش مسجّل، وبيظهر بادج أحمر وبانر وصف مستقل في الإكسيل. <strong>الفحص بيتعطّل عمداً</strong> لو الجلسة مقصوصة بين صفحتين أو عند سقف التصدير (<code>partialView</code>) — نقص العرض مش نقص فعلي، وإشارة بتولّع غلط أسوأ من مفيش إشارة.</li>
             <li><strong>إعادة التحقق قبل التنفيذ:</strong> <code>confirmBulkPay()</code> بتتحقق مرة واحدة قبل ما ديالوج التأكيد يفتح، و<code>doBulkPayAndRefund()</code> بتعيد التحقق قبل أول نداء — لأن الجدول بيفضل حيّ والديالوج مفتوح. و<code>refocus()</code> بقت بتستثني <code>confirmOverlay</code> عشان السكانر مايضيفش أوردر بعد التحقق.</li>
-            <li><code>getCourierOrdersToday</code> عن قصد من غير فلترة canMarkAsPaid — بترجّع كل أوردر اتسجّل Delivered/Returned اليوم حتى لو مش قابل للتحصيل فعلياً (مثلاً S1=Returned كامل)، عشان الموظف يشوف كل حركة اليوم ويقرر بنفسه؛ importCalcStatusError() في الفرونت إند بيمنع تحديده تلقائياً برضو.</li>
+            <li><code>getCourierOrdersToday</code> عن قصد من غير فلترة canMarkAsPaid — بترجّع كل أوردر اتسجّل Delivered/Returned اليوم حتى لو مش قابل للتحصيل فعلياً (مثلاً S1=Returned كامل)، عشان الموظف يشوف كل حركة اليوم ويقرر بنفسه؛ importCalcStatusError() في الفرونت إند بيمنع تحديده تلقائياً برضو. <strong>(Worker ≥ 3.33.0: الأوردر الخالص — رصيد صفر · بلا تسجيل مسبق · بلا S2 — بيتشال من القايمة، والواجهة بتعلّمه «مدفوع بالفعل» كحماية لو الـ Worker أقدم.)</strong></li>
           </ul>
         </div>
       </details>
@@ -4810,7 +4821,13 @@ function importFmtDate(iso) { if (!iso) return '—'; const d = new Date(iso); r
 function importCalcStatusError(o) {
   const s1 = o.s1||null, s2 = o.s2||null;
   const s1ok = s1==='Delivered', s2ok = !s2||s2==='Returned';
-  if (s1ok && s2ok) return null;
+  if (s1ok && s2ok) {
+    // 🆕 v2.23.1 — أوردر خالص: اتحصّل (رصيد صفر) ومالوش تسجيل مسبق ولا دورة مرتجع/استبدال (S2 فاضي) ← مفيش حاجة تتسجّل.
+    // نفس شرط Worker ≥ 3.33.0 (isSettledNormalOrder) — طبقة حماية لو الـ Worker أقدم. S2 فيه قيمة أو مسجّل مسبقًا أو رصيد ≠ 0 = بيفضل.
+    const amt = parseFloat(o.amount);
+    if (Number.isFinite(amt) && Math.abs(amt) < 0.005 && !o.preRegistered && !s2) return 'مدفوع بالفعل (رصيده صفر)';
+    return null;
+  }
   const parts = [];
   if (!s1ok) parts.push(`S1=${s1||'فارغ'}`);
   if (!s2ok) parts.push(`S2=${s2}`);
