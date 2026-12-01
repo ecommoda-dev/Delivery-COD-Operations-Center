@@ -56,7 +56,7 @@ is(await txt(page, '#tabBadgeReady') === '5', 'بادج التاب = 5');
 is(/📋 مسجل مسبقاً/.test(await txt(page, '#rdyBody')), 'شارة «مسجل مسبقاً»');
 await page.click('#tabLog'); await page.click('#tabReady');
 is(names(calls).filter(a => a === 'getReadyForCollection').length === 1, 'رجوع للتاب خلال دقيقة = بلا نداء جديد');
-await page.click('#rdyFreshBtn'); await page.waitForTimeout(300);
+await page.click('#rdyFreshBtn'); await page.waitForFunction(() => !document.getElementById('rdyFresh').classList.contains('is-loading')); await page.waitForTimeout(100);
 is(names(calls).filter(a => a === 'getReadyForCollection').length === 2, 'زرار «تحديث» بينادي تاني');
 
 console.log('\n══ ② الفلاتر والبحث ══');
