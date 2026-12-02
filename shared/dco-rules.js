@@ -69,7 +69,7 @@ function ecoWaiting(iso, now = new Date()) {
       ? `🟢 منذ ${arMin(mins)}`
       : `🟢 منذ ${arHour(Math.floor(mins / 60))}${mins % 60 ? ` و${arMin(mins % 60)}` : ''}` };
   }
-  if (days === 1) return { cls: 'tb-d1', text: '🟡 متأخر يوم — منذ أمس' };
+  if (days === 1) return { cls: 'tb-d1', text: '🟡 منذ أمس' };
   if (days === 2) return { cls: 'tb-d2', text: '🟠 متأخر يومين' };
   if (days <  7)  return { cls: 'tb-d3', text: `🔴 متأخر ${arDay(days)}` };
   return { cls: 'tb-d7', text: `⛔ متأخر ${arDay(days)}` };
