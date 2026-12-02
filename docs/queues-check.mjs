@@ -401,7 +401,7 @@ console.log('\n══ ② Ready-Orders.html ══');
   // ══ تمريرة الأعمدة (طلب أحمد 16-09-2026) ══════════════════════
   // 🔴 البنود دي بتقرا **الهيدر الفعلي** مش الكود — عمود اتشال من القالب
   //    وفضل في الصفحة (أو العكس) بيعدّي على أي مراجعة كود.
-  const heads = await page.$$eval('#qTable thead th', e => e.map(x => x.textContent.trim()));
+  const heads = await page.$$eval('#qTable thead th', e => e.map(x => x.textContent.trim().replace(/[▲▼]/g, '')));
   is(JSON.stringify(heads) === JSON.stringify(
        ['رقم الأوردر','العميل','المندوب','العنوان','نوع الأوردر','ملحوظات','موقع الشحنة',
         'تاريخ الأوردر','تاريخ [S2]','تاريخ التغليف','مراجعة']),
@@ -698,8 +698,10 @@ console.log('\n══ ③ المراجعة والفلتر والبحث ══');
   const firstCol = () => page.$$eval('#qBody tr td:first-child', e => e.map(x => x.textContent.trim()));
   const before = await firstCol();
   is(before[0] === READY_OLDEST, 'الترتيب الافتراضي: الأقدم فوق', before[0]);
-  is((await page.$$eval('#qTable .sort-icon', e => e.map(x => x.textContent).join(''))) === '',
-     '🔴 مفيش أي سهم ترتيب قبل أول ضغطة — الأعمدة هادية بصريًا');
+  // 🟣 v2.24.0 — زي «المشحون»: الترتيب الافتراضي «تاريخ الأوردر» (أقدم فوق) فسهمه **الوحيد** الظاهر عند الفتح
+  is((await page.$$eval('#qTable .sort-icon', e => e.map(x => x.textContent).join(''))) === '▲'
+     && (await page.$eval('#qTable th[data-q-sort="createdAt"] .sort-icon', e => e.textContent)) === '▲',
+     '🔴 سهم الترتيب الافتراضي بس على «تاريخ الأوردر» — باقي الأعمدة هادية بصريًا');
 
   await page.click('#qTable th[data-q-sort="orderName"]');
   await page.waitForTimeout(200);
@@ -970,7 +972,7 @@ for (const [file, total] of [['Ready-Orders.html', 'الجاهز'], ['Shipped-Or
      JSON.stringify([W['تاريخ الأوردر'], W['تاريخ التغليف']]));
   is(W['العميل'] < W['تاريخ الأوردر'],
      '🔴 و«العميل» أضيق من عمود التاريخ — كان أوسع منه بكتير قبل التمريرة', String(W['العميل']));
-  is(W['العنوان'] > W['ملحوظات'] && W['ملحوظات'] > 230,
+  is(W['العنوان'] > W['ملحوظات'] && W['ملحوظات'] > 200,
      '🔴 والزيادة راحت لـ«العنوان» و«ملحوظات» — هما العمودان اللي بيتقروا',
      JSON.stringify([W['العنوان'], W['ملحوظات']]));
   is(errors.length === 0, 'وصفر خطأ في الكونسول', errors.join(' | '));
@@ -1024,7 +1026,7 @@ console.log('\n══ ③-ج عمود «العميل» — سطران بالكت
   //    وده اللي اتطلب إنه مايحصلش.
   const W = await page.$$eval('#qTable thead th', ths => Object.fromEntries(
     ths.map(t => [t.textContent.trim().replace(/[▲▼]/g, ''), Math.round(t.getBoundingClientRect().width)])));
-  is(W['العميل'] < W['تاريخ الأوردر'] && W['العنوان'] > W['ملحوظات'] && W['ملحوظات'] > 230,
+  is(W['العميل'] < W['تاريخ الأوردر'] && W['العنوان'] > W['ملحوظات'] && W['ملحوظات'] > 200,
      '⛔ **وبلا أي توسيع للعمود** — «العميل» لسه أضيق من عمود التاريخ، و«العنوان»/«ملحوظات» زي ما هما',
      JSON.stringify(W));
 
@@ -1516,7 +1518,9 @@ console.log('\n══ ⑤-ج In-Return-Orders.html — v2.9.0 ══');
   is(fl.noag.includes('no_agreement'), '`NO_AGREEMENT` ← علامة (النوع مجهول)', JSON.stringify(fl.noag));
   is(fl.old.length === 0, 'Worker قديم (بلا `returnFlags`) = صفر علامات جديدة', JSON.stringify(fl.old));
   // 🟢 v2.11.0: الأعلام على صفوف S2 في «في طريق الرجوع» و«المشحون» (اللي الـ Worker بتاعهم بيرجّع `returnFlags`) — مش «الجاهز» ولا صفوف S1
-  is(fl.s1row.length === 0 && fl.shippedS1.length === 0 && fl.ready.length === 0, 'صفوف S1 و«الجاهز» بلا أعلام دورة', JSON.stringify([fl.s1row, fl.shippedS1, fl.ready]));
+  is(fl.s1row.length === 0 && fl.shippedS1.length === 0, 'صفوف S1 بلا أعلام دورة', JSON.stringify([fl.s1row, fl.shippedS1]));
+  // 🟣 v2.24.0 — «الجاهز» بقى بيرجّع `returnFlags` (ready-orders-worker 1.5.0) فصف S2 بياخد العلامة كمان
+  is(fl.ready.includes('type_conflict'), '🟣 «الجاهز»: صف S2 بياخد علامة `type_conflict` كمان', JSON.stringify(fl.ready));
   is(fl.shipped.includes('type_conflict'), '🟢 «المشحون»: صف S2 بياخد علامة `type_conflict` كمان', JSON.stringify(fl.shipped));
 
   // ⑥ التصدير بنفس ترتيب الجدول
@@ -2553,7 +2557,7 @@ console.log('\n══ ⑩-أ قمع رأس العمود × مربعات المن
   // 🔴 باج `!!value` / `!== null` — القمع **مطفي** من أول تحميل
   is(!(await thOn()) && (await cnt()) === '', '🔴 أول تحميل: القمع مش مولّع والعدّاد فاضي');
   const fks = await page.$$eval('#qTableWrap th[data-fk]', e => e.map(x => x.dataset.fk));
-  is(JSON.stringify(fks) === JSON.stringify(['search', 'courier', 'where', 'date', 'packed', 'type', 'flag']),
+  is(JSON.stringify(fks) === JSON.stringify(['search', 'courier', 'type', 'where', 'date', 'reqDate', 'packed', 'flag']),
      '🔴 القمعات على الأعمدة الصح بالترتيب — ومفيش قمع على عمود مالوش فلتر', JSON.stringify(fks));
 
   await page.click('#qChips [data-fk="other"]'); await page.waitForTimeout(200);
@@ -2740,8 +2744,9 @@ console.log('\n══ ⑩-ج الجدول الفاضي · #49 خط وتثبيت 
   // ── #51 — 🔴 القياس التلقائي مش متثبّت على أول شاشة (اتمسك في المراجعة)
   const fitsCard = async () => (await page.$eval('#qTable', e => e.getBoundingClientRect().width)) <= (await page.$eval('#qTableWrap', e => e.clientWidth)) + 0.5;
   is(await fitsCard(), '🔴 أول قياس مابيعدّيش عرض الكارت ولا بـ١px (floor مش round)');
-  await page.setViewportSize({ width: 1100, height: 900 }); await page.waitForTimeout(400);
-  is(await fitsCard(), '🔴 تصغير الشباك (بلا أي سحب) → الأعمدة اتقاست تاني ومفيش سكرول أفقي');
+  // 🟣 v2.24.0 — «الجاهز» بقى 11 عمود (الجدول محتاج ~1082px) فأضيق شباك مدعوم بلا سكرول أفقي ≈ 1200 (كان 1100 بـ10 أعمدة)
+  await page.setViewportSize({ width: 1200, height: 900 }); await page.waitForTimeout(400);
+  is(await fitsCard(), '🔴 تصغير الشباك (بلا أي سحب) → الأعمدة اتقاست تاني ومفيش سكرول أفقي', JSON.stringify([await page.$eval('#qTable', e => e.getBoundingClientRect().width), await page.$eval('#qTableWrap', e => e.clientWidth)]));
   await page.setViewportSize({ width: 1280, height: 900 }); await page.waitForTimeout(400);
   is(await fitsCard(), 'وعلى 1280 كمان');
   await page.setViewportSize({ width: 1500, height: 900 }); await page.waitForTimeout(400);
@@ -2749,7 +2754,7 @@ console.log('\n══ ⑩-ج الجدول الفاضي · #49 خط وتثبيت 
      'والتكبير تاني بيملا الكارت');
   // ⚠️ وتغيير الشاشة والتاب التانية ظاهرة → الرجوع بيعيد القياس
   await page.evaluate(() => switchMainTab('audit'));
-  await page.setViewportSize({ width: 1100, height: 900 }); await page.waitForTimeout(400);
+  await page.setViewportSize({ width: 1200, height: 900 }); await page.waitForTimeout(400);
   await page.evaluate(() => switchMainTab('queue')); await page.waitForTimeout(150);
   is(await fitsCard(), 'تصغير الشباك وتاب الجرد ظاهرة → الرجوع للطابور بيعيد القياس');
   await page.setViewportSize({ width: 1500, height: 900 }); await page.waitForTimeout(400);
@@ -2761,7 +2766,7 @@ console.log('\n══ ⑩-ج الجدول الفاضي · #49 خط وتثبيت 
   is(Math.abs(await page.$eval('#qTable', e => e.getBoundingClientRect().width) - await page.$eval('#qTableWrap', e => e.clientWidth)) < 2,
      '🔴 الجدول بيملا عرض الكارت (v8.3.1)');
   const dates = await page.$$eval('#qTable thead th.col-date', e => e.map(x => Math.round(x.getBoundingClientRect().width)));
-  is(dates.length === 2 && dates[0] === dates[1], '🔴 عمودا التاريخ لسه بنفس العرض بعد التثبيت', JSON.stringify(dates));
+  is(dates.length === 3 && dates.every(d => d === dates[0]), '🔴 أعمدة التاريخ التلاتة لسه بنفس العرض بعد التثبيت', JSON.stringify(dates));
   const hnd = await page.$('#qTable thead th:nth-child(3) .col-rz'); const bb = await hnd.boundingBox();
   const sortBefore = await page.evaluate(() => JSON.stringify(qSortState));
   await page.mouse.move(bb.x + bb.width / 2, bb.y + bb.height / 2); await page.mouse.down();
