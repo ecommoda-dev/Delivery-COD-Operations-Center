@@ -104,7 +104,9 @@ const READY_RAW = [
     itemsQty:1, total:'2000.00', currency:'EGP', zone:'Show_Room', courier:'Show Room',
     s1:'Delivered', s2:'Ready', packedAtS1:'2026-09-01T09:00:00Z', packedAtS2:'2026-09-13T08:00:00Z',
     packedByS1:'Abo Selim', packedByS2:'Marwan Mohammed', whereaboutsS1:null, whereaboutsS2:'Warehouse',
-    trackingS1:null, trackingS2:null, trackingLegacy:null },
+    trackingS1:null, trackingS2:null, trackingLegacy:null,
+    // v2.24.0 — `ready-orders-worker` 1.5.0: تاريخ آخر Return + النوع النهائي من الدفتر (بلا أعلام → مفيش تغيير في عدّ المراجعة)
+    returnRequestedAt:'2026-09-12T08:00:00Z', returnName:'#55003-R1', returnStatus:'OPEN', returnCycles:1, returnKind:'exchange', returnFlags:[] },
   // ⚠️ شاذ — **ملغي وهو لسه في الطابور**
   { orderId:'7212000000004', orderName:'#55004', createdAt:'2026-09-08T08:00:00Z',
     cancelledAt:'2026-09-14T18:00:00Z',
@@ -243,7 +245,7 @@ function makeStub() {
     //    نسخة قديمة» على صفحة الجاهز في **كل** بند، فالبنود بتفشل لسبب
     //    مالوش علاقة باللي بتقيسه.
     if (action === 'get_config')
-      body = { ok:true, version: url.host.startsWith('ready-orders') ? '1.4.0' : url.host.startsWith('shipped-orders') ? '1.2.0' : '1.1.0' };
+      body = { ok:true, version: url.host.startsWith('ready-orders') ? '1.5.0' : url.host.startsWith('shipped-orders') ? '1.2.0' : '1.1.0' };
     else if (action === 'diag')       body = DIAG;
     else if (action === 'get_employees')
       body = { ok:true, employees:[{ username:'tester', display_name:'الموظف التجريبي' }] };
@@ -401,12 +403,13 @@ console.log('\n══ ② Ready-Orders.html ══');
   //    وفضل في الصفحة (أو العكس) بيعدّي على أي مراجعة كود.
   const heads = await page.$$eval('#qTable thead th', e => e.map(x => x.textContent.trim()));
   is(JSON.stringify(heads) === JSON.stringify(
-       ['رقم الأوردر','العميل','العنوان','ملحوظات','المندوب','موقع الشحنة','تاريخ الأوردر',
-        'تاريخ التغليف','نوع الأوردر','مراجعة']),
-     '🔴 أعمدة الجدول بترتيبها بالحرف — والعنوان **بعد العميل** و«ملحوظات» **بعده**', JSON.stringify(heads));
+       ['رقم الأوردر','العميل','المندوب','العنوان','نوع الأوردر','ملحوظات','موقع الشحنة',
+        'تاريخ الأوردر','تاريخ [S2]','تاريخ التغليف','مراجعة']),
+     '🔴 أعمدة الجدول بترتيبها بالحرف — نفس «المشحون» (العنوان **بعد المندوب**) و«ملحوظات» و«موقع الشحنة» بعد «نوع الأوردر»', JSON.stringify(heads));
   // 🔴 «نوع الأوردر» **قبل الأخير** — بند مستقل عن الترتيب الكامل فوق عشان
   //    لو اتضاف عمود جديد يوم، ده يفضل هو الشرط اللي اتطلب بالاسم.
-  is(heads[heads.length - 2] === 'نوع الأوردر', '🔴 «نوع الأوردر» هو العمود **قبل الأخير**', heads.at(-2));
+  is(heads[4] === 'نوع الأوردر' && heads[3] === 'العنوان', '🔴 «نوع الأوردر» **بعد العنوان** مباشرةً (زي «المشحون»)', heads[4]);
+  is(!heads.includes('رقم التتبع'), '⛔ بلا «رقم التتبع» في «الجاهز» (قرار أحمد)', JSON.stringify(heads));
   is(heads.at(-1) === 'مراجعة', 'و«مراجعة» آخر عمود');
   // الأعمدة اللي اتشالت — **بالاسم**، مش بالعدّ
   for (const gone of ['القناة','عدد القطع','الإجمالي','عهدة الطرد'])
@@ -415,21 +418,22 @@ console.log('\n══ ② Ready-Orders.html ══');
   // 🔴 العنوان: الشارع فوق والمدينة/المحافظة تحته
   const addr1 = await page.$$eval('#qBody tr', els => {
     const r = els.find(e => e.textContent.includes('#55001'));
-    return r ? r.querySelectorAll('td')[2].innerText.replace(/\s+/g, ' ').trim() : '';
+    return r ? r.querySelectorAll('td')[3].innerText.replace(/\s+/g, ' ').trim() : '';
   });
   is(addr1.includes('جامعة الدول العربية') && addr1.includes('الدور التالت'),
      'خلية العنوان فيها `address1` و`address2` مع بعض', addr1);
-  // 🔴 سطر المدينة/المحافظة **اتشال** (طلب أحمد 16-09-2026) — القيمة كانت
-  //    بتتكرّر جوّه نص العنوان نفسه وبتطوّل كل صف من غير ما تضيف حاجة.
-  is(!addr1.includes('Cairo'),
-     '🔴 سطر المدينة/المحافظة **اتشال** من خلية العنوان', addr1);
+  // 🔴 v2.24.0 — شكل «المشحون»: سطر أول **المحافظة ◀ المدينة** وتحته الشارع (كان اتشال في v1.1.0 — ورجع بطلب أحمد 02-12-2026)
+  is(addr1.startsWith('Cairo ◀ Cairo'),
+     '🔴 خلية العنوان بشكل «المحافظة ◀ المدينة» + الشارع تحته (زي «المشحون»)', addr1);
   // 🔴 «بلا عنوان» بتتقال بالنص — خانة فاضية بتتقري عطل في الشاشة
   const addr5 = await page.$$eval('#qBody tr', els => {
     const r = els.find(e => e.textContent.includes('#55005'));
-    return r ? r.querySelectorAll('td')[2].innerText.replace(/\s+/g, ' ').trim() : '';
+    return r ? r.querySelectorAll('td')[3].innerText.replace(/\s+/g, ' ').trim() : '';
   });
-  is(addr5 === 'بلا عنوان',
-     '🔴 الأوردر اللي مالوش عنوان بيقول **«بلا عنوان»** بالنص — خانة فاضية بتتقري عطل', addr5);
+  is(addr5 === 'Qalyubia ◀ Banha',
+     '🔴 الأوردر بلا شارع بيعرض المحافظة ◀ المدينة بس (مش «بلا عنوان»)', addr5);
+  is(await page.evaluate(() => addressCell({}).includes('بلا عنوان')),
+     '🔴 «بلا عنوان» بالنص لو مفيش لا شارع ولا مدينة ولا محافظة — خانة فاضية بتتقري عطل');
 
   // ══ عمود «ملحوظات» (v1.6.0 · طلب أحمد 17-09-2026) ═════════════
   // 🔴 البنود دي بتقرا **الخلية على الشاشة** — مصدرها `note` في رد الـ
@@ -438,7 +442,7 @@ console.log('\n══ ② Ready-Orders.html ══');
     const pick = (name) => {
       const r = els.find(e => e.textContent.includes(name));
       if (!r) return null;
-      const td = r.querySelectorAll('td')[3];
+      const td = r.querySelectorAll('td')[5];
       return { text: td.innerText.replace(/\s+/g, ' ').trim(),
                purple: !!td.querySelector('.note-txt'),
                cls: td.className };
@@ -477,7 +481,7 @@ console.log('\n══ ② Ready-Orders.html ══');
     const pick = (name) => {
       const r = els.find(e => e.textContent.includes(name));
       if (!r) return null;
-      const td = r.querySelectorAll('td')[5];
+      const td = r.querySelectorAll('td')[6];
       const b  = td.querySelector('.wa-badge');
       return { text: td.innerText.replace(/\s+/g, ' ').trim(),
                ok: !!td.querySelector('.wa-ok'), warn: !!td.querySelector('.wa-warn'),
@@ -509,7 +513,7 @@ console.log('\n══ ② Ready-Orders.html ══');
       const d = tds[i].querySelector('.cell-date');
       return d ? getComputedStyle(d).display : null;
     };
-    return { created: one(6), packed: one(7) };
+    return { created: one(7), packed: one(9) };
   });
   is(stacked && stacked.created === 'block' && stacked.packed === 'block',
      '🔴 بادج الأيام **تحت التاريخ** في العمودين — التاريخ `display:block` مقصود مش لفّ سطر',
@@ -525,9 +529,19 @@ console.log('\n══ ② Ready-Orders.html ══');
   // ⚠️ خلية المندوب: الاسم من غير سطر المجموعة تحته
   const courCell = await page.$$eval('#qBody tr', els => {
     const r = els.find(e => e.textContent.includes('#55002'));
-    return r ? r.querySelectorAll('td')[4].innerText.replace(/\s+/g, ' ').trim() : '';
+    return r ? r.querySelectorAll('td')[2].innerText.replace(/\s+/g, ' ').trim() : '';
   });
   is(courCell === 'Bosta', 'خلية المندوب = الاسم بس — سطر المجموعة تحته **اتشال**', courCell);
+
+  // 🟣 v2.24.0 — «نوع الأوردر» و«تاريخ [S2]» في «الجاهز» (ready-orders-worker 1.5.0 · نفس «المشحون»)
+  const s2cells = await page.$$eval('#qBody tr', els => {
+    const pick = (n) => { const r = els.find(e => e.textContent.includes(n)); if (!r) return null; const t = r.querySelectorAll('td'); return { type: t[4].innerText.trim(), req: t[8].innerText.replace(/\s+/g, ' ').trim() }; };
+    return { s2: pick('#55003'), s1: pick('#55001') };
+  });
+  is(s2cells.s2 && s2cells.s2.type === 'استبدال', '🔎 «نوع الأوردر» لصف S2 = «استبدال» من returnKind (الدفتر)', JSON.stringify(s2cells.s2));
+  is(s2cells.s2 && s2cells.s2.req.includes('12/09/2026'), '📅 «تاريخ [S2]» لصف S2 = تاريخ آخر Return', JSON.stringify(s2cells.s2));
+  is(s2cells.s1 && s2cells.s1.type === 'عادي' && s2cells.s1.req === '—', 'صف S1: «عادي» و«تاريخ [S2]» = `—` (مش خطأ)', JSON.stringify(s2cells.s1));
+  is(await page.$('th[data-q-sort="returnRequestedAt"] .th-flt') !== null, '🔎 قمع فلتر في رأس «تاريخ [S2]»');
 
   // الترتيب — الأقدم فوق
   const first = (await page.textContent('#qBody tr:first-child td:first-child')).trim();
@@ -550,7 +564,7 @@ console.log('\n══ ② Ready-Orders.html ══');
     const r = els.find(e => e.textContent.includes('#55006'));
     if (!r) return null;
     const tds = r.querySelectorAll('td');
-    return { text: tds[7].innerText.trim(), badge: !!tds[7].querySelector('.time-badge') };
+    return { text: tds[9].innerText.trim(), badge: !!tds[9].querySelector('.time-badge') };
   });
   is(packCell6 && packCell6.text === '—' && !packCell6.badge,
      '🔴 الصف اللي ما اتغلّفش خليته `—` **بلا أي بادج**', JSON.stringify(packCell6));

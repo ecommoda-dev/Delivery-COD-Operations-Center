@@ -85,7 +85,13 @@ const ECO_WORKERS = {
   //       طابور ضعف حجمه ويفتكره الصح.
   //    ⚠️ **والتدهور محصور**: الطابور والجرد وكل الأعمدة شغّالين بالكامل —
   //       اللي بيقع هو **نطاق** الطابور بس.
-  ready:   { url: 'https://ready-orders-worker.ecommoda-dev.workers.dev',   min: '1.4.0', label: 'قسم الجاهز للشحن' },
+  // 🔴 **`1.5.0` من v2.24.0 — «تاريخ [S2]» ونوع الدورة (استبدال/استرجاع).**
+  //    الـ Worker من `1.5.0` بيرجّع `returnKind`/`returnRequestedAt`/`returnFlags` من دفتر
+  //    `order.agreements` (نفس منطق `shipped-orders-worker` 1.3.0). على Worker أقدم عمود
+  //    «تاريخ [S2]» بيقول `—` على كل صف و«نوع الأوردر» بيفضل «استبدال/استرجاع» العامة —
+  //    ⚠️ **والتدهور محصور ومُعلَن**: الطابور والجرد وباقي الأعمدة شغّالين. وصلاحية
+  //    `read_returns` على الـ Custom App شرط (غيابها بيوقّع الطابور كله — بند في `diag`).
+  ready:   { url: 'https://ready-orders-worker.ecommoda-dev.workers.dev',   min: '1.5.0', label: 'قسم الجاهز للشحن' },
   // 🔴 **`1.1.0` من v1.9.0 — نفس الأرضية بالحرف** (الشرح فوق).
   //    ⚠️ وأثرها هنا أكبر: الطابور ده **بيتراكم** بطبيعته، فالفرق بين
   //       Worker قديم وجديد مئات الصفوف مش عشرات.
@@ -273,7 +279,7 @@ const ECO_WORKERS = {
   deliveryFollowUp: { url: 'https://bosta-delivery-follow-up-worker.ecommoda-dev.workers.dev', min: '2.1.0', label: 'متابعة التأجيلات' },   // 2.0.0: get_sends + تعريف «محاولة ≥ 1» + queue_summary بـ unsent
 };
 
-const TOOL_VERSION = 'v2.23.1';                     // الهب كله — مصدر واحد (#24)
+const TOOL_VERSION = 'v2.24.0';                     // الهب كله — مصدر واحد (#24)
 
 // 🔴 **مفتاح سر مجموعة `delivery_cod_ops` — مجموعة مستقلة عن محطة المخزن.**
 //    الهب ده بقى **مكتفي بنفسه**: تلات Workers كلهم بتوعه (الدخول +

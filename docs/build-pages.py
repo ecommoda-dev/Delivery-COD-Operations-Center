@@ -445,9 +445,10 @@ AUDIT_VIEW  = r'''
     </div>
     <div class="aud-sec-body collapsed" id="audBodyOk">
       <div class="tbl-scroll"><table class="data-table"><thead><tr>
-        <th>رقم الأوردر</th><th class="col-cust">العميل</th><th class="col-addr">العنوان</th><th class="col-note">ملحوظات</th>
-        <th>المندوب</th><th>موقع الشحنة</th><th class="col-date">تاريخ الأوردر</th><th class="col-date">تاريخ التغليف</th>
-        <th>نوع الأوردر</th><th>مراجعة</th>
+        <th>رقم الأوردر</th><th class="col-cust">العميل</th><th>المندوب</th><th class="col-addr">العنوان</th>
+        <th>نوع الأوردر</th><th class="col-note">ملحوظات</th><th>موقع الشحنة</th>
+        <th class="col-date">تاريخ الأوردر</th><th class="col-date">تاريخ [S2]</th><th class="col-date">تاريخ التغليف</th>
+        <th>مراجعة</th>
       </tr></thead><tbody id="audBodyOkRows"></tbody></table></div>
     </div>
   </div>
@@ -462,9 +463,10 @@ AUDIT_VIEW  = r'''
     </div>
     <div class="aud-sec-body collapsed" id="audBodyMiss">
       <div class="tbl-scroll"><table class="data-table"><thead><tr>
-        <th>رقم الأوردر</th><th class="col-cust">العميل</th><th class="col-addr">العنوان</th><th class="col-note">ملحوظات</th>
-        <th>المندوب</th><th>موقع الشحنة</th><th class="col-date">تاريخ الأوردر</th><th class="col-date">تاريخ التغليف</th>
-        <th>نوع الأوردر</th><th>مراجعة</th>
+        <th>رقم الأوردر</th><th class="col-cust">العميل</th><th>المندوب</th><th class="col-addr">العنوان</th>
+        <th>نوع الأوردر</th><th class="col-note">ملحوظات</th><th>موقع الشحنة</th>
+        <th class="col-date">تاريخ الأوردر</th><th class="col-date">تاريخ [S2]</th><th class="col-date">تاريخ التغليف</th>
+        <th>مراجعة</th>
       </tr></thead><tbody id="audBodyMissRows"></tbody></table></div>
     </div>
   </div>
@@ -482,9 +484,10 @@ AUDIT_VIEW  = r'''
     </div>
     <div class="aud-sec-body collapsed" id="audBodyExtra">
       <div class="tbl-scroll"><table class="data-table"><thead><tr>
-        <th>رقم الأوردر</th><th class="col-cust">العميل</th><th class="col-addr">العنوان</th><th class="col-note">ملحوظات</th>
-        <th>المندوب</th><th>موقع الشحنة</th><th class="col-date">تاريخ الأوردر</th><th class="col-date">تاريخ التغليف</th>
-        <th>نوع الأوردر</th><th>مراجعة</th>
+        <th>رقم الأوردر</th><th class="col-cust">العميل</th><th>المندوب</th><th class="col-addr">العنوان</th>
+        <th>نوع الأوردر</th><th class="col-note">ملحوظات</th><th>موقع الشحنة</th>
+        <th class="col-date">تاريخ الأوردر</th><th class="col-date">تاريخ [S2]</th><th class="col-date">تاريخ التغليف</th>
+        <th>مراجعة</th>
       </tr></thead><tbody id="audXList"></tbody></table></div>
     </div>
   </div>
@@ -518,7 +521,7 @@ const AUD_MIN_LEN = 4;
 // 16-09-2026). الرقم ده بيمشي على `colspan` بتاع صف «القسم فاضي» وصف
 // السبب تحت كل «موجودة خطأ»: `colspan` أقل من الأعمدة بيسيب خانات فاضية
 // على يمين الصف، وأكتر بيكسر عرض الجدول.
-const AUD_COLS = 10;
+const AUD_COLS = 11;
 
 // 🔴 **المربع المختار بعد الإنهاء** — `null` = التلات أقسام مطوية،
 // `'all'` = التلاتة مفتوحة، وأي قيمة تانية = قسمها هو المفتوح **لوحده**.
@@ -856,17 +859,18 @@ function audCells(o, note) {
   const age = o.age || null;
   return `<td>${orderLink(o.orderName, o.orderId)}${note || ''}</td>
     <td class="cust-cell">${customerCell(o)}</td>
+    <td>${courierCell(o)}</td>
     <td class="addr-cell">${addressCell(o)}</td>
+    <td><span class="type-text ${isS2 ? (/^استرجاع/.test(o.machineLabel || '') ? 'type-return' : 'type-s2') : 'type-s1'}">${esc(o.machineLabel || (isS2 ? 'استبدال/استرجاع' : 'عادي'))}</span></td>
     <td class="note-cell">${noteCell(o)}</td>
-    <td>${esc(o.courier || '—')}</td>
     <td>${whereaboutsCell(o)}</td>
     <td class="date-cell">${o.createdAt
           ? `<span class="cell-date">${esc(formatDate(o.createdAt))}</span>${age ? `<span class="time-badge age-badge ${age.cls}">${esc(age.text)}</span>` : ''}`
           : '<span class="flag-ok">—</span>'}</td>
+    <td class="date-cell">${returnRequestCell(o)}</td>
     <td class="date-cell">${since
           ? `<span class="cell-date">${esc(formatDate(o.packedAt))}</span><span class="time-badge ${since.cls}">${esc(since.text)}</span>`
-          : '<span class="flag-ok">—</span>'}</td>
-    <td><span class="type-text ${isS2 ? 'type-s2' : 'type-s1'}">${esc(o.machineLabel || (isS2 ? 'استبدال/استرجاع' : 'عادي'))}</span></td>`;
+          : '<span class="flag-ok">—</span>'}</td>`;
 }
 
 function audRowHtml(o, tag, i) {
@@ -901,15 +905,16 @@ function audExtraRowHtml(s, i) {
              ? orderLink(lo.orderName || code, lo.orderId)
              : `<span class="order-num">${esc(code)}</span>`}${note}</td>
        <td class="cust-cell">${dash}</td>
+       <td>${dash}</td>
        <td class="addr-cell">${dash}</td>
+       <td>${lo
+             ? `<span class="type-text" dir="ltr">S1: ${esc(lo.s1 || '—')} · S2: ${esc(lo.s2 || '—')}</span>`
+             : dash}</td>
        <td class="note-cell">${dash}</td>
        <td>${dash}</td>
        <td>${dash}</td>
        <td>${dash}</td>
-       <td>${dash}</td>
-       <td>${lo
-             ? `<span class="type-text" dir="ltr">S1: ${esc(lo.s1 || '—')} · S2: ${esc(lo.s2 || '—')}</span>`
-             : dash}</td>`;
+       <td>${dash}</td>`;
   return `<tr class="aud-x-top ${cls} ${o && o.flags && o.flags.length ? 'flagged' : ''}">${head}
       <td>${o && o.flags && o.flags.length
             ? `<button type="button" class="flag-btn" data-aud-flag="extra:${i}">⚠️ ${o.flags.length}</button>`
@@ -1362,6 +1367,12 @@ CL_V158_SHIPPED = r'''          <li class="cl-item"><span class="cl-tag new">ج�
 '''
 
 # v1.38.0 — نفس البند في الصفحتين (التحديث التلقائي اتلغى في الاتنين).
+CL_V224_READY = r'''          <li class="cl-item"><span class="cl-tag change">تغيير</span><span>🔀 <b>الجدول بنفس شكل «المشحون»</b> — الترتيب: رقم الأوردر · العميل · <b>المندوب</b> · <b>العنوان</b> (بشكل المحافظة ◀ المدينة) · <b>نوع الأوردر</b> · ملحوظات · موقع الشحنة · <b>تاريخ الأوردر</b> · <b>تاريخ [S2]</b> · تاريخ التغليف · مراجعة. «ملحوظات» و«موقع الشحنة» فضلوا (بيخدموا تاب الجرد). <b>اسم المندوب</b> بلون مجموعته، والترتيب الافتراضي <b>تاريخ الأوردر من الأقدم للأحدث</b>.</span></li>
+          <li class="cl-item"><span class="cl-tag new">جديد</span><span>📅 <b>عمود «تاريخ [S2]»</b> — تاريخ آخر Return request (أحدث دورة غير ملغية). بيخصّ صفوف S2 بس — صف S1 فيه <code>—</code>. وقمع فلتر في رأسه.</span></li>
+          <li class="cl-item"><span class="cl-tag change">تغيير</span><span>🔎 <b>«نوع الأوردر» لصفوف S2 بقى «استبدال» أو «استرجاع»</b> من دفتر مبيعات الأوردر (<code>order.agreements</code> — <code>order-lifecycle</code> v1.11.1 قاعدة 8). نوع الدورة اللي اتغيّر بعد الإنشاء أو اتعدّل بعد قفلها بياخد <b>علامة مراجعة</b> (مابيتنقلش). وجداول تاب «جرد المكتب» بنفس الأعمدة.</span></li>
+          <li class="cl-item"><span class="cl-tag change">تنبيه</span><span>⛔ محتاج <code>ready-orders-worker</code> <b>1.5.0</b> (وصلاحية <code>read_returns</code> على الـ Custom App) — <b>انشره قبل الصفحة</b>. ⚠️ تكلفة الاستعلام بعد الإضافة مش مقيسة: راجع <code>queryCost</code>.</span></li>
+'''
+
 CL_V138 = r'''          <li class="cl-item"><span class="cl-tag change">تغيير</span><span>⏸️ <b>التحديث التلقائي كل ١٥ دقيقة اتلغى</b> (طلب أحمد — تخفيف الضغط على الـ Workers). الطابور بيتجاب لما تفتح الصفحة ولما تدوس «تحديث» وبس، ورقم «آخر تحديث» بيفضل يقول عمره. ✅ <b>وكل جلب هنا بيحدّث رقم الشاشة الرئيسية كمان</b> — الرجوع لها بعدها مابيعملش نداء جديد.</span></li>
 '''
 
@@ -1478,6 +1489,23 @@ SHIPPED_ABOUT_COLS_V2 = SHIPPED_ABOUT_COLS + '''
                 من الأقدم للأحدث</b>، والضغطة التالتة على أي عمود بترجّعه. <b>اسم المندوب</b> بلون
                 مجموعته (بوسطة أحمر · شو روم تركواز · مناديب أزرق).</li>'''
 
+# 🟣 v2.24.0 — «الجاهز» بترتيب «المشحون»: العنوان بعد المندوب (بشكل المحافظة ◀ المدينة)، ونوع الأوردر وتاريخ [S2] جداد.
+READY_ABOUT_COLS_V2 = READY_ABOUT_COLS.replace(
+    '<li><b>العنوان</b> — <code>address1</code> و<code>address2</code> في السطر\n                الأول، والمدينة والمحافظة تحتهم.',
+    '<li><b>العنوان</b> — <b>بعد المندوب مباشرةً</b>: سطر أول <b>المحافظة ◀ المدينة</b> وتحته <code>address1</code> — <code>address2</code>.') + '''
+            <li><b>نوع الأوردر</b> — «عادي» = الشحنة الأصلية (S1). وصف S2 بييجي من <b>دفتر
+                مبيعات الأوردر</b> (<code>order.agreements</code> — قاعدة 8 في
+                <code>order-lifecycle</code> v1.11.1) على <b>أحدث</b> دورة: <b>«استبدال»</b> أو
+                <b>«استرجاع»</b> (بلون بني-أحمر) حسب <b>النوع النهائي</b>. لو النوع اتغيّر بعد الإنشاء
+                أو الدورة لسه ما اتعالجتش بتظهر <b>علامة مراجعة</b> (مابتتنقلش). ⚠️ محتاج
+                <code>ready-orders-worker</code> <b>1.5.0</b> وصلاحية <code>read_returns</code> — على Worker
+                أقدم بتتعرض «استبدال/استرجاع» العامة.</li>
+            <li><b>تاريخ [S2]</b> — تاريخ إنشاء <b>آخر</b> Return request على شوبيفاي. بيخصّ صفوف
+                <b>S2</b> بس، فصف S1 فيه <code>—</code> وده <b>مش</b> خطأ. قمع فلتر في رأسه.</li>
+            <li><b>ترتيب الأعمدة</b> — نفس «المشحون» بالحرف، زائد «ملحوظات» و«موقع الشحنة» بعد «نوع
+                الأوردر» (بيخدموا تاب الجرد). الترتيب الافتراضي عند الفتح: <b>تاريخ الأوردر من الأقدم
+                للأحدث</b>. <b>اسم المندوب</b> بلون مجموعته.</li>'''
+
 INRETURN_ABOUT_COLS = SHIPPED_ABOUT_COLS.replace('shipped-orders-worker', 'in-return-orders-worker').replace('<b>1.2.0</b>', '<b>1.2.0</b>')
 INRETURN_ABOUT_COLS += '''
             <li><b>الصف ممكن يبقى «شحنة أصلية» أو «استبدال/استرجاع»</b> — حسب أنهي حقل
@@ -1547,7 +1575,19 @@ PAGES = [
     #    بالحرف (`package_whereabouts_s1`/`_s2`) ونفس القيم؛ الاسم بس هو
     #    اللي اتغيّر. «عهدة» كلمة محاسبية، و«موقع الشحنة» بيقول اللي
     #    الخانة بتقوله فعلاً: الطرد قاعد فين دلوقتي.
-    extraHead='<th class="sortable-th" data-q-sort="whereabouts" onclick="qToggleSort(\'whereabouts\')">موقع الشحنة<span class="sort-icon" data-q-sort="whereabouts"></span></th>',
+    # 🟣 v2.24.0 — نفس ترتيب أعمدة «المشحون» بالحرف (طلب أحمد 02-12-2026):
+    #    رقم الأوردر · العميل · المندوب · العنوان · نوع الأوردر · [ملحوظات · موقع الشحنة] · تاريخ الأوردر · تاريخ [S2] · تاريخ التغليف · مراجعة
+    #    «ملحوظات» و«موقع الشحنة» **زيادة عن «المشحون» عن قصد** (بيخدموا تاب الجرد) ومكانهم بعد «نوع الأوردر».
+    #    ⛔ **بلا «رقم التتبع»** (قرار أحمد — الطابور ده طرود لسه ما خرجتش).
+    #    (`inReturnOrder` = معامل نقل «نوع الأوردر» و«تاريخ الأوردر» في الماركب — اسمه قديم، بيخدم الصفحات التلاتة.)
+    extraHead='__TYPE_TH__<th class="sortable-th col-note" data-q-sort="note" onclick="qToggleSort(\'note\')">ملحوظات<span class="sort-icon" data-q-sort="note"></span></th>'
+              '<th class="sortable-th" data-q-sort="whereabouts" onclick="qToggleSort(\'whereabouts\')">موقع الشحنة<span class="sort-icon" data-q-sort="whereabouts"></span></th>__CREATED_TH__'
+              '<th class="sortable-th col-date" data-q-sort="returnRequestedAt" onclick="qToggleSort(\'returnRequestedAt\')">تاريخ [S2]<span class="sort-icon" data-q-sort="returnRequestedAt"></span></th>',
+    sortExtra=" returnRequestedAt:{ type:'date' },",
+    xf="{ key: 'reqDate', sort: 'returnRequestedAt', kind: 'date', label: 'تاريخ [S2]', get: o => o.returnRequestedAt }",
+    defaultSort="{ key: 'createdAt', dir: 'asc' }",
+    inReturnOrder=True,
+    courierCell='<td>${courierCell(o)}</td>',
     # ⚠️ «موقع الشحنة» فلتر حقيقي هنا: «وَرّيني اللي لسه في المخزن» سؤال
     #    الموظف بيسأله كل يوم. وعلى صفحة المشحون **مفيش** — العمود التاني
     #    هناك رقم تتبع، وفلتر على رقم فريد لكل صف بادچ بلا معنى.
@@ -1556,8 +1596,8 @@ PAGES = [
     #    كانت بتربط الفلتر بشكل البادج: أي تعديل في نص البادج بيفضّي
     #    الجدول **في صمت**.
     extraFilter="  { key: 'where',    label: 'موقع الشحنة',  of: o => o.whereabouts || WA_NONE, labelOf: waFilterLabel },\n",
-    extraCell="""      <td>${whereaboutsCell(o)}</td>\n""",
-    extraFn=WA_FN,
+    extraCell="""__TYPE_TD__      <td class="note-cell">${noteCell(o)}</td>\n      <td>${whereaboutsCell(o)}</td>\n__CREATED_TD__      <td class="date-cell">${returnRequestCell(o)}</td>\n""",
+    extraFn=WA_FN + '\n' + REQ_FN + '\n' + COURIER_FN,
     # 🔴 **صف مربعات «موقع الشحنة» تحت صف المندوب** (v1.8.0 · طلب أحمد
     #    17-09-2026) — «وَرّيني اللي مش في المكتب» بقى **ضغطة واحدة** فوق
     #    الطابور بدل فتح لوحة الفلاتر واختيار من قايمة.
@@ -1572,10 +1612,10 @@ PAGES = [
     #    مابيرجّعهمش**. عمود بيقول `—` على كل صف بيتقري عطل في الشاشة مش
     #    «الحقل مش موجود»، فالعمود بيتضاف هناك **في نفس تسليم الـ Worker**
     #    (بند مفتوح في `CLAUDE.md`) — بتغيير المعاملين دول بس.
-    addrHead='<th class="sortable-th col-addr" data-q-sort="address" onclick="qToggleSort(\'address\')">العنوان<span class="sort-icon" data-q-sort="address"></span></th>',
-    addrCell="""      <td class="addr-cell">${addressCell(o)}</td>\n""",
-    addrFn=ADDR_FN,
-    addrAfterHead='', addrAfterCell='',
+    # 🟣 v2.24.0 — العنوان **بعد المندوب** وبشكل «المحافظة ◀ المدينة» (نفس «المشحون» بالحرف) — بدل بعد العميل.
+    addrHead='', addrCell='', addrFn=ADDR_FN_INRETURN,
+    addrAfterHead='<th class="sortable-th col-addr" data-q-sort="address" onclick="qToggleSort(\'address\')">العنوان<span class="sort-icon" data-q-sort="address"></span></th>',
+    addrAfterCell="""      <td class="addr-cell">${addressCell(o)}</td>\n""",
     # 🔴 **عمود «ملحوظات» — صفحة «الجاهز للشحن» بس** (v1.6.0 · طلب أحمد
     #    17-09-2026). مصدره `note` في رد `get_ready_queue`، و
     #    `ready-orders-worker` **v1.3.0** هو اللي بيرجّعه —
@@ -1583,18 +1623,19 @@ PAGES = [
     # ⛔ **وممنوع يتضاف في صفحة المشحون قبل الـ Worker** — عمود بيقول `—`
     #    على كل صف بيتقري **عطل في الشاشة** مش «الحقل مش موجود» (نفس
     #    قاعدة عمود العنوان بالظبط، وفيه بند في `queues-check.mjs` بيقفلها).
-    noteHead='<th class="sortable-th col-note" data-q-sort="note" onclick="qToggleSort(\'note\')">ملحوظات<span class="sort-icon" data-q-sort="note"></span></th>',
-    noteCell="""      <td class="note-cell">${noteCell(o)}</td>\n""",
+    # ⚠️ «ملحوظات» بقى جوّه `extraHead`/`extraCell` (بعد «نوع الأوردر») — `noteHead`/`noteCell` فاضيين، والدالة `noteFn` لسه مطلوبة.
+    noteHead='', noteCell='',
     noteFn=NOTE_FN,
-    aboutCols=READY_ABOUT_COLS,
-    cols=10,
+    aboutCols=READY_ABOUT_COLS_V2,
+    cols=11,
     # 🔴 تاب «جرد المكتب» — الصفحة دي بس (الشرح فوق عند الكتل)
     auditCss=AUDIT_CSS, auditTabs=AUDIT_TABS, auditLib=AUDIT_LIB,
     auditView=AUDIT_VIEW, auditJs=AUDIT_JS, auditAbout=AUDIT_ABOUT,
     # ⚠️ `apiPost` **بس للصفحة اللي بتناديه** — دالة بلا مستهلك = كود ميت،
     #    وصفحة المشحون مالهاش أي endpoint بـ POST.
     apiFns='apiGet, apiPost',
-    clItems=CL_V138, clV133=CL_READY, clPrev=CL_READY_PREV,
+    skills='html-builder v8.5.0 · worker-builder v3.7.0 · constants v3.1.0 · order-lifecycle v1.11.1 — 02-12-2026',
+    clItems=CL_V224_READY + CL_V138, clV133=CL_READY, clPrev=CL_READY_PREV,
     aboutWhat='''الأوردرات اللي حالتها <code>Ready</code> — يعني اتأكدت وجاهزة تخرج،
              ولسه ما اتسجّلش عليها شحن.''',
   ),

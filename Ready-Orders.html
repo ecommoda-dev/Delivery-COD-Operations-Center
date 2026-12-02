@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<!-- skills: html-builder v8.5.0 · worker-builder v3.7.0 · constants v3.1.0 · order-lifecycle v1.8.0 — 26-10-2026 -->
+<!-- skills: html-builder v8.5.0 · worker-builder v3.7.0 · constants v3.1.0 · order-lifecycle v1.11.1 — 02-12-2026 -->
 <!-- ══════════════════════════════════════════════════════════════
      🔴 **الملف ده متولّد من `docs/build-pages.py`.**
      الصفحات (`Ready-Orders.html` · `Shipped-Orders.html` · `In-Return-Orders.html`) **متطابقة
@@ -737,9 +737,8 @@ body.col-resizing, body.col-resizing * { cursor: col-resize !important; user-sel
                    **في صمت**، فالعمود يبان إنه اترتّب وهو مااترتّبش. -->
               <th class="sortable-th" data-q-sort="orderName" onclick="qToggleSort('orderName')">رقم الأوردر<span class="sort-icon" data-q-sort="orderName"></span></th>
               <th class="sortable-th col-cust" data-q-sort="customer"  onclick="qToggleSort('customer')">العميل<span class="sort-icon" data-q-sort="customer"></span></th>
-              <th class="sortable-th col-addr" data-q-sort="address" onclick="qToggleSort('address')">العنوان<span class="sort-icon" data-q-sort="address"></span></th><th class="sortable-th col-note" data-q-sort="note" onclick="qToggleSort('note')">ملحوظات<span class="sort-icon" data-q-sort="note"></span></th><th class="sortable-th" data-q-sort="courier" onclick="qToggleSort('courier')">المندوب<span class="sort-icon" data-q-sort="courier"></span></th>
-              <th class="sortable-th" data-q-sort="whereabouts" onclick="qToggleSort('whereabouts')">موقع الشحنة<span class="sort-icon" data-q-sort="whereabouts"></span></th>
-              <th class="sortable-th col-date" data-q-sort="createdAt" onclick="qToggleSort('createdAt')">تاريخ الأوردر<span class="sort-icon" data-q-sort="createdAt"></span></th>
+              <th class="sortable-th" data-q-sort="courier" onclick="qToggleSort('courier')">المندوب<span class="sort-icon" data-q-sort="courier"></span></th>
+              <th class="sortable-th col-addr" data-q-sort="address" onclick="qToggleSort('address')">العنوان<span class="sort-icon" data-q-sort="address"></span></th><th class="sortable-th" data-q-sort="machineLabel" onclick="qToggleSort('machineLabel')">نوع الأوردر<span class="sort-icon" data-q-sort="machineLabel"></span></th><th class="sortable-th col-note" data-q-sort="note" onclick="qToggleSort('note')">ملحوظات<span class="sort-icon" data-q-sort="note"></span></th><th class="sortable-th" data-q-sort="whereabouts" onclick="qToggleSort('whereabouts')">موقع الشحنة<span class="sort-icon" data-q-sort="whereabouts"></span></th><th class="sortable-th col-date" data-q-sort="createdAt" onclick="qToggleSort('createdAt')">تاريخ الأوردر<span class="sort-icon" data-q-sort="createdAt"></span></th><th class="sortable-th col-date" data-q-sort="returnRequestedAt" onclick="qToggleSort('returnRequestedAt')">تاريخ [S2]<span class="sort-icon" data-q-sort="returnRequestedAt"></span></th>
               <!-- ⚠️ الاسم **«تاريخ التغليف»** مش «الوقت منذ التغليف» — الخلية
                    فيها التاريخ **والبادج** مع بعض، بالظبط زي عمود «تاريخ
                    الأوردر» اللي جنبه. اسم العمود لازم يوصف اللي جوّاه، والبادج
@@ -750,7 +749,6 @@ body.col-resizing, body.col-resizing * { cursor: col-resize !important; user-sel
                    بقت مجمّعة في أول الجدول، والنوع صفة بيتأكد منها **بعد** ما
                    يلاقي الصف. ⚠️ ولسه **قبل** «مراجعة» عن قصد: العلامة آخر
                    حاجة تتقرا لأنها هي اللي بتوقف الشغل. -->
-              <th class="sortable-th" data-q-sort="machineLabel" onclick="qToggleSort('machineLabel')">نوع الأوردر<span class="sort-icon" data-q-sort="machineLabel"></span></th>
               <th class="sortable-th" data-q-sort="flagCount" onclick="qToggleSort('flagCount')">مراجعة<span class="sort-icon" data-q-sort="flagCount"></span></th>
             </tr>
           </thead>
@@ -860,9 +858,10 @@ body.col-resizing, body.col-resizing * { cursor: col-resize !important; user-sel
     </div>
     <div class="aud-sec-body collapsed" id="audBodyOk">
       <div class="tbl-scroll"><table class="data-table"><thead><tr>
-        <th>رقم الأوردر</th><th class="col-cust">العميل</th><th class="col-addr">العنوان</th><th class="col-note">ملحوظات</th>
-        <th>المندوب</th><th>موقع الشحنة</th><th class="col-date">تاريخ الأوردر</th><th class="col-date">تاريخ التغليف</th>
-        <th>نوع الأوردر</th><th>مراجعة</th>
+        <th>رقم الأوردر</th><th class="col-cust">العميل</th><th>المندوب</th><th class="col-addr">العنوان</th>
+        <th>نوع الأوردر</th><th class="col-note">ملحوظات</th><th>موقع الشحنة</th>
+        <th class="col-date">تاريخ الأوردر</th><th class="col-date">تاريخ [S2]</th><th class="col-date">تاريخ التغليف</th>
+        <th>مراجعة</th>
       </tr></thead><tbody id="audBodyOkRows"></tbody></table></div>
     </div>
   </div>
@@ -877,9 +876,10 @@ body.col-resizing, body.col-resizing * { cursor: col-resize !important; user-sel
     </div>
     <div class="aud-sec-body collapsed" id="audBodyMiss">
       <div class="tbl-scroll"><table class="data-table"><thead><tr>
-        <th>رقم الأوردر</th><th class="col-cust">العميل</th><th class="col-addr">العنوان</th><th class="col-note">ملحوظات</th>
-        <th>المندوب</th><th>موقع الشحنة</th><th class="col-date">تاريخ الأوردر</th><th class="col-date">تاريخ التغليف</th>
-        <th>نوع الأوردر</th><th>مراجعة</th>
+        <th>رقم الأوردر</th><th class="col-cust">العميل</th><th>المندوب</th><th class="col-addr">العنوان</th>
+        <th>نوع الأوردر</th><th class="col-note">ملحوظات</th><th>موقع الشحنة</th>
+        <th class="col-date">تاريخ الأوردر</th><th class="col-date">تاريخ [S2]</th><th class="col-date">تاريخ التغليف</th>
+        <th>مراجعة</th>
       </tr></thead><tbody id="audBodyMissRows"></tbody></table></div>
     </div>
   </div>
@@ -897,9 +897,10 @@ body.col-resizing, body.col-resizing * { cursor: col-resize !important; user-sel
     </div>
     <div class="aud-sec-body collapsed" id="audBodyExtra">
       <div class="tbl-scroll"><table class="data-table"><thead><tr>
-        <th>رقم الأوردر</th><th class="col-cust">العميل</th><th class="col-addr">العنوان</th><th class="col-note">ملحوظات</th>
-        <th>المندوب</th><th>موقع الشحنة</th><th class="col-date">تاريخ الأوردر</th><th class="col-date">تاريخ التغليف</th>
-        <th>نوع الأوردر</th><th>مراجعة</th>
+        <th>رقم الأوردر</th><th class="col-cust">العميل</th><th>المندوب</th><th class="col-addr">العنوان</th>
+        <th>نوع الأوردر</th><th class="col-note">ملحوظات</th><th>موقع الشحنة</th>
+        <th class="col-date">تاريخ الأوردر</th><th class="col-date">تاريخ [S2]</th><th class="col-date">تاريخ التغليف</th>
+        <th>مراجعة</th>
       </tr></thead><tbody id="audXList"></tbody></table></div>
     </div>
   </div>
@@ -957,8 +958,7 @@ body.col-resizing, body.col-resizing * { cursor: col-resize !important; user-sel
                 <b>بخط أصغر وبيتقص عند سطرين بـ…</b>. 🔴 <b>والاسم الكامل
                 مش ضايع</b>: قف على الخلية يبان كامل، و<b>البحث بيدوّر في
                 الاسم كامل</b> مش في المقصوص.</li>
-            <li><b>العنوان</b> — <code>address1</code> و<code>address2</code> في السطر
-                الأول، والمدينة والمحافظة تحتهم. الأوردر اللي مالوش عنوان على
+            <li><b>العنوان</b> — <b>بعد المندوب مباشرةً</b>: سطر أول <b>المحافظة ◀ المدينة</b> وتحته <code>address1</code> — <code>address2</code>. الأوردر اللي مالوش عنوان على
                 شوبيفاي بيقول <b>«بلا عنوان»</b> بالنص — خانة فاضية كانت هتتقري
                 عطل في الشاشة.</li>
             <li><b>ملحوظات</b> — حقل <b>Notes</b> على الأوردر في شوبيفاي، بالنص
@@ -982,6 +982,18 @@ body.col-resizing, body.col-resizing * { cursor: col-resize !important; user-sel
                 «موقع الشحنة»</b> اللي في اللوحة تحت (مش حالة تانية جنبه).
                 ⚠️ و<code>—</code> في المربع وفي قايمة الفلتر معناها <b>«محدش
                 سجّل»</b> — مش «المخزن».</li>
+            <li><b>نوع الأوردر</b> — «عادي» = الشحنة الأصلية (S1). وصف S2 بييجي من <b>دفتر
+                مبيعات الأوردر</b> (<code>order.agreements</code> — قاعدة 8 في
+                <code>order-lifecycle</code> v1.11.1) على <b>أحدث</b> دورة: <b>«استبدال»</b> أو
+                <b>«استرجاع»</b> (بلون بني-أحمر) حسب <b>النوع النهائي</b>. لو النوع اتغيّر بعد الإنشاء
+                أو الدورة لسه ما اتعالجتش بتظهر <b>علامة مراجعة</b> (مابتتنقلش). ⚠️ محتاج
+                <code>ready-orders-worker</code> <b>1.5.0</b> وصلاحية <code>read_returns</code> — على Worker
+                أقدم بتتعرض «استبدال/استرجاع» العامة.</li>
+            <li><b>تاريخ [S2]</b> — تاريخ إنشاء <b>آخر</b> Return request على شوبيفاي. بيخصّ صفوف
+                <b>S2</b> بس، فصف S1 فيه <code>—</code> وده <b>مش</b> خطأ. قمع فلتر في رأسه.</li>
+            <li><b>ترتيب الأعمدة</b> — نفس «المشحون» بالحرف، زائد «ملحوظات» و«موقع الشحنة» بعد «نوع
+                الأوردر» (بيخدموا تاب الجرد). الترتيب الافتراضي عند الفتح: <b>تاريخ الأوردر من الأقدم
+                للأحدث</b>. <b>اسم المندوب</b> بلون مجموعته.</li>
             <li><b>مراجعة</b> — الصف اللي عليه شذوذ بياخد علامة، والضغط عليها بيفتح
                 <b>السبب والقيمة الغلط والفعل المطلوب</b>. 🔴 والصف <b>بيفضل في الطابور
                 وبيتعدّ في الرقم</b> — علّم عليه متشيلوش (قاعدة ١٣).</li>
@@ -1109,6 +1121,10 @@ body.col-resizing, body.col-resizing * { cursor: col-resize !important; user-sel
           <span class="cl-ver-date">26-10-2026</span>
         </div>
         <ul class="cl-items">
+          <li class="cl-item"><span class="cl-tag change">تغيير</span><span>🔀 <b>الجدول بنفس شكل «المشحون»</b> — الترتيب: رقم الأوردر · العميل · <b>المندوب</b> · <b>العنوان</b> (بشكل المحافظة ◀ المدينة) · <b>نوع الأوردر</b> · ملحوظات · موقع الشحنة · <b>تاريخ الأوردر</b> · <b>تاريخ [S2]</b> · تاريخ التغليف · مراجعة. «ملحوظات» و«موقع الشحنة» فضلوا (بيخدموا تاب الجرد). <b>اسم المندوب</b> بلون مجموعته، والترتيب الافتراضي <b>تاريخ الأوردر من الأقدم للأحدث</b>.</span></li>
+          <li class="cl-item"><span class="cl-tag new">جديد</span><span>📅 <b>عمود «تاريخ [S2]»</b> — تاريخ آخر Return request (أحدث دورة غير ملغية). بيخصّ صفوف S2 بس — صف S1 فيه <code>—</code>. وقمع فلتر في رأسه.</span></li>
+          <li class="cl-item"><span class="cl-tag change">تغيير</span><span>🔎 <b>«نوع الأوردر» لصفوف S2 بقى «استبدال» أو «استرجاع»</b> من دفتر مبيعات الأوردر (<code>order.agreements</code> — <code>order-lifecycle</code> v1.11.1 قاعدة 8). نوع الدورة اللي اتغيّر بعد الإنشاء أو اتعدّل بعد قفلها بياخد <b>علامة مراجعة</b> (مابيتنقلش). وجداول تاب «جرد المكتب» بنفس الأعمدة.</span></li>
+          <li class="cl-item"><span class="cl-tag change">تنبيه</span><span>⛔ محتاج <code>ready-orders-worker</code> <b>1.5.0</b> (وصلاحية <code>read_returns</code> على الـ Custom App) — <b>انشره قبل الصفحة</b>. ⚠️ تكلفة الاستعلام بعد الإضافة مش مقيسة: راجع <code>queryCost</code>.</span></li>
           <li class="cl-item"><span class="cl-tag change">تغيير</span><span>⏸️ <b>التحديث التلقائي كل ١٥ دقيقة اتلغى</b> (طلب أحمد — تخفيف الضغط على الـ Workers). الطابور بيتجاب لما تفتح الصفحة ولما تدوس «تحديث» وبس، ورقم «آخر تحديث» بيفضل يقول عمره. ✅ <b>وكل جلب هنا بيحدّث رقم الشاشة الرئيسية كمان</b> — الرجوع لها بعدها مابيعملش نداء جديد.</span></li>
         </ul>
       </div>
@@ -1472,7 +1488,7 @@ let qDateFrom = null, qDateTo = null, qDateFilterActive = false, qActivePreset =
 // ⚠️ نوعين بس: `text` (رقم التتبع — بحث بـ`includes`) و`date` (تاريخ الطلب — على **يوم القاهرة**
 //    زي فلتر «تاريخ الأوردر» بالظبط، وصف بلا تاريخ **مابيظهرش** لما الفلتر شغّال).
 // ⚠️ مفيش فلتر على الأعمدة اللي مالهاش `Q_XF` ولا `Q_HDR_FLT` — القمع بيتبني من المفتاحين بس.
-const Q_XF = [];
+const Q_XF = [{ key: 'reqDate', sort: 'returnRequestedAt', kind: 'date', label: 'تاريخ [S2]', get: o => o.returnRequestedAt }];
 const qXf = {};
 const xfInit = x => x.kind === 'date' ? { from: null, to: null, preset: '' } : { term: '' };
 Q_XF.forEach(x => { qXf[x.key] = xfInit(x); });
@@ -2017,14 +2033,14 @@ function qRenderSpecialChips() {
 const Q_SORT_CONFIG = {
   orderName:{ type:'string' }, customer:{ type:'string' }, address:{ type:'string' },
   note:{ type:'string' },      courier:{ type:'string' },     whereabouts:{ type:'string' },
-  tracking:{ type:'string' },
+  tracking:{ type:'string' }, returnRequestedAt:{ type:'date' },
   createdAt:{ type:'date' },   packedAt:{ type:'date' },
   machineLabel:{ type:'string' }, flagCount:{ type:'number' },
 };
 // 🔴 **ترتيب افتراضي اختياري** (v2.9.0 · «في طريق الرجوع»: تاريخ الطلب من الأقدم للأحدث). بيتطبّق
 //    عند الفتح، **وبيرجع له** لما دورة الترتيب توصل «بلا ترتيب» (التالتة). في «الجاهز» و«المشحون»
 //    `null` فالسلوك القديم (الأقدم فوق بتاريخ الأوردر من `ecoQueueRows`) زي ما هو.
-const Q_DEFAULT_SORT = null;
+const Q_DEFAULT_SORT = { key: 'createdAt', dir: 'asc' };
 let qSortState = Q_DEFAULT_SORT ? { ...Q_DEFAULT_SORT } : { key: null, dir: null };
 
 // 🔴 دورة تلات حالات: تصاعدي ▲ → تنازلي ▼ → **بلا ترتيب**.
@@ -2198,21 +2214,17 @@ function customerCell(o) {
   return t ? `<span class="cust-txt" title="${esc(t)}">${esc(t)}</span>`
            : '<span class="flag-ok">—</span>';
 }
-// 🔴 **العنوان الكامل في خلية واحدة** (طلب أحمد 16-09-2026).
-//    `address1` + `address2` — الشارع هو اللي بيفرّق بين عنوانين، وهو
-//    اللي الموظف بيرتّب بيه الدفعة.
-// 🔴 **وسطر المدينة/المحافظة اتشال** (طلب أحمد 16-09-2026). القيمة كانت
-//    بتتكرّر جوّه نص العنوان نفسه في أغلب الصفوف («… المطرية، القاهرة»
-//    وتحتها «Cairo · القاهرة»)، والسطر الرمادي التاني كان بيطوّل كل صف
-//    في الجدول **من غير ما يضيف حاجة**.
-//    ⚠️ والمعلومة **ما ضاعتش**: `city`/`province` لسه بيرجعوا من الـ Worker
-//       ولسه في الكاش الخام، فرجوع السطر تعديل عرض بحت.
-// 🔴 **و«بلا عنوان» بتتقال صراحةً** — خانة فاضية بتتقري «الشاشة بايظة»،
-//    والحقيقة إن الأوردر ده **فعلاً مالوش عنوان** على شوبيفاي وده شغل
-//    محتاج تدخّل (⚠️ مش علامة مراجعة: قايمة العلامات قرار منفصل).
+// 🟤 «في طريق الرجوع» — شكل عرض العنوان نفس عمود «العنوان بالكامل (شوبيفاي)» في «رفع بوسطة»:
+//    سطر أول **المحافظة ◀ المدينة** (`province`/`city` من الـ Worker) وسطر تاني باقي العنوان
+//    (`address1` — `address2`). كل قطعة في <bdi> عشان الإنجليزي ما يقلبش الترتيب بصريًا (Bidi).
+//    ⚠️ اسم العمود وبحثه وترتيبه وتصديره ما اتغيّروش — عرض بس.
 function addressCell(o) {
-  const street = [o.address1, o.address2].filter(Boolean).join(' — ').trim();
-  return street ? esc(street) : '<span class="flag-ok">بلا عنوان</span>';
+  const head = [o.province, o.city].filter(Boolean)
+    .map(x => `<bdi>${esc(x)}</bdi>`).join(' ◀ ');
+  const rest = [o.address1, o.address2].filter(Boolean).join(' — ');
+  if (!head && !rest) return '<span class="flag-ok">بلا عنوان</span>';
+  return `<div style="font-weight:700;">${head || '—'}</div>`
+       + (rest ? `<div style="margin-top:2px;font-size:12.5px;font-weight:400;">${esc(rest)}</div>` : '');
 }
 // 🔴 **عمود «ملحوظات»** (v1.6.0 · طلب أحمد 17-09-2026) — مصدره حقل
 //    **Notes** على الأوردر في شوبيفاي (`note` في رد الـ Worker، من
@@ -2302,6 +2314,27 @@ function whereaboutsCell(o) {
   //    الأوردر على شوبيفاي عشان يعرف هو فين (قاعدة ١٤).
   return `<span class="wa-badge wa-warn">⚠ ${esc(waText(o.whereabouts))}</span>`;
 }
+// 🟢 «تاريخ الطلب» («في طريق الرجوع» من in-return-orders-worker 1.1.0 · و«المشحون» باسم «تاريخ [S2]» من shipped-orders-worker 1.3.0) — تاريخ إنشاء
+//    **آخر** Return request على الأوردر (`returnRequestedAt`). الأوردر ممكن يفتح أكتر من دورة —
+//    الـ Worker هو اللي بيختار أحدث دورة غير ملغية (order-lifecycle Rule 15)، والصفحة بتعرض بس.
+//    ⚠️ `—` معناها «مفيش Return على الأوردر ده» (صف S1 · أو RTO) — مش خطأ ولا علامة مراجعة.
+//    ⚠️ ولو فيه أكتر من دورة بيظهر سطر صغير باسم آخر دورة وعددهم، عشان التاريخ ما يتقريش على إنه
+//       تاريخ الدورة الوحيدة.
+function returnRequestCell(o) {
+  if (!o.returnRequestedAt) return '<span class="flag-ok">—</span>';
+  const a = ecoOrderAge(o.returnRequestedAt, new Date());
+  const multi = (o.returnCycles || 0) > 1
+    ? `<span class="cell-sub" title="أكتر من دورة استبدال/استرجاع على الأوردر — المعروض تاريخ الأحدث">${esc(o.returnName || '')} · ${o.returnCycles} دورات</span>`
+    : '';
+  return `<span class="cell-date">${esc(formatDate(o.returnRequestedAt))}</span><span class="time-badge age-badge ${a.cls}" data-q-age="${esc(o.returnRequestedAt)}">${esc(a.text)}</span>${multi}`;
+}
+
+function courierCell(o) {
+  if (!o.courier) return '<span class="flag-ok">—</span>';
+  const g = ECO_COURIER_GROUPS.find(x => x.key === o.courierGroup);
+  return `<span class="cou-txt ${g ? esc(g.cls) : ''}">${esc(o.courier)}</span>`;
+}
+
 
 // ── 🔴 مربعات «موقع الشحنة» (v1.8.0 · طلب أحمد 17-09-2026) ──────
 //
@@ -2445,15 +2478,16 @@ function qRender0() {
     return `<tr class="${o.flags.length ? 'flagged' : ''}">
       <td>${orderLink(o.orderName, o.orderId)}</td>
       <td class="cust-cell">${customerCell(o)}</td>
+      <td>${courierCell(o)}</td>
       <td class="addr-cell">${addressCell(o)}</td>
+      <td><span class="type-text ${isS2 ? (/^استرجاع/.test(o.machineLabel || '') ? 'type-return' : 'type-s2') : 'type-s1'}">${esc(o.machineLabel || (isS2 ? 'استبدال/استرجاع' : 'عادي'))}</span></td>
       <td class="note-cell">${noteCell(o)}</td>
-      <td>${esc(o.courier || '—')}</td>
       <td>${whereaboutsCell(o)}</td>
       <td class="date-cell"><span class="cell-date">${esc(formatDate(o.createdAt))}</span><span class="time-badge age-badge ${o.age.cls}" data-q-age="${esc(o.createdAt || '')}">${esc(o.age.text)}</span></td>
+      <td class="date-cell">${returnRequestCell(o)}</td>
       <td class="date-cell">${since
             ? `<span class="cell-date">${esc(formatDate(o.packedAt))}</span><span class="time-badge ${since.cls}" data-q-pack="${esc(o.packedAt)}">${esc(since.text)}</span>`
             : '<span class="flag-ok">—</span>'}</td>
-      <td><span class="type-text ${isS2 ? (/^استرجاع/.test(o.machineLabel || '') ? 'type-return' : 'type-s2') : 'type-s1'}">${esc(o.machineLabel || (isS2 ? 'استبدال/استرجاع' : 'عادي'))}</span></td>
       <td>${o.flags.length
             ? `<button type="button" class="flag-btn" data-flag-idx="${i}">⚠️ ${o.flags.length}</button>`
             : '<span class="flag-ok">—</span>'}</td>
@@ -2619,7 +2653,7 @@ const AUD_MIN_LEN = 4;
 // 16-09-2026). الرقم ده بيمشي على `colspan` بتاع صف «القسم فاضي» وصف
 // السبب تحت كل «موجودة خطأ»: `colspan` أقل من الأعمدة بيسيب خانات فاضية
 // على يمين الصف، وأكتر بيكسر عرض الجدول.
-const AUD_COLS = 10;
+const AUD_COLS = 11;
 
 // 🔴 **المربع المختار بعد الإنهاء** — `null` = التلات أقسام مطوية،
 // `'all'` = التلاتة مفتوحة، وأي قيمة تانية = قسمها هو المفتوح **لوحده**.
@@ -2957,17 +2991,18 @@ function audCells(o, note) {
   const age = o.age || null;
   return `<td>${orderLink(o.orderName, o.orderId)}${note || ''}</td>
     <td class="cust-cell">${customerCell(o)}</td>
+    <td>${courierCell(o)}</td>
     <td class="addr-cell">${addressCell(o)}</td>
+    <td><span class="type-text ${isS2 ? (/^استرجاع/.test(o.machineLabel || '') ? 'type-return' : 'type-s2') : 'type-s1'}">${esc(o.machineLabel || (isS2 ? 'استبدال/استرجاع' : 'عادي'))}</span></td>
     <td class="note-cell">${noteCell(o)}</td>
-    <td>${esc(o.courier || '—')}</td>
     <td>${whereaboutsCell(o)}</td>
     <td class="date-cell">${o.createdAt
           ? `<span class="cell-date">${esc(formatDate(o.createdAt))}</span>${age ? `<span class="time-badge age-badge ${age.cls}">${esc(age.text)}</span>` : ''}`
           : '<span class="flag-ok">—</span>'}</td>
+    <td class="date-cell">${returnRequestCell(o)}</td>
     <td class="date-cell">${since
           ? `<span class="cell-date">${esc(formatDate(o.packedAt))}</span><span class="time-badge ${since.cls}">${esc(since.text)}</span>`
-          : '<span class="flag-ok">—</span>'}</td>
-    <td><span class="type-text ${isS2 ? 'type-s2' : 'type-s1'}">${esc(o.machineLabel || (isS2 ? 'استبدال/استرجاع' : 'عادي'))}</span></td>`;
+          : '<span class="flag-ok">—</span>'}</td>`;
 }
 
 function audRowHtml(o, tag, i) {
@@ -3002,15 +3037,16 @@ function audExtraRowHtml(s, i) {
              ? orderLink(lo.orderName || code, lo.orderId)
              : `<span class="order-num">${esc(code)}</span>`}${note}</td>
        <td class="cust-cell">${dash}</td>
+       <td>${dash}</td>
        <td class="addr-cell">${dash}</td>
+       <td>${lo
+             ? `<span class="type-text" dir="ltr">S1: ${esc(lo.s1 || '—')} · S2: ${esc(lo.s2 || '—')}</span>`
+             : dash}</td>
        <td class="note-cell">${dash}</td>
        <td>${dash}</td>
        <td>${dash}</td>
        <td>${dash}</td>
-       <td>${dash}</td>
-       <td>${lo
-             ? `<span class="type-text" dir="ltr">S1: ${esc(lo.s1 || '—')} · S2: ${esc(lo.s2 || '—')}</span>`
-             : dash}</td>`;
+       <td>${dash}</td>`;
   return `<tr class="aud-x-top ${cls} ${o && o.flags && o.flags.length ? 'flagged' : ''}">${head}
       <td>${o && o.flags && o.flags.length
             ? `<button type="button" class="flag-btn" data-aud-flag="extra:${i}">⚠️ ${o.flags.length}</button>`
