@@ -2,7 +2,7 @@
 
 # مركز عمليات الشحن والتحصيل — Delivery COD Operations Center (`Delivery-COD-Operations-Center`)
 
-![version](https://img.shields.io/badge/version-v2.24.0-blue)
+![version](https://img.shields.io/badge/version-v2.25.0-blue)
 
 **بتعمل إيه:** هب واحد لمحطة الشحن والتحصيل. الموظف بيدخل **مرة واحدة**،
 وبيشوف طوابير الشحن: اللي **جاهز يخرج**، واللي **خرج ولسه بلا نتيجة** —
@@ -11,7 +11,7 @@
 و**تحصيل الأوردرات COD** (v1.5.0)، و**التسليم الجزئي** (v1.10.0)، و**رفع
 بوسطة** (v1.13.0).
 **مين بيستخدمها:** الشحن والتحصيل
-**الإصدار:** `v2.24.0` — **واحد للهب كله** (`TOOL_VERSION` في `shared/hub-config.js`)
+**الإصدار:** `v2.25.0` — **واحد للهب كله** (`TOOL_VERSION` في `shared/hub-config.js`)
 
 > 🔴 **الريبو ده فيه النُصّين: الواجهة + Worker الدخول** (`index.js` ·
 > `wrangler.toml`). وده **الشكل القياسي** مش استثناء — قرار ٨ في
@@ -76,6 +76,13 @@
 
 > 🔄 **أسماء قديمة في الملف ده (تاريخية):** قبل المرحلة ٣/٤ (هب المخزن v1.45.0 · هب الشحن v1.49.0) كان فيه `shared/shell.js` و`shared/shell.css` والبادئات `woc*`/`dco*`. دلوقتي:
 > `shell.js` ← **`core.js`** (المشترك) + **`hub-config.js`** (`ECO_WORKERS` · `TOOL_VERSION` · مفاتيح الجلسة والسر) + **`dco-rules.js`**، و`shell.css` ← **`core.css`** (المشترك) + **`hub.css`** (ألوان الهب)، والبادئات ← **`eco*`** / `eco-` (`wocApi`←`ecoApi` · `WOC_WORKERS`/`DCO_WORKERS`←`ECO_WORKERS` · `.woc-*`/`.dco-*`←`.eco-*`). **قيم مفاتيح التخزين ما اتغيّرتش** (`woc_session` · `dco_session` · `*_worker_secret`). أي نص تحت بيقول «في الـ shell» معناه الملف المناسب من دول.
+
+## 🔒 تمريرة v2.25.0 — «تحديث حالة الأوردرات»: قفل أوردرات بوسطة + «نوع الأوردر» من الدفتر (طلب أحمد 03-12-2026)
+
+- الـ Worker `order-status-updater-worker` **4.12.0** · `ECO_WORKERS.orderStatus.min` → **`4.12.0`** (🔴 **انشر الـ Worker قبل الصفحة**) · `TOOL_VERSION` → `v2.25.0`. التفاصيل في `CLAUDE.md` بتاع `Order-Status-Updater` (قسم v4.12.0).
+- **الصفحة (`Order-Status-Updater.html`):** `orderIsBlocked` و`orderFlags` بيعلّموا أوردر `blocked` (Worker بيرجّعه في `order_statuses`) «أوردر بوسطة — مقفول» ومحظور · `ensureCourierList` بتشيل `Bosta` من اختيارات المندوب · المانفيست: `MANIFEST_TYPE_LABEL.unknown` («غير محدد») + عدّاد + تنبيه فوق الورقة للأوردر `unknown` أو `TYPE_CONFLICT`. `TRANSITION_*` ما اتلمستش.
+- 🔴 **قفل بوسطة بالمندوب فقط** (`custom.courier = Bosta`) — الـ zone مابتتفحصش. الأداة مابتحدّثش أوردر بوسطة نهائيًا (حالة ولا عهدة ولا تاج).
+- ✅ الفحص: tools 210 + فشل واحد قديم (`Bosta-Webhook-Status-Receiver` «تابات الأداة») · order-status-log 114 · showroom 43 · rules 90. ⚠️ `docs/correction-check.mjs` بيفشل على `#correctionBanner` **قبل التمريرة دي كمان** (اتأكد بإرجاع التعديلات). ⚠️ ما اتجرّبش على Worker/شوبيفاي حقيقيين.
 
 ## 🟣 تمريرة v2.24.0 — «قسم الجاهز للشحن»: الجدول بنفس شكل «المشحون» + نوع الدورة وتاريخ [S2] من الدفتر (طلب أحمد 02-12-2026)
 
