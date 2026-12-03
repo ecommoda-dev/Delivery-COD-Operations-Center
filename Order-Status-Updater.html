@@ -813,7 +813,19 @@ body.col-resizing{cursor:col-resize;user-select:none;}
 
       <div class="cl-version-block">
         <div class="cl-version-row">
-          <span class="cl-ver-badge" id="clLatestVerBadge">v2.19.0</span>
+          <span class="cl-ver-badge" id="clLatestVerBadge">v2.25.0</span>
+          <span class="cl-ver-date">03-12-2026</span>
+        </div>
+        <ul class="cl-items">
+          <li class="cl-item"><span class="cl-tag change">تغيير</span><span><strong>قفل أوردرات بوسطة بالكامل (طلب أحمد):</strong> أي أوردر المندوب عليه <code>Bosta</code> بيتعلّم «أوردر بوسطة — مقفول» ومحظور، و«Bosta» اتشالت من اختيارات المندوب. الـ Worker بيرفضه برضه بلا أي كتابة (الحالة ولا الموقع ولا التاج). بالمندوب بس — الـ zone مابتتفحصش.</span></li>
+          <li class="cl-item"><span class="cl-tag change">تغيير</span><span><strong>«نوع الأوردر» في المانفيست من دفتر المبيعات:</strong> استبدال/استرجاع/عادي زي الأول، وجديد <strong>«غير محدد»</strong> لما الدورة لسه ما اتعالجتش أو الدفتر مقصوص، وتنبيه فوق الورقة للأوردر اللي اتعدّل بعد الإرجاع.</span></li>
+          <li class="cl-item"><span class="cl-tag change">تغيير</span><span>يحتاج Worker <code>4.12.0</code> (<code>orderStatus.min</code>) — 🔴 انشر الـ Worker قبل الصفحة. شيل التاج <code>in_OFFICE_*</code> بقى مشروط بنجاح كتابة الموقع، والأداة بتكتب في السجل المشترك <code>metafields_change</code>. ⚠️ ما اتجرّبش على شوبيفاي/D1 حقيقيين.</span></li>
+        </ul>
+      </div>
+
+      <div class="cl-version-block">
+        <div class="cl-version-row">
+          <span class="cl-ver-badge old">v2.19.0</span>
           <span class="cl-ver-date">29-11-2026</span>
         </div>
         <ul class="cl-items">
@@ -1294,7 +1306,7 @@ body.col-resizing{cursor:col-resize;user-select:none;}
             <li><code>التحقق من الانتقال (سلطة نهائية)</code> — Worker §STATUS — <code>isTransitionValid()</code></li>
             <li><code>الكتابة على Shopify + مسح المندوب عند Ready</code> — Worker §STATUS — <code>applyDirect()</code> / §SHOPIFY — <code>deleteMetafields()</code></li>
             <li><code>نافذة ملخص التحديث (بديل قائمة النتائج القديمة)</code> — HTML §TOOL — <code>#summaryOverlay</code> / §TOOL-JS — <code>showUpdateSummary()</code> / <code>summaryStartFresh()</code> / <code>summaryOpenLog()</code> / <code>summaryPrint()</code></li>
-            <li><code>طباعة المانفيست (فردي أو مجمّع من السجل)</code> — HTML §TOOL-JS — <code>printManifest()</code> / <code>MANIFEST_TYPE_LABEL</code> / §LOG-JS — <code>printBatch()</code> / <code>printSelectedBatches()</code> — Worker §STATUS — <code>order_details</code> / <code>DETAILS_CHUNK</code>. 🔴 (v4.6.0) <code>cod</code> بقى <code>totalOutstandingSet</code> <strong>موقّع</strong> — الصيغة القديمة <code>Math.abs(outstanding &gt; 0 ? outstanding : currentTotalPrice)</code> كان فرعها التاني بيشتغل <strong>بس</strong> لما يكون <code>outstanding &lt;= 0</code>، وده تعريف أوردر الاستبدال/الاسترجاع — يعني رقم مخترع <strong>مضمون</strong> على كل أوردر R/E. و<code>orderType</code> من <strong>أحدث دورة إرجاع غير ملغية</strong> (<code>exchangeLineItems</code> = استبدال) — ⛔ مش من <code>status_2_r_e</code> (قيمته <code>Shipped</code> في الحالتين وقت المانفيست) ولا من <code>fulfillableQuantity</code> (قطعة الاستبدال بتبقى fulfilled خلاص).</li>
+            <li><code>طباعة المانفيست (فردي أو مجمّع من السجل)</code> — HTML §TOOL-JS — <code>printManifest()</code> / <code>MANIFEST_TYPE_LABEL</code> / §LOG-JS — <code>printBatch()</code> / <code>printSelectedBatches()</code> — Worker §STATUS — <code>order_details</code> / <code>DETAILS_CHUNK</code>. 🔴 (v4.6.0) <code>cod</code> بقى <code>totalOutstandingSet</code> <strong>موقّع</strong> — الصيغة القديمة <code>Math.abs(outstanding &gt; 0 ? outstanding : currentTotalPrice)</code> كان فرعها التاني بيشتغل <strong>بس</strong> لما يكون <code>outstanding &lt;= 0</code>، وده تعريف أوردر الاستبدال/الاسترجاع — يعني رقم مخترع <strong>مضمون</strong> على كل أوردر R/E. و<code>orderType</code> (v4.12.0) من <strong>دفتر المبيعات <code>order.agreements</code></strong> لأحدث دورة غير ملغية بترتيب (createdAt, id) — <code>exchange</code> · <code>return</code> · <code>unknown</code> (بلا سجل في الدفتر أو الدفتر مقصوص) + أعلام <code>TYPE_CONFLICT</code> وغيرها — ⛔ مش من <code>exchangeLineItems</code> (فاضية ≠ استرجاع) ولا من <code>status_2_r_e</code> (قيمته <code>Shipped</code> في الحالتين وقت المانفيست) ولا من <code>fulfillableQuantity</code> (قطعة الاستبدال بتبقى fulfilled خلاص).</li>
             <li><code>سجل العمليات (جدول دفعات + تفاصيل قابلة للتوسيع — html-builder v9.1.0)</code> — HTML §LOG-JS — <code>get_logs</code> / <code>renderLog()</code> / <code>LOG_COLS</code>. كارت واحد: صف «النتائج» ← chips ← الجدول (سكرول داخلي + عناوين sticky). «النتائج» = دفعات الصفحة + «من N عملية مطابقة».</li>
             <li><code>فلاتر السجل في رأس العمود (قمع ▽ ← قايمة عايمة #hfPop على body)</code> — HTML §LOG-JS::header-filters — <code>HF</code> / <code>hfToggle()</code> / <code>LF</code> (حالة الفلاتر) / <code>buildLogParams()</code> / <code>anyFilterActive()</code> / <code>renderChips()</code>. قيم: الحالة · المندوب · الموظف · نص بتوكنز: رقم الأوردر (Enter · OR + اقتراحات لايف) · تاريخ بأقسام بلا عناوين · وقت (منزلق + قايمة ساعة/دقيقة 12 ساعة) · أرقام: ✓/⚠/✗ نافذة واحدة نطاق/قايمة متبادلين. — Worker §SHARED — <code>buildLogFilterSQL()</code> / <code>readLogFilters()</code> / <code>cairoMinuteOfDaySQL()</code></li>
             <li><code>ترتيب أعمدة السجل (التاريخ · الوقت · الحالة · المندوب · الموظف · الأوردرات · ✓ · ⚠ · ✗ — تصاعدي/تنازلي/بلا ترتيب، على السيرفر، مستقل عن الفلاتر)</code> — HTML §LOG-JS::sort — <code>toggleLogSort()</code> / <code>logSort</code> — Worker §SHARED — <code>buildLogSortSQL()</code> / <code>BATCH_AGG_SQL</code></li>
@@ -1834,6 +1846,7 @@ function isTransitionValid(specifier, s1, s2) {
 function orderIsBlocked(id) {
   const st = orderInfo[id] || {};
   if (st.unknown) return true;   // v4.5.0 — كود مش أوردر معروف على شوبيفاي
+  if (st.blocked) return true;   // v2.25.0 — أوردر بوسطة: الأداة مابتحدّثهوش (الـ Worker بيرفض برضه)
   if (st.isCancelled) return true;
   if (st.s1 === undefined || !currentTargetLabel) return false;
   if (flowMode === 'showroom') return !!showroomWhy(st);   // v2.17.0
@@ -2180,7 +2193,8 @@ async function ensureCourierList(force = false) {
   if (!force && courierListCache && Date.now() - courierListAt < VALUES_TTL_MS) return courierListCache;
   try {
     const data = await apiGet('courier_values');
-    courierListCache = data.values || [];
+    // v2.25.0 — Bosta مش اختيار في الأداة دي (الـ Worker بيرفضه) — بنشيله من القايمة من الأصل
+    courierListCache = (data.values || []).filter(v => String(v).trim().toLowerCase() !== 'bosta');
     courierListAt = Date.now();
   } catch (e) {
     courierListCache = [];
@@ -2739,6 +2753,8 @@ function orderFlags(id) {
   const f = [];
   if (info.unknown) {
     f.push({ k: 'bad', t: 'كود مش أوردر معروف', d: 'مفيش أوردر بالكود ده على شوبيفاي', a: 'غالبًا لاصقة غلط (باركود منتج · AWB بوسطة · لاصقة قديمة). احذفه من القايمة.' });
+  } else if (info.blocked) {
+    f.push({ k: 'bad', t: 'أوردر بوسطة — مقفول', d: info.blockedWhy || 'المندوب Bosta', a: 'الأداة دي مابتحدّثش أوردرات بوسطة — بتتحدّث بالويبهوك/السكانرات. احذفه من القايمة.' });
   } else if (info.isCancelled) {
     f.push({ k: 'bad', t: 'ملغي على شوبيفاي', d: 'cancelledAt / S1 = Cancelled', a: 'الأوردر الملغي مينفعش يتحدّث. احذفه من القايمة.' });
   } else if (info.s1 !== undefined && flowMode === 'correction') {
@@ -3476,6 +3492,8 @@ const MANIFEST_TYPE_LABEL = {
   normal:   { text: 'عادي',    bg: '#eef2ff', fg: '#3730a3', bd: '#c7d2fe' },
   exchange: { text: 'استبدال', bg: '#f3e8ff', fg: '#6b21a8', bd: '#e9d5ff' },
   return:   { text: 'استرجاع', bg: '#fef3c7', fg: '#92400e', bd: '#fde68a' },
+  // v2.25.0 — Worker 4.12.0: النوع من دفتر المبيعات؛ 'unknown' = الدورة مالهاش سجل في الدفتر أو الدفتر مقصوص. متخمّنش (Rule 8).
+  unknown:  { text: 'غير محدد', bg: '#f3f4f6', fg: '#374151', bd: '#d1d5db' },
 };
 
 async function printManifest(orderIds, courier) {
@@ -3529,7 +3547,7 @@ async function printManifest(orderIds, courier) {
   });
   const netTotal = collectTotal - refundTotal;
 
-  const typeCount = { normal: 0, exchange: 0, return: 0 };
+  const typeCount = { normal: 0, exchange: 0, return: 0, unknown: 0 };
   orderIds.forEach(id => {
     const t = details[id]?.orderType;
     if (t && typeCount[t] !== undefined) typeCount[t]++;
@@ -3569,6 +3587,11 @@ async function printManifest(orderIds, courier) {
   const unknownNotMissing = unknownCount - missing.length;
   if (unknownNotMissing > 0)
     warnings.push(`⚠️ ${unknownNotMissing} أوردر شوبيفاي ما رجّعتش المستحق بتاعه — COD بتاعه <b>«—» ومش داخل في أي مجموع</b>.`);
+  // v2.25.0 — أعلام النوع (Worker 4.12.0): بتتعلّم مش بتتحرّك
+  { const unk = orderIds.filter(id => details[id]?.orderType === 'unknown');
+    if (unk.length) warnings.push(`⚠️ ${unk.length} أوردر نوعه <b>غير محدد</b> (الدورة لسه ما اتعالجتش في شوبيفاي أو الدفتر مقصوص): ${unk.map(id => escHtml(details[id]?.orderName || id)).join('، ')} — اتأكد من النوع قبل ما المندوب يمشي.`);
+    const conf = orderIds.filter(id => (details[id]?.orderTypeFlags || []).includes('TYPE_CONFLICT'));
+    if (conf.length) warnings.push(`⚠️ ${conf.length} أوردر اتعدّل بعد الإرجاع فنوعه الفعلي غير نوع الطلب الأصلي (النوع المعروض هو الفعلي): ${conf.map(id => escHtml(details[id]?.orderName || id)).join('، ')}.`); }
   if (truncatedReturns)
     warnings.push('⚠️ أوردر أو أكتر عنده أكتر من ١٠ دورات إرجاع — «نوع الأوردر» فيه ممكن يكون مبني على دورة مش الأحدث.');
   const warnHtml = warnings.length
@@ -3578,6 +3601,7 @@ async function printManifest(orderIds, courier) {
     typeCount.normal   ? `<span class="tc" style="background:#eef2ff;color:#3730a3;border-color:#c7d2fe">عادي ${typeCount.normal}</span>` : '',
     typeCount.exchange ? `<span class="tc" style="background:#f3e8ff;color:#6b21a8;border-color:#e9d5ff">استبدال ${typeCount.exchange}</span>` : '',
     typeCount.return   ? `<span class="tc" style="background:#fef3c7;color:#92400e;border-color:#fde68a">استرجاع ${typeCount.return}</span>` : '',
+    typeCount.unknown  ? `<span class="tc" style="background:#f3f4f6;color:#374151;border-color:#d1d5db">غير محدد ${typeCount.unknown}</span>` : '',
   ].filter(Boolean).join('');
 
   const barcodes = orderIds.map((id, i) =>
