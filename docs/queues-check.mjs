@@ -326,6 +326,8 @@ async function newPage({ withSession = true } = {}) {
       localStorage.setItem('delivery_cod_ops_worker_secret', 'test-secret-0123456789');
       if (sess) sessionStorage.setItem('dco_session', JSON.stringify(
         { v:1, username:'tester', displayName:'الموظف التجريبي', loginAt:new Date().toISOString() }));
+      // الافتراضي الجديد (06-12-2026) = كله مطوي؛ الفحوصات القديمة على «كله مفتوح» — بند §FOLD بيمسح الحالة ويختبر الافتراضي
+      if (!sessionStorage.getItem('__foldSeeded')) { sessionStorage.setItem('__foldSeeded', '1'); sessionStorage.setItem('dco_home_fold', '{}'); }
     } catch {}
   }, withSession);
   await page.route('**/*.workers.dev/**', makeStub());
@@ -2843,7 +2845,11 @@ console.log('\n══ ⑭ §FOLD — حفظ حالة الطي (sessionStorage) +
   const st = () => page.evaluate(() => [...document.querySelectorAll('.eco-home-sec')].map(s => ({ id: s.id, c: s.classList.contains('is-collapsed'), e: s.querySelector('[data-sec-toggle]').getAttribute('aria-expanded') })));
   const stored = () => page.evaluate((k) => sessionStorage.getItem(k), 'dco_home_fold');
   const reload = async () => { await page.reload(); await page.waitForTimeout(1300); await page.addStyleTag({ content: '*,*::before,*::after{transition:none!important}' }); };
-  is((await st()).every(x => !x.c && x.e === 'true'), 'أول فتح (بلا حالة محفوظة): كله مفتوح');
+  await page.evaluate(() => sessionStorage.removeItem('dco_home_fold')); await reload();
+  is((await st()).length > 0 && (await st()).every(x => x.c && x.e === 'false') && (await stored()) === null, '🔴 أول فتح (بلا حالة محفوظة): كله **مطوي** (الافتراضي الجديد — طلب أحمد 06-12-2026)');
+  is(await page.$$eval('#homeRoot .eco-sm', a => a.length) > 0, 'والملخّص المطوي (بلاطات) ظاهر في أول فتح');
+  await page.click('[data-fold-all="open"]'); await page.waitForTimeout(200);
+  is((await st()).every(x => !x.c) && (await stored()) === '{}', '«افتح الكل» بعد الافتراضي المطوي بيحفظ «كله مفتوح» (`{}`)');
   is(await page.$$eval('.eco-fold-bar .eco-fold-btn', b => b.map(x => x.textContent.trim()).join('|')) === 'افتح الكل|اقفل الكل|ترتيب', 'زرار «افتح الكل» و«اقفل الكل» و«✎ ترتيب» فوق الأقسام (ومفيش «رجّع الترتيب الأصلي»)');
   await page.click('#secBosta .eco-sec-chev'); await page.waitForTimeout(200);
   is(JSON.parse(await stored()).Bosta === true, 'طي قسم = بيتحفظ في `sessionStorage` (المطوي بس)', await stored());
@@ -2860,10 +2866,10 @@ console.log('\n══ ⑭ §FOLD — حفظ حالة الطي (sessionStorage) +
   is((await st()).every(x => !x.c && x.e === 'true') && (await stored()) === '{}', '«افتح الكل» بيفتح الكل وبيصفّر المحفوظ');
   await reload();
   is((await st()).every(x => !x.c), '…وبعد الريفريش كله مفتوح');
-  // حالة باظت في التخزين = كله مفتوح بلا أخطاء
+  // حالة باظت في التخزين = الافتراضي (كله مطوي) بلا أخطاء
   await page.evaluate(() => sessionStorage.setItem('dco_home_fold', '{bad json'));
   await reload();
-  is((await st()).every(x => !x.c) && errors.length === 0, '🔴 قيمة مخزّنة باظت: كله مفتوح وصفر خطأ في الكونسول', errors.join(' | '));
+  is((await st()).every(x => x.c) && errors.length === 0, '🔴 قيمة مخزّنة باظت: الافتراضي (كله مطوي) وصفر خطأ في الكونسول', errors.join(' | '));
   await ctx.close();
 }
 
