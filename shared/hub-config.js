@@ -234,7 +234,7 @@ const ECO_WORKERS = {
   //    احتمالين واحد منهم بس اسمه == اسم الزون بيترفع تلقائيًا على التاني).
   //    على Worker أقدم الحقلين مش موجودين، فالصف بيفضل ❓ `ambiguous` موقوف
   //    زي قبل الميزة دي — مش خطر (بيفشل مقفول)، بس الميزة مابتشتغلش.
-  bostaUpload: { url: 'https://bosta-orders-upload-worker.ecommoda-dev.workers.dev', min: '2.28.0', label: 'رفع بوسطة' },
+  bostaUpload: { url: 'https://bosta-orders-upload-worker.ecommoda-dev.workers.dev', min: '2.29.0', label: 'رفع بوسطة' },
 
   // 🔴 **أسماء المناديب (v1.30.0) — أول أداة في قسم «أدوات أخرى».** الريبو
   //    (`Courier-Names`) **Worker وبس** — الواجهة `Courier-Names.html` جوّه
