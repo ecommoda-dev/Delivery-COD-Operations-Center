@@ -1804,6 +1804,18 @@ body.bt-resizing, body.bt-resizing * { cursor:col-resize !important; user-select
 
       <div class="cl-version-block">
         <div class="cl-version-row">
+          <span class="cl-ver-badge">v2.26.0</span>
+          <span class="cl-ver-date">08-12-2026 · «جاهز للتحصيل» بيعرض «مستحق الاسترداد» (#67984)</span>
+        </div>
+        <ul class="cl-items">
+          <li class="cl-item"><span class="cl-tag fix">إصلاح</span><span><strong>أوردر مدفوع عليه مرتجع ورصيده سالب (العميل له فلوس) كان مش بيظهر في «جاهز للتحصيل»</strong> لأن التاب كان بيجيب الأوردرات اللي لسه عليها مبلغ (معلّقة/مدفوعة جزئيًا) والمسجّلة مسبقًا بس. دلوقتي بيظهر بمبلغ <b>سالب</b> (مثال: #67984 = −1,750 · #63100 = −2,600) وتقدر تحدّده وتحوّله لـ«تحصيل المناديب» زي أي أوردر.</span></li>
+          <li class="cl-item"><span class="cl-tag change">تغيير</span><span>الأوردر اللي دورة الاستبدال/الاسترجاع بتاعته (S2) لسه شغّالة (Ready · Shipped · Confirmed…) <b>بيستنى</b> لحد ما الدورة تخلص — قرار أحمد. و«إجمالي المطلوب تحصيله» وأرقام المناديب بتعدّ المبالغ الموجبة بس (الاسترداد ما بيخصمش من التحصيل).</span></li>
+          <li class="cl-item"><span class="cl-tag change">تغيير</span><span>الـ Worker <code>v3.34.0</code> (إضافة بحتة: استعلام رابع بفلتر Return + حقل <code>refundDueCount</code>) — <code>codPayment.min</code> ما اترفعش، وعلى Worker أقدم الأوردرات دي بتفضل مش ظاهرة. رقم نسخة الهب <b>v2.26.0</b>.</span></li>
+        </ul>
+      </div>
+
+      <div class="cl-version-block">
+        <div class="cl-version-row">
           <span class="cl-ver-badge">v2.23.1</span>
           <span class="cl-ver-date">02-12-2026 · «تسليمات اليوم» مابتعرضش الأوردر اللي اتحصّل خلاص</span>
         </div>
@@ -5003,15 +5015,18 @@ function readyDisabledWhy(o) {
 function readyRender() {
   const ph = READY.phase, done = ph === 'done';
   // KPIs
-  const total = READY.orders.reduce((s, o) => s + (parseFloat(o.amount) || 0), 0);
+  // 🆕 v2.26.0 — «المطلوب تحصيله» = المبالغ الموجبة بس؛ أوردر «مستحق استرداد» (مبلغه سالب) بيظهر في الجدول بالسالب ومابيخصمش من إجمالي التحصيل
+  const posOf = list => list.reduce((s, o) => s + Math.max(parseFloat(o.amount) || 0, 0), 0);
+  const total = posOf(READY.orders);
+  const posByCourier = {}; for (const o of READY.orders) posByCourier[o.courier] = (posByCourier[o.courier] || 0) + Math.max(parseFloat(o.amount) || 0, 0);
   const kpi = (cls, ico, l, v) => `<div class="rdy-kpi ${cls}"><span class="ico" aria-hidden="true">${ico}</span><span class="tx"><small>${l}</small><b>${v}</b></span></div>`;
   $('rdyKpis').innerHTML = kpi('cnt', '📦', 'أوردرات جاهزة', done ? READY.orders.length : '—') + kpi('hi', '💰', 'إجمالي المطلوب تحصيله', done ? fmt(total) : '—') + kpi('cou', '🛵', 'عدد المناديب', done ? Object.keys(READY.byCourier).length : '—') + kpi('pre', '📋', 'مسجّل مسبقًا', done ? READY.orders.filter(o => o.preRegistered).length : '—');
   // courier cards
   const names = Object.keys(READY.byCourier).sort((a, b) => READY.byCourier[b].count - READY.byCourier[a].count || a.localeCompare(b));
-  const share = n => total > 0 ? Math.max(3, Math.round(READY.byCourier[n].total / total * 100)) : 0;
+  const share = n => total > 0 ? Math.max(3, Math.round((posByCourier[n] || 0) / total * 100)) : 0;
   $('rdyCouriers').innerHTML = done && names.length
     ? `<button type="button" class="rdy-cc${READY.courier ? '' : ' on'}" data-rc="" aria-pressed="${!READY.courier}"><span class="r1"><span class="n">كل المناديب</span><span class="cnt">${READY.orders.length}</span></span><span class="amt">${fmt(total)}</span><span class="bar"><i style="--w:100%"></i></span></button>` +
-      names.map(n => `<button type="button" class="rdy-cc${READY.courier === n ? ' on' : ''}" data-rc="${esc(n)}" aria-pressed="${READY.courier === n}"><span class="r1"><span class="n">${esc(n)}</span><span class="cnt">${READY.byCourier[n].count}</span></span><span class="amt">${fmt(READY.byCourier[n].total)}</span><span class="bar"><i style="--w:${share(n)}%"></i></span></button>`).join('')
+      names.map(n => `<button type="button" class="rdy-cc${READY.courier === n ? ' on' : ''}" data-rc="${esc(n)}" aria-pressed="${READY.courier === n}"><span class="r1"><span class="n">${esc(n)}</span><span class="cnt">${READY.byCourier[n].count}</span></span><span class="amt">${fmt(posByCourier[n] || 0)}</span><span class="bar"><i style="--w:${share(n)}%"></i></span></button>`).join('')
     : '';
   // note
   $('rdyNote').innerHTML = done && READY.truncated ? `<div class="rdy-note">⚠ ${esc(READY.warning)}</div>` : '';
