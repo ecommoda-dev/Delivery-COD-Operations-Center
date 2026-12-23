@@ -234,8 +234,8 @@ const ECO_WORKERS = {
   //    احتمالين واحد منهم بس اسمه == اسم الزون بيترفع تلقائيًا على التاني).
   //    على Worker أقدم الحقلين مش موجودين، فالصف بيفضل ❓ `ambiguous` موقوف
   //    زي قبل الميزة دي — مش خطر (بيفشل مقفول)، بس الميزة مابتشتغلش.
-  // 🎯 min 2.38.0 (23-12-2026) — تاب «إعادة رفع» بيعتمد على `reupload_lookup`/`reupload`.
-  bostaUpload: { url: 'https://bosta-orders-upload-worker.ecommoda-dev.workers.dev', min: '2.38.0', label: 'رفع بوسطة' },
+  // 🎯 min 2.39.0 (23-12-2026) — تاب «إعادة رفع» بيعتمد على `reupload` + `contents`/`itemsDescription`.
+  bostaUpload: { url: 'https://bosta-orders-upload-worker.ecommoda-dev.workers.dev', min: '2.39.0', label: 'رفع بوسطة' },
 
   // 🔴 **أسماء المناديب (v1.30.0) — أول أداة في قسم «أدوات أخرى».** الريبو
   //    (`Courier-Names`) **Worker وبس** — الواجهة `Courier-Names.html` جوّه
@@ -281,7 +281,7 @@ const ECO_WORKERS = {
   deliveryFollowUp: { url: 'https://bosta-delivery-follow-up-worker.ecommoda-dev.workers.dev', min: '2.1.0', label: 'متابعة التأجيلات' },   // 2.0.0: get_sends + تعريف «محاولة ≥ 1» + queue_summary بـ unsent
 };
 
-const TOOL_VERSION = 'v2.30.0';                     // الهب كله — مصدر واحد (#24)
+const TOOL_VERSION = 'v2.31.0';                     // الهب كله — مصدر واحد (#24)
 
 // 🔴 **مفتاح سر مجموعة `delivery_cod_ops` — مجموعة مستقلة عن محطة المخزن.**
 //    الهب ده بقى **مكتفي بنفسه**: تلات Workers كلهم بتوعه (الدخول +
