@@ -1190,10 +1190,12 @@ body.bt-resizing, body.bt-resizing * { cursor:col-resize !important; user-select
 .rdy-cc .n { font-size:14px; font-weight:800; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .rdy-cc .cnt { flex:0 0 auto; min-width:24px; padding:1px 8px; border-radius:20px; background:var(--surface-2); font-size:12px; font-weight:800; font-family:var(--font-mono); text-align:center; }
 .rdy-cc .amt { font-size:17px; font-weight:800; font-family:var(--font-mono); direction:ltr; text-align:right; color:var(--accent-dark); }
-.rdy-cc .bar { height:5px; border-radius:3px; background:var(--border); overflow:hidden; }
+.rdy-cc .bar { margin-top:auto; height:5px; border-radius:3px; background:var(--border); overflow:hidden; }
 .rdy-cc .bar i { display:block; height:100%; width:var(--w,0%); background:var(--accent); border-radius:3px; }
 .rdy-cc.on { background:var(--accent); border-color:var(--accent); color:var(--on-accent); }
 .rdy-cc.on .amt { color:var(--on-accent); }
+.rdy-cc .ref { align-self:flex-start; padding:1px 8px; border-radius:20px; background:var(--red-light); color:var(--red-dark); font-size:12px; font-weight:800; }
+.rdy-cc .ref bdi { font-family:var(--font-mono); }
 .rdy-cc.on .cnt { background:rgba(255,255,255,.25); }
 .rdy-cc.on .bar { background:rgba(255,255,255,.3); }
 .rdy-cc.on .bar i { background:var(--on-accent); }
@@ -1802,6 +1804,15 @@ body.bt-resizing, body.bt-resizing * { cursor:col-resize !important; user-select
     </div>
     <div class="eco-modal-body">
 
+      <div class="cl-version-block">
+        <div class="cl-version-row">
+          <span class="cl-ver-badge">v2.34.0</span>
+          <span class="cl-ver-date">26-12-2026 · «جاهز للتحصيل»: سطر الاسترداد على كارت المندوب</span>
+        </div>
+        <ul class="cl-items">
+          <li class="cl-item"><span class="cl-tag change">تغيير</span><span>كروت المناديب في «جاهز للتحصيل» بقت بتعرض سطر «استرداد» أحمر لو المندوب عنده أوردر مستحق للعميل — من غير ما يتخصم من المطلوب تحصيله. (مثال: #63100 = −2,600).</span></li>
+        </ul>
+      </div>
       <div class="cl-version-block">
         <div class="cl-version-row">
           <span class="cl-ver-badge">v2.26.0</span>
@@ -5022,11 +5033,14 @@ function readyRender() {
   const kpi = (cls, ico, l, v) => `<div class="rdy-kpi ${cls}"><span class="ico" aria-hidden="true">${ico}</span><span class="tx"><small>${l}</small><b>${v}</b></span></div>`;
   $('rdyKpis').innerHTML = kpi('cnt', '📦', 'أوردرات جاهزة', done ? READY.orders.length : '—') + kpi('hi', '💰', 'إجمالي المطلوب تحصيله', done ? fmt(total) : '—') + kpi('cou', '🛵', 'عدد المناديب', done ? Object.keys(READY.byCourier).length : '—') + kpi('pre', '📋', 'مسجّل مسبقًا', done ? READY.orders.filter(o => o.preRegistered).length : '—');
   // courier cards
+  // 🆕 v2.34.0 — الاسترداد سطر لوحده على الكارت (مابيتخصمش من «المطلوب تحصيله»)
+  const refundOf = list => list.reduce((s, o) => s + Math.min(parseFloat(o.amount) || 0, 0), 0);
+  const refundLine = list => { const r = refundOf(list); return r < 0 ? `<span class="ref">استرداد <bdi dir="ltr">${fmt(r)}</bdi></span>` : ''; };
   const names = Object.keys(READY.byCourier).sort((a, b) => READY.byCourier[b].count - READY.byCourier[a].count || a.localeCompare(b));
   const share = n => total > 0 ? Math.max(3, Math.round((posByCourier[n] || 0) / total * 100)) : 0;
   $('rdyCouriers').innerHTML = done && names.length
-    ? `<button type="button" class="rdy-cc${READY.courier ? '' : ' on'}" data-rc="" aria-pressed="${!READY.courier}"><span class="r1"><span class="n">كل المناديب</span><span class="cnt">${READY.orders.length}</span></span><span class="amt">${fmt(total)}</span><span class="bar"><i style="--w:100%"></i></span></button>` +
-      names.map(n => `<button type="button" class="rdy-cc${READY.courier === n ? ' on' : ''}" data-rc="${esc(n)}" aria-pressed="${READY.courier === n}"><span class="r1"><span class="n">${esc(n)}</span><span class="cnt">${READY.byCourier[n].count}</span></span><span class="amt">${fmt(posByCourier[n] || 0)}</span><span class="bar"><i style="--w:${share(n)}%"></i></span></button>`).join('')
+    ? `<button type="button" class="rdy-cc${READY.courier ? '' : ' on'}" data-rc="" aria-pressed="${!READY.courier}"><span class="r1"><span class="n">كل المناديب</span><span class="cnt">${READY.orders.length}</span></span><span class="amt">${fmt(total)}</span>${refundLine(READY.orders)}<span class="bar"><i style="--w:100%"></i></span></button>` +
+      names.map(n => `<button type="button" class="rdy-cc${READY.courier === n ? ' on' : ''}" data-rc="${esc(n)}" aria-pressed="${READY.courier === n}"><span class="r1"><span class="n">${esc(n)}</span><span class="cnt">${READY.byCourier[n].count}</span></span><span class="amt">${fmt(posByCourier[n] || 0)}</span>${refundLine(READY.orders.filter(o => o.courier === n))}<span class="bar"><i style="--w:${share(n)}%"></i></span></button>`).join('')
     : '';
   // note
   $('rdyNote').innerHTML = done && READY.truncated ? `<div class="rdy-note">⚠ ${esc(READY.warning)}</div>` : '';
