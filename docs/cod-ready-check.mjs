@@ -59,6 +59,13 @@ is(names(calls).filter(a => a === 'getReadyForCollection').length === 1, 'رجو
 await page.click('#rdyFreshBtn'); await page.waitForFunction(() => !document.getElementById('rdyFresh').classList.contains('is-loading')); await page.waitForTimeout(100);
 is(names(calls).filter(a => a === 'getReadyForCollection').length === 2, 'زرار «تحديث» بينادي تاني');
 
+is(await page.$$eval('#rdyCouriers .ref', r => r.length) === 0, 'مفيش سطر استرداد من غير مبالغ سالبة');
+READY.push(o('106', 'Magdy', '-2600.00', { s2: 'Returned' })); byCourier.Magdy = { count: 1, total: -2600 };
+await page.click('#rdyFreshBtn'); await page.waitForSelector('#rdyCouriers [data-rc="Magdy"]');
+is(/استرداد\s*-2,600/.test(await txt(page, '#rdyCouriers [data-rc="Magdy"]')) && /استرداد\s*-2,600/.test(await txt(page, '#rdyCouriers [data-rc=""]')), 'كارت المندوب و«كل المناديب» فيهم سطر «استرداد -2,600»');
+is(!(await page.$('#rdyCouriers [data-rc="Saif"] .ref')) && /2,025/.test(await txt(page, '#rdyKpis')), 'مندوب بلا استرداد بلا سطر · الإجمالي ما اتخصمش');
+READY.pop(); delete byCourier.Magdy;
+await page.click('#rdyFreshBtn'); await page.waitForFunction(() => !document.querySelector('#rdyCouriers [data-rc="Magdy"]'));
 console.log('\n══ ② الفلاتر والبحث ══');
 await page.click('#rdyCouriers [data-rc="Saif"]');
 is(await page.$$eval('#rdyBody tr[data-rid]', r => r.length) === 2 && /النتائج: 2 من 5/.test(await txt(page, '#rdyCount')), 'فلتر مندوب Saif ← 2 من 5');
