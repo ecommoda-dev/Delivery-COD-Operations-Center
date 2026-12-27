@@ -57,6 +57,9 @@ tr.cn-row.drop-after td  { box-shadow: inset 0 -3px 0 0 var(--accent); }
 .cn-mv button:disabled { opacity: .35; cursor: not-allowed; }
 .dash { color: var(--text-muted); opacity: .6; }
 .cn-yes { color: var(--green); font-size: 17px; font-weight: 800; }
+.cn-state { display: inline-block; padding: 1px 10px; border-radius: 999px; font-size: 12px; font-weight: 800; white-space: nowrap; border: 1px solid; }
+.cn-state.on { background: var(--green-light); border-color: var(--green-border); color: var(--green-dark); }
+.cn-state.off { background: var(--red-light); border-color: var(--red-border); color: var(--red-dark); }
 .cn-no  { font-size: 14px; }
 .cn-thumb { display: inline-flex; width: 38px; height: 38px; border-radius: 50%; overflow: hidden; background: var(--surface-2); border: 1px solid var(--border-strong); vertical-align: middle; }
 .cn-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -276,7 +279,7 @@ th.flt-on .th-flt{background:var(--accent-light);border-color:var(--accent-borde
 .pm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 12px 0; }
 @media (max-width: 560px) { .pm-grid { grid-template-columns: 1fr; } }
 .pm-field label { display: block; font-size: 12px; font-weight: 700; color: var(--text-secondary); margin-bottom: 4px; }
-.pm-field input[type=text], .pm-field input[type=password], .pm-field input[type=tel] { width: 100%; box-sizing: border-box; padding: 9px 12px; border-radius: var(--radius-sm);
+.pm-field select, .pm-field input[type=text], .pm-field input[type=password], .pm-field input[type=tel] { width: 100%; box-sizing: border-box; padding: 9px 12px; border-radius: var(--radius-sm);
   border: 1.5px solid var(--border); font-size: 14px; font-family: var(--font-mono); direction: ltr; text-align: left; }
 .pm-field input:focus { outline: none; border-color: var(--accent); }
 .pm-photo { display: flex; align-items: center; gap: 14px; margin: 10px 0 4px; flex-wrap: wrap; }
@@ -337,7 +340,18 @@ th.flt-on .th-flt{background:var(--accent-light);border-color:var(--accent-borde
     <div class="eco-modal-body">
       <div class="cl-version-block">
         <div class="cl-version-row">
-          <span class="cl-ver-badge" id="clLatestVerBadge">v2.13.0</span>
+          <span class="cl-ver-badge" id="clLatestVerBadge">v2.35.0</span>
+          <span class="cl-ver-date">27-12-2026</span>
+        </div>
+        <ul class="cl-items">
+          <li class="cl-item"><span class="cl-tag new">جديد</span><span>عمود <b>«الاسم بالعربي»</b> — بيظهر بدل الإنجليزي في «تحديث حالة الأوردرات» و«تحصيل الأوردرات COD». القيمة على الأوردر بتفضل الإنجليزي.</span></li>
+          <li class="cl-item"><span class="cl-tag new">جديد</span><span>عمود <b>«الحالة»</b> (نشط / غير نشط) — غير النشط بيستخبّى من قوايم اختيار المندوب في الأداتين، وفيه زرار يعرضه. مابيتشالش من قايمة شوبيفاي.</span></li>
+          <li class="cl-item"><span class="cl-tag change">تغيير</span><span>يحتاج <code>courier-names-worker</code> إصدار <b>2.1.0</b>.</span></li>
+        </ul>
+      </div>
+      <div class="cl-version-block">
+        <div class="cl-version-row">
+          <span class="cl-ver-badge old">v2.13.0</span>
           <span class="cl-ver-date">24-11-2026</span>
         </div>
         <ul class="cl-items">
@@ -428,6 +442,7 @@ th.flt-on .th-flt{background:var(--accent-light);border-color:var(--accent-borde
             <li>§CONFIG — <code>ECO_WORKERS.couriers</code> (في <code>shared/hub-config.js</code>) · الجلسة والسر من الـ shell.</li>
             <li>§LIST — عرض القايمة · السحب · الأسهم · «حفظ الترتيب».</li>
             <li>§ACTIONS — <code>add_courier</code> · <code>reorder_couriers</code> (مفيش <code>remove_courier</code> من الصفحة).</li>
+            <li><code>nameAr</code> · <code>active</code> — بيتعدّلوا من نافذة «تعديل» بـ<code>update_courier_profile</code>؛ باقي الأدوات بتقراهم عن طريق <code>shared/couriers.js</code> (للعرض بس).</li>
             <li>§PROFILE — مودال البيانات · تصغير الصورة (<code>createImageBitmap</code> → canvas) · مودال الـ PIN (<code>withPin</code>) · <code>reveal_national_id</code> / <code>set_national_id</code>.</li>
             <li>§TABLE-ENGINE — <code>ecoCreateTable()</code>: جدول موحّد بفلاتر رأس العمود (قيم · توكنز · تاريخ · وقت) + ترتيب، لجدولين: المناديب والسجل.</li>
             <li>§LOG — <code>get_logs</code> (آخر ١٠٠ تعديل) · §TABS — <code>switchMainTab</code>.</li>
@@ -457,7 +472,12 @@ th.flt-on .th-flt{background:var(--accent-light);border-color:var(--accent-borde
           <div class="cn-sub" style="margin:6px 0 0;">بتتصغّر تلقائيًا (٢٥٦px) قبل الرفع. الصورة مش بيانات حساسة.</div>
         </div>
       </div>
-      <div class="pm-grid">
+      <div class="pm-grid" style="margin-bottom:10px;">
+        <div class="pm-field"><label for="pmNameAr">الاسم بالعربي</label><input type="text" id="pmNameAr" autocomplete="off" maxlength="60"></div>
+        <div class="pm-field" id="pmActiveWrap"><label for="pmActive">حالة المندوب</label>
+          <select id="pmActive"><option value="1">نشط</option><option value="0">غير نشط</option></select></div>
+      </div>
+      <div class="pm-grid" id="pmPhonesRow">
         <div class="pm-field"><label for="pmPhone1">رقم التليفون الأساسي</label><input type="tel" id="pmPhone1" inputmode="numeric" autocomplete="off" maxlength="20"></div>
         <div class="pm-field"><label for="pmPhone2">رقم تليفون إضافي</label><input type="tel" id="pmPhone2" inputmode="numeric" autocomplete="off" maxlength="20"></div>
       </div>
@@ -1024,7 +1044,7 @@ const cnIsProtected = (n) => cnProtected.some(p => p.toLowerCase() === String(n)
 
 async function cnLoad(opts = {}) {
   const tbEl = document.querySelector('#cnTable [data-tb]');
-  if (!cnLoaded && tbEl) tbEl.innerHTML = '<tr><td colspan="8" class="q-empty">⏳ جاري تحميل القايمة...</td></tr>';
+  if (!cnLoaded && tbEl) tbEl.innerHTML = '<tr><td colspan="10" class="q-empty">⏳ جاري تحميل القايمة...</td></tr>';
   try {
     const d = await apiGet('get_couriers');
     cnServer = d.couriers || [];
@@ -1048,7 +1068,7 @@ async function cnLoad(opts = {}) {
     // ⚠️ فشل القراءة مش «قايمة فاضية» — لو فيه قايمة معروضة من قبل بتفضل زي ما هي.
     document.getElementById('cnBanner').innerHTML =
       `<div class="cn-banner bad">تعذّر تحميل القايمة من شوبيفاي: ${esc(e.message)}</div>`;
-    if (!cnLoaded && tbEl) tbEl.innerHTML = '<tr><td colspan="8" class="q-empty">القايمة ما اتحمّلتش — اضغط «تحديث»</td></tr>';
+    if (!cnLoaded && tbEl) tbEl.innerHTML = '<tr><td colspan="10" class="q-empty">القايمة ما اتحمّلتش — اضغط «تحديث»</td></tr>';
     document.getElementById('cnCount').textContent = cnLoaded ? String(cnLocal.length) : '—';
     return;
   }
@@ -1065,6 +1085,8 @@ function cnBuildRows() {
     const person = !prot && (!pr || pr.kind === 'person');
     return {
       name, i, prot, person, pr,
+      ar: pr?.nameAr || '',
+      state: !pr ? CN_UNK : (pr.active === false ? 'غير نشط' : 'نشط'),
       p1: person ? (pr?.phonePrimary || '') : '',
       p2: person ? (pr?.phoneSecondary || '') : '',
       photo: !person ? CN_NA : !pr ? CN_UNK : (pr.hasPhoto ? 'موجودة' : 'ناقصة'),
@@ -1088,6 +1110,8 @@ function cnRowHtml(r, viewActive) {
   return `<tr class="cn-row" data-i="${r.i}" ${moveOff ? '' : 'draggable="true"'}>
     <td><span class="cn-handle ${moveOff ? 'off' : ''}" title="${why || 'اسحب لتغيير الترتيب'}" aria-hidden="true">⠿</span> <span class="cn-num">${r.i + 1}</span></td>
     <td class="nm">${esc(r.name)}${r.prot ? '<span class="cn-lock" title="اسم نظامي — مالوش بيانات شخصية">🔒 نظامي</span>' : ''}</td>
+    <td class="nm">${r.ar ? esc(r.ar) : '<span class="dash">—</span>'}</td>
+    <td>${r.state === CN_UNK ? '<span class="dash">—</span>' : `<span class="cn-state ${r.state === 'نشط' ? 'on' : 'off'}">${r.state}</span>`}</td>
     <td>${r.p1 ? `<span class="cn-ph">${esc(r.p1)}</span>` : '<span class="dash">—</span>'}</td>
     <td>${r.p2 ? `<span class="cn-ph">${esc(r.p2)}</span>` : '<span class="dash">—</span>'}</td>
     <td>${photoCell}</td>
@@ -1095,7 +1119,7 @@ function cnRowHtml(r, viewActive) {
     <td><span class="cn-mv" ${why ? `title="${why}"` : ''}>
       <button data-act="up" data-i="${r.i}" ${moveOff || r.i === 0 ? 'disabled' : ''} aria-label="فوق">▲</button>
       <button data-act="down" data-i="${r.i}" ${moveOff || r.i === cnLocal.length - 1 ? 'disabled' : ''} aria-label="تحت">▼</button></span></td>
-    <td>${r.person ? `<button class="ebtn" data-act="profile" data-i="${r.i}" aria-label="تعديل بيانات ${esc(r.name)}">${CN_PEN}تعديل</button>` : ''}</td>
+    <td>${r.pr ? `<button class="ebtn" data-act="profile" data-i="${r.i}" aria-label="تعديل بيانات ${esc(r.name)}">${CN_PEN}تعديل</button>` : ''}</td>
   </tr>`;
 }
 function cnRender() {
@@ -1370,6 +1394,10 @@ function pmRefreshNidButtons() {
 function pmOpen(name) {
   const p = cnProf[name];
   if (!p) { showToast('بيانات المندوب مش متحمّلة — اضغط «تحديث»', 'error'); return; }
+  const person = !cnIsProtected(name) && p.kind === 'person';   // النظامي: الاسم بالعربي بس
+  document.querySelectorAll('#pmOverlay .pm-photo, #pmOverlay .pm-box, #pmPhonesRow, #pmActiveWrap').forEach(el => { el.style.display = person ? '' : 'none'; });
+  document.getElementById('pmNameAr').value = p.nameAr || '';
+  document.getElementById('pmActive').value = p.active === false ? '0' : '1';
   pmState = { name, photo: undefined };
   document.getElementById('pmTitle').textContent = `👤 ${name}`;
   document.getElementById('pmResult').innerHTML = '';
@@ -1427,9 +1455,14 @@ document.getElementById('pmSave').addEventListener('click', async () => {
   const name = pmState.name, p = cnProf[name];
   const v1 = document.getElementById('pmPhone1').value.trim(), v2 = document.getElementById('pmPhone2').value.trim();
   const body = { employee: ecoSession.username, name, expectedVersion: p.version || undefined };
+  const ar = document.getElementById('pmNameAr').value.replace(/\s+/g, ' ').trim();
+  const person = !cnIsProtected(name) && p.kind === 'person';
+  const active = document.getElementById('pmActive').value === '1';
+  if (ar !== (p.nameAr || '')) body.nameAr = ar;
+  if (person && active !== (p.active !== false)) body.active = active;
   if (v1 !== (p.phonePrimary || '')) body.phonePrimary = v1;
   if (v2 !== (p.phoneSecondary || '')) body.phoneSecondary = v2;
-  const hasPhones = 'phonePrimary' in body || 'phoneSecondary' in body;
+  const hasPhones = ['phonePrimary', 'phoneSecondary', 'nameAr', 'active'].some(k => k in body);
   const hasPhoto = pmState.photo !== undefined;
   if (!hasPhones && !hasPhoto) { pmShowResult(['مفيش تعديل مطلوب حفظه'], false); return; }
 
@@ -1454,6 +1487,8 @@ document.getElementById('pmSave').addEventListener('click', async () => {
     // الحقول اتحدّثت من الرد — مفيش cnLoad عشان ترتيب غير محفوظ مايضيعش
     document.getElementById('pmPhone1').value = cnProf[name].phonePrimary || '';
     document.getElementById('pmPhone2').value = cnProf[name].phoneSecondary || '';
+    document.getElementById('pmNameAr').value = cnProf[name].nameAr || '';
+    document.getElementById('pmActive').value = cnProf[name].active === false ? '0' : '1';
     pmPaintAvatar(); cnSetAvatar(name); pmRefreshNidButtons();
   } catch (e) {
     // 🔴 فشل شبكة بعد ما النداء ممكن يكون وصل = «معرفناش» مش «فشل»
@@ -1589,6 +1624,8 @@ cnT = ecoCreateTable({
   cols: [
     { k: 'pos',   l: '#', nosort: true },
     { k: 'name',  l: 'المندوب',       flt: 'q' },
+    { k: 'ar',    l: 'الاسم بالعربي', flt: 'q' },
+    { k: 'state', l: 'الحالة',        flt: 'ms' },
     { k: 'p1',    l: 'تليفون أساسي',  flt: 'q' },
     { k: 'p2',    l: 'تليفون إضافي',  flt: 'q' },
     { k: 'photo', l: 'صورة',          flt: 'ms' },
@@ -1598,9 +1635,9 @@ cnT = ecoCreateTable({
   ],
   rows: cnBuildRows,
   rowHtml: cnRowHtml,
-  val: { name: r => r.name, p1: r => r.p1, p2: r => r.p2, photo: r => r.photo, nid: r => r.nid },
-  qmode: { name: 'words', p1: 'digits', p2: 'digits' },
-  sort: { name: r => r.name, p1: r => r.p1, p2: r => r.p2, photo: r => r.photo, nid: r => r.nid },
+  val: { name: r => r.name, ar: r => r.ar, state: r => r.state, p1: r => r.p1, p2: r => r.p2, photo: r => r.photo, nid: r => r.nid },
+  qmode: { name: 'words', ar: 'words', p1: 'digits', p2: 'digits' },
+  sort: { name: r => r.name, ar: r => r.ar, state: r => r.state, p1: r => r.p1, p2: r => r.p2, photo: r => r.photo, nid: r => r.nid },
   barBtns: '<button class="btn btn-outline btn-sm" type="button" data-baract="reload">↺ تحديث</button>',
   onAction: (a) => { if (a === 'reload') cnReload(); },
   emptyText: 'القايمة فاضية أو مفيش نتايج مطابقة للفلاتر',

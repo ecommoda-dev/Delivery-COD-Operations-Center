@@ -2,7 +2,7 @@
 
 # مركز عمليات الشحن والتحصيل — Delivery COD Operations Center (`Delivery-COD-Operations-Center`)
 
-![version](https://img.shields.io/badge/version-v2.34.1-blue)
+![version](https://img.shields.io/badge/version-v2.35.0-blue)
 
 **بتعمل إيه:** هب واحد لمحطة الشحن والتحصيل. الموظف بيدخل **مرة واحدة**،
 وبيشوف طوابير الشحن: اللي **جاهز يخرج**، واللي **خرج ولسه بلا نتيجة** —
@@ -11,7 +11,7 @@
 و**تحصيل الأوردرات COD** (v1.5.0)، و**التسليم الجزئي** (v1.10.0)، و**رفع
 بوسطة** (v1.13.0).
 **مين بيستخدمها:** الشحن والتحصيل
-**الإصدار:** `v2.34.1` — **واحد للهب كله** (`TOOL_VERSION` في `shared/hub-config.js`)
+**الإصدار:** `v2.35.0` — **واحد للهب كله** (`TOOL_VERSION` في `shared/hub-config.js`)
 
 > 🔴 **الريبو ده فيه النُصّين: الواجهة + Worker الدخول** (`index.js` ·
 > `wrangler.toml`). وده **الشكل القياسي** مش استثناء — قرار ٨ في
@@ -76,6 +76,15 @@
 
 > 🔄 **أسماء قديمة في الملف ده (تاريخية):** قبل المرحلة ٣/٤ (هب المخزن v1.45.0 · هب الشحن v1.49.0) كان فيه `shared/shell.js` و`shared/shell.css` والبادئات `woc*`/`dco*`. دلوقتي:
 > `shell.js` ← **`core.js`** (المشترك) + **`hub-config.js`** (`ECO_WORKERS` · `TOOL_VERSION` · مفاتيح الجلسة والسر) + **`dco-rules.js`**، و`shell.css` ← **`core.css`** (المشترك) + **`hub.css`** (ألوان الهب)، والبادئات ← **`eco*`** / `eco-` (`wocApi`←`ecoApi` · `WOC_WORKERS`/`DCO_WORKERS`←`ECO_WORKERS` · `.woc-*`/`.dco-*`←`.eco-*`). **قيم مفاتيح التخزين ما اتغيّرتش** (`woc_session` · `dco_session` · `*_worker_secret`). أي نص تحت بيقول «في الـ shell» معناه الملف المناسب من دول.
+
+## 🛵 تمريرة v2.35.0 — اسم المندوب بالعربي + نشط/غير نشط (طلب أحمد 27-12-2026)
+
+- الـ Worker `courier-names-worker` **2.1.0** · `ECO_WORKERS.couriers.min` → **`2.1.0`** (🔴 **انشره قبل الصفحة**).
+- `Courier-Names.html`: عمودين «الاسم بالعربي» و«الحالة» + حقولهم في نافذة «تعديل» (`Bosta`/`Showroom`: الاسم بالعربي بس).
+- `shared/couriers.js` (§COURIER-DIR · **خاص بالهب ده**) مستخدم في `Order-Status-Updater.html` و`COD-Payment-Center.html`: `ecoCourierLabel` · `ecoCourierActive` · `ecoCourierSplit`. 🔴 **للعرض بس** — القيمة المبعوتة/المكتوبة هي اسم شوبيفاي.
+- غير النشط مخفي من قوايم الاختيار بزرار «عرض المناديب غير النشطين». استثناءين: المندوب المتسجّل أصلاً على أوردرات بيظهر بعلامة «غير نشط»، وجدول «جاهز للتحصيل» بيعرض كل الصفوف بالعلامة (كروت المناديب بس اللي بتتخفي). الزرار بثيم أحمر.
+- ⏳ **لسه بالإنجليزي:** `Ready-Orders` · `Shipped-Orders` · `In-Return-Orders` · `Re-Assign-Package-Zone-BOSTA` هنا، وأدوات الهبّات التانية (سرّها مختلف — `get_courier_profiles` هيرجّع 401 من غير قبول سرّها في الـ Worker).
+- الفحص: `docs/courier-dir-check.mjs` · `courier-profile-check` 80.
 
 ## ℹ️ تمريرة v2.34.1 — سطر المعلومة في فحص النظام (26-12-2026)
 

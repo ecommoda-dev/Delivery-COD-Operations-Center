@@ -283,7 +283,8 @@ for (const t of TOOLS) {
   const bad1 = calls.filter(c => c.auth !== `Bearer ${HUB_SECRET}`);
   is(bad1.length === 0, `🔴 ${t.page}: كل نداء بيحمل **سر الهب** مش السر القديم`,
      bad1.map(c => c.auth).join(' · '));
-  const wrongHost = calls.filter(c => !c.url.includes(t.host));
+  // v2.35.0 — دليل المناديب (الاسم بالعربي · نشط/غير نشط) نداء قراءة على Worker «أسماء المناديب»
+  const wrongHost = calls.filter(c => !c.url.includes(t.host) && !c.url.includes('courier-names-worker'));
   is(wrongHost.length === 0, `${t.page}: وكل النداءات على Worker الأداة نفسها (\`${t.host}\`)`,
      wrongHost.map(c => c.url).join(' · '));
   await ctx.close();

@@ -27,7 +27,7 @@ const state = { couriers: ['Bosta', 'Showroom', 'Ahmed Ali', 'Mona', 'Karim'], c
   profiles: { 'Ahmed Ali': { id: 1, kind: 'person', phonePrimary: '01001234567', phoneSecondary: null, version: 2, hasPhoto: false, photoUpdatedAt: null, hasNid: true } } };
 const prof = (name) => {
   const p = state.profiles[name];
-  const base = { id: p?.id ?? null, name, kind: ['Bosta', 'Showroom'].includes(name) ? (name === 'Bosta' ? 'company' : 'showroom') : 'person', status: 'active',
+  const base = { nameAr: p?.nameAr ?? null, active: p?.active !== false, id: p?.id ?? null, name, kind: ['Bosta', 'Showroom'].includes(name) ? (name === 'Bosta' ? 'company' : 'showroom') : 'person', status: 'active',
     phonePrimary: p?.phonePrimary ?? null, phoneSecondary: p?.phoneSecondary ?? null, extra: {}, version: p?.version ?? 0,
     hasPhoto: !!p?.hasPhoto, photoUpdatedAt: p?.photoUpdatedAt ?? null, hasNationalId: !!p?.hasNid, nationalIdMasked: p?.hasNid ? '••••••••••0011' : null };
   base.missing = base.kind !== 'person' ? [] : [!base.phonePrimary && 'phonePrimary', !base.hasPhoto && 'photo', !base.hasNationalId && 'nationalId'].filter(Boolean);
@@ -62,6 +62,8 @@ async function mock(page) {
         };
         if ('phonePrimary' in body) x.phonePrimary = norm(body.phonePrimary);
         if ('phoneSecondary' in body) x.phoneSecondary = norm(body.phoneSecondary);
+        if ('nameAr' in body) x.nameAr = body.nameAr || null;
+        if ('active' in body) x.active = body.active;
         x.version++;
         return route.fulfill(J({ ok: true, status: 'success', message: `اتحدّثت بيانات «${body.name}»`, notices: [], warnings: [], logged: true, profile: { ...prof(body.name) } }));
       }
@@ -101,8 +103,9 @@ await page.waitForSelector('#cnTable tr.cn-row');
 sec('① القايمة والبروفايل');
 const ROW = '#cnTable tr.cn-row';
 is((await page.$$(ROW)).length === 5, '٥ مناديب معروضين');
-is(await page.locator(ROW, { hasText: 'Bosta' }).locator('[data-act=profile]').count() === 0, 'Bosta: مفيش زرار تعديل (اسم نظامي)');
-is(await page.locator(ROW, { hasText: 'Showroom' }).locator('[data-act=profile]').count() === 0, 'Showroom: مفيش زرار تعديل');
+await page.locator(ROW, { hasText: 'Bosta' }).locator('[data-act=profile]').click();
+is(await page.locator('#pmNameAr').isVisible() && !(await page.locator('#pmPhone1').isVisible()) && !(await page.locator('#pmActive').isVisible()), 'Bosta (نظامي): الاسم بالعربي بس');
+await page.evaluate(() => pmClose());
 is(await page.locator(ROW, { hasText: 'Ahmed Ali' }).locator('.cn-ph').first().innerText() === '01001234567', 'التليفون الأساسي ظاهر');
 is(await page.locator(ROW, { hasText: 'Ahmed Ali' }).locator('.cn-yes').count() === 1, 'أحمد: رقم قومي ✔ أخضر');
 is(await page.locator(ROW, { hasText: 'Ahmed Ali' }).locator('.cn-no').count() === 1, 'أحمد: صورة ❌ (مفيش صورة)');
@@ -133,6 +136,15 @@ is(await page.locator(ROW, { hasText: 'Mona' }).locator('.cn-ph').first().innerT
 await page.click('#pmSave');
 is(await page.locator('#pmResult').innerText().then(t => t.includes('مفيش تعديل')), 'حفظ بلا تغيير = رسالة مش نداء');
 is(state.calls.filter(c => c.action === 'update_courier_profile').length === 1, 'مفيش نداء تاني');
+
+await page.fill('#pmNameAr', 'منى علي');
+await page.selectOption('#pmActive', '0');
+state.calls.length = 0;
+await page.click('#pmSave');
+await page.waitForFunction(() => document.querySelector('#cnTable').innerText.includes('منى علي'));
+const ar = state.calls.find(c => c.action === 'update_courier_profile');
+is(ar?.body.nameAr === 'منى علي' && ar.body.active === false && !('phonePrimary' in ar.body), 'اتبعت الاسم بالعربي والحالة بس');
+is(await page.locator(ROW, { hasText: 'Mona' }).locator('.cn-state.off').count() === 1, 'عمود الحالة: غير نشط');
 
 sec('③ الصورة — تصغير قبل الرفع');
 await page.evaluate(async () => {
