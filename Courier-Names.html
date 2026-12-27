@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+<!-- skills: ecommoda-html-builder v10.6.1 (نافذة بيانات المندوب) · 27-12-2026 -->
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>أسماء المناديب — مركز عمليات الشحن والتحصيل</title>
@@ -276,19 +277,85 @@ th.flt-on .th-flt{background:var(--accent-light);border-color:var(--accent-borde
 .cn-av img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .cn-av.lg { width: 96px; height: 96px; font-size: 34px; }
 .cn-ph { font-family: var(--font-mono); direction: ltr; unicode-bidi: embed; }
-.pm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 12px 0; }
+.pm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 @media (max-width: 560px) { .pm-grid { grid-template-columns: 1fr; } }
 .pm-field label { display: block; font-size: 12px; font-weight: 700; color: var(--text-secondary); margin-bottom: 4px; }
 .pm-field select, .pm-field input[type=text], .pm-field input[type=password], .pm-field input[type=tel] { width: 100%; box-sizing: border-box; padding: 9px 12px; border-radius: var(--radius-sm);
   border: 1.5px solid var(--border); font-size: 14px; font-family: var(--font-mono); direction: ltr; text-align: left; }
 .pm-field input:focus { outline: none; border-color: var(--accent); }
-.pm-photo { display: flex; align-items: center; gap: 14px; margin: 10px 0 4px; flex-wrap: wrap; }
-.pm-box { border: 1px solid var(--border-strong); border-radius: var(--radius-sm); padding: 12px; margin-top: 14px; background: var(--surface-2); }
-.pm-box h4 { margin: 0 0 8px; font-size: 13.5px; }
-.pm-nid { font-family: var(--font-mono); font-size: 18px; direction: ltr; text-align: left; letter-spacing: 1px; font-weight: 700; }
-.pm-nid-info { font-size: 12.5px; color: var(--text-secondary); margin-top: 4px; }
+.eco-modal.pm-modal { max-width: 640px; max-height: 92vh; }
+.pm-modal .eco-modal-body { background: var(--bg); padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.pm-modal .eco-modal-body > * { flex-shrink: 0; }
+.pm-modal .cn-result { margin: 0; }
+.pm-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); }
+.pm-card-hdr { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; }
+.pm-card-hdr h4 { margin: 0; font-size: 14px; font-weight: 800; }
+.pm-card-hdr svg { width: 18px; height: 18px; color: var(--accent); flex: none; }
+.pm-card-hdr .end { margin-inline-start: auto; display: flex; gap: 6px; align-items: center; }
+.pm-hero { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.pm-avatar-wrap { position: relative; flex: none; }
+.pm-avatar-wrap .cn-av.lg { width: 104px; height: 104px; border: 3px solid var(--surface); box-shadow: 0 0 0 1px var(--border-strong); }
+.pm-cam { position: absolute; bottom: 0; inset-inline-end: -2px; width: 34px; height: 34px; border-radius: 50%; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; background: var(--accent); color: var(--on-accent); border: 2px solid var(--surface); }
+.pm-cam:hover { background: var(--accent-dark); }
+.pm-cam svg { width: 17px; height: 17px; }
+.pm-who { flex: 1; min-width: 180px; }
+.pm-name { font-size: 20px; font-weight: 800; direction: ltr; unicode-bidi: plaintext; text-align: start; overflow-wrap: anywhere; }
+.pm-name-sub { font-size: 12px; color: var(--text-secondary); }
+.pm-links { display: flex; gap: 14px; margin-top: 8px; }
+.pm-link { border: 0; background: none; padding: 0; font: inherit; font-size: 12.5px; font-weight: 700; color: var(--accent); cursor: pointer; }
+.pm-link:hover { text-decoration: underline; }
+.pm-link.danger { color: var(--red-dark); }
+.pm-switch { display: flex; align-items: center; gap: 10px; cursor: pointer; padding: 8px 12px; border-radius: 999px;
+  border: 1.5px solid var(--green-border); background: var(--green-light); color: var(--green-dark); font-weight: 800; font-size: 13px; user-select: none; }
+.pm-switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.pm-track { width: 38px; height: 22px; border-radius: 999px; background: var(--green); position: relative; flex: none; transition: background .15s; }
+.pm-track::after { content: ''; position: absolute; top: 3px; inset-inline-start: 19px; width: 16px; height: 16px; border-radius: 50%; background: var(--surface); transition: inset-inline-start .15s; }
+.pm-switch input:not(:checked) ~ .pm-track { background: var(--text-secondary); }
+.pm-switch input:not(:checked) ~ .pm-track::after { inset-inline-start: 3px; }
+.pm-switch:has(input:not(:checked)) { border-color: var(--border-strong); background: var(--surface-2); color: var(--text-secondary); }
+.pm-switch:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.pm-switch .off, .pm-switch input:not(:checked) ~ .on { display: none; }
+.pm-switch input:not(:checked) ~ .off { display: inline; }
+.pm-chip { font-size: 11.5px; font-weight: 700; border-radius: 999px; padding: 3px 10px; white-space: nowrap;
+  border: 1px solid var(--border-strong); background: var(--surface-2); color: var(--text-secondary); }
+.pm-chip.ok { border-color: var(--green-border); background: var(--green-light); color: var(--green-dark); }
+.pm-chip.no { border-color: var(--amber-border); background: var(--amber-light); color: var(--amber-dark); }
+.pm-nid { border: 1.5px dashed var(--border-strong); border-radius: var(--radius-sm); padding: 14px; text-align: center;
+  font-size: 22px; font-weight: 800; letter-spacing: 4px; direction: ltr; font-variant-numeric: tabular-nums; }
+.pm-nid.empty { font-size: 13.5px; font-weight: 600; letter-spacing: 0; color: var(--text-secondary); direction: rtl; }
+.pm-nid-info { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; margin-top: 8px; }
+.pm-nid-info:empty { display: none; }
+.pm-card .pm-row .btn { padding: 9px 18px; font-size: 13px; }
+.pm-foot-note { font-size: 12px; color: var(--text-secondary); margin-top: 10px; }
+.pm-modal .eco-modal-ftr { align-items: center; }
+.pm-modal .eco-modal-ftr .pm-err { flex: 1; margin: 0; min-height: 0; }
+.pm-modal .eco-modal-ftr .btn-primary { min-width: 140px; }
+/* خانة الرقم القومي: ١٤ مربع وفوقهم input واحد شفاف */
+.nid-box { position: relative; direction: ltr; }
+.nid-cells { display: flex; gap: 3px; }
+.nid-cells span { flex: 1; height: 40px; display: flex; align-items: center; justify-content: center; font-size: 17px; font-weight: 800;
+  border: 1.5px solid var(--border-strong); border-radius: 6px; background: var(--surface); }
+.nid-cells span:nth-child(2), .nid-cells span:nth-child(8), .nid-cells span:nth-child(10) { margin-inline-start: 6px; }
+.nid-cells span.full { border-color: var(--accent); background: var(--accent-light); }
+.nid-box:focus-within span.cur { border-color: var(--accent); box-shadow: 0 0 0 3px var(--focus-ring); }
+.pm-field .nid-box input { position: absolute; inset: 0; opacity: 0; height: 100%; cursor: text; }
+.nid-status { font-size: 12.5px; font-weight: 700; color: var(--text-secondary); margin-top: 6px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.nid-status .bad { color: var(--red-dark); }
+.nid-status .good { color: var(--green-dark); }
+@media (max-width: 480px) { .nid-cells { gap: 2px; } .nid-cells span:nth-child(n) { margin-inline-start: 0; height: 36px; font-size: 14px; } }
 .pm-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
 .pm-err { color: var(--red-dark); font-size: 12.5px; font-weight: 600; min-height: 18px; margin-top: 6px; }
+
+/* ══════════ §CROP (v2.36.0) — قص صورة المندوب ══════════ */
+.cr-stage { position: relative; width: min(320px, 100%, 42vh); aspect-ratio: 1; margin: 0 auto; overflow: hidden; direction: ltr;
+  border-radius: var(--radius-sm); border: 1px solid var(--border-strong); touch-action: none; cursor: grab; user-select: none; }
+.cr-stage:active { cursor: grabbing; }
+.cr-stage canvas { width: 100%; height: 100%; display: block; }
+.cr-stage::after { content: ''; position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
+  box-shadow: 0 0 0 999px rgba(0,0,0,.45); border: 2px solid rgba(255,255,255,.9); }
+.cr-zoom { display: flex; align-items: center; gap: 10px; margin-top: 12px; direction: ltr; }
+.cr-zoom input { flex: 1; min-width: 0; }
 </style>
 </head>
 <body>
@@ -340,7 +407,26 @@ th.flt-on .th-flt{background:var(--accent-light);border-color:var(--accent-borde
     <div class="eco-modal-body">
       <div class="cl-version-block">
         <div class="cl-version-row">
-          <span class="cl-ver-badge" id="clLatestVerBadge">v2.35.0</span>
+          <span class="cl-ver-badge" id="clLatestVerBadge">v2.37.0</span>
+          <span class="cl-ver-date">27-12-2026</span>
+        </div>
+        <ul class="cl-items">
+          <li class="cl-item"><span class="cl-tag change">تغيير</span><span>تصميم جديد لنافذة «بيانات المندوب» ولإدخال الرقم القومي (١٤ خانة ومعاينة البيانات).</span></li>
+          <li class="cl-item"><span class="cl-tag change">تغيير</span><span>بعد «حفظ» النافذة بتتقفل لوحدها.</span></li>
+        </ul>
+      </div>
+      <div class="cl-version-block">
+        <div class="cl-version-row">
+          <span class="cl-ver-badge old">v2.36.0</span>
+          <span class="cl-ver-date">27-12-2026</span>
+        </div>
+        <ul class="cl-items">
+          <li class="cl-item"><span class="cl-tag new">جديد</span><span><b>قص صورة المندوب</b> وانت بتختارها: سحب · تكبير · تدوير.</span></li>
+        </ul>
+      </div>
+      <div class="cl-version-block">
+        <div class="cl-version-row">
+          <span class="cl-ver-badge old">v2.35.0</span>
           <span class="cl-ver-date">27-12-2026</span>
         </div>
         <ul class="cl-items">
@@ -411,7 +497,8 @@ th.flt-on .th-flt{background:var(--accent-light);border-color:var(--accent-borde
         <summary>👤 بيانات المندوب (D1)</summary>
         <div class="about-sec-body">
           <ul>
-            <li>زرار «✎ تعديل» على كل مندوب: <b>تليفون أساسي</b> · <b>تليفون إضافي</b> (موبايل مصري) · <b>صورة</b> (بتتصغّر ٢٥٦px) · <b>الرقم القومي</b>.</li>
+            <li>«حفظ التغييرات» بيتفعّل لما يبقى فيه تعديل، وبعد الحفظ النافذة بتتقفل لوحدها (ولو فيه ملاحظة بتظهر في نافذة). لو الحفظ فشل بتفضل مفتوحة بالسبب.</li>
+            <li>زرار «✎ تعديل» على كل مندوب: <b>تليفون أساسي</b> · <b>تليفون إضافي</b> (موبايل مصري) · <b>صورة</b> (بتقصّها وانت بتختارها: سحب · تكبير · تدوير، وبتتحفظ ٢٥٦px) · <b>الرقم القومي</b>.</li>
             <li>البيانات مربوطة <b>بالاسم</b> زي ما هو في الميتافيلد. القايمة والترتيب من شوبيفاي — البيانات بتتحفظ في D1 بس.</li>
             <li>🔒 <b>الرقم القومي</b> محمي بالـ PIN بتاعك في كل مرة (فتح · إدخال · تعديل · حذف)، وكل عملية بتتسجّل باسمك من غير الرقم. بيتخفى بعد ٣٠ ثانية. ٥ PIN غلط = قفل ١٠ دقايق.</li>
             <li>مفيش حذف مندوب من الأداة. لو اتشال اسم من شوبيفاي بره الأداة بتفضل بياناته محفوظة، وبيرجع بروفايله القديم مع تنبيه لو اتضاف تاني — <b>اتأكد إنه نفس الشخص</b>.</li>
@@ -443,7 +530,7 @@ th.flt-on .th-flt{background:var(--accent-light);border-color:var(--accent-borde
             <li>§LIST — عرض القايمة · السحب · الأسهم · «حفظ الترتيب».</li>
             <li>§ACTIONS — <code>add_courier</code> · <code>reorder_couriers</code> (مفيش <code>remove_courier</code> من الصفحة).</li>
             <li><code>nameAr</code> · <code>active</code> — بيتعدّلوا من نافذة «تعديل» بـ<code>update_courier_profile</code>؛ باقي الأدوات بتقراهم عن طريق <code>shared/couriers.js</code> (للعرض بس).</li>
-            <li>§PROFILE — مودال البيانات · تصغير الصورة (<code>createImageBitmap</code> → canvas) · مودال الـ PIN (<code>withPin</code>) · <code>reveal_national_id</code> / <code>set_national_id</code>.</li>
+            <li>§PROFILE — مودال البيانات · §CROP قص الصورة (<code>createImageBitmap</code> → canvas) · مودال الـ PIN (<code>withPin</code>) · <code>reveal_national_id</code> / <code>set_national_id</code>.</li>
             <li>§TABLE-ENGINE — <code>ecoCreateTable()</code>: جدول موحّد بفلاتر رأس العمود (قيم · توكنز · تاريخ · وقت) + ترتيب، لجدولين: المناديب والسجل.</li>
             <li>§LOG — <code>get_logs</code> (آخر ١٠٠ تعديل) · §TABS — <code>switchMainTab</code>.</li>
           </ul>
@@ -455,47 +542,84 @@ th.flt-on .th-flt{background:var(--accent-light);border-color:var(--accent-borde
   </div>
 </div>
 
-<!-- ══════════════ §PROFILE-MODAL (v2.11.0) ══════════════ -->
+<!-- ══════════════ §PROFILE-MODAL (v2.11.0 · تصميم v2.37.0) ══════════════ -->
 <div class="eco-overlay" id="pmOverlay">
-  <div class="eco-modal" style="max-width:620px;">
-    <div class="eco-modal-hdr"><h3 id="pmTitle">👤 بيانات المندوب</h3><button class="modal-close-x" onclick="pmClose()">✕</button></div>
-    <div class="eco-modal-body">
+  <div class="eco-modal pm-modal" role="dialog" aria-modal="true" aria-labelledby="pmTitle">
+    <div class="eco-modal-hdr"><h3 id="pmTitle">بيانات المندوب</h3><button class="modal-close-x" onclick="pmClose()" aria-label="إغلاق">✕</button></div>
+    <div class="eco-modal-body" id="pmBody">
       <div id="pmResult"></div>
-      <div class="pm-photo">
-        <span class="cn-av lg" id="pmAvatar"></span>
-        <div>
-          <div class="pm-row" style="margin-top:0;">
-            <label class="btn btn-outline btn-sm" for="pmFile" style="cursor:pointer;">📷 اختيار صورة</label>
-            <input type="file" id="pmFile" accept="image/jpeg,image/png,image/webp" style="display:none;">
-            <button class="btn btn-ghost btn-sm" id="pmPhotoRemove" type="button">حذف الصورة</button>
-          </div>
-          <div class="cn-sub" style="margin:6px 0 0;">بتتصغّر تلقائيًا (٢٥٦px) قبل الرفع. الصورة مش بيانات حساسة.</div>
+
+      <section class="pm-card pm-hero">
+        <div class="pm-avatar-wrap">
+          <span class="cn-av lg" id="pmAvatar"></span>
+          <label class="pm-cam pm-person" for="pmFile" title="اختيار صورة" aria-label="اختيار صورة">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3.5"/></svg>
+          </label>
+          <input type="file" id="pmFile" accept="image/jpeg,image/png,image/webp" style="display:none;">
         </div>
-      </div>
-      <div class="pm-grid" style="margin-bottom:10px;">
-        <div class="pm-field"><label for="pmNameAr">الاسم بالعربي</label><input type="text" id="pmNameAr" autocomplete="off" maxlength="60"></div>
-        <div class="pm-field" id="pmActiveWrap"><label for="pmActive">حالة المندوب</label>
-          <select id="pmActive"><option value="1">نشط</option><option value="0">غير نشط</option></select></div>
-      </div>
-      <div class="pm-grid" id="pmPhonesRow">
-        <div class="pm-field"><label for="pmPhone1">رقم التليفون الأساسي</label><input type="tel" id="pmPhone1" inputmode="numeric" autocomplete="off" maxlength="20"></div>
-        <div class="pm-field"><label for="pmPhone2">رقم تليفون إضافي</label><input type="tel" id="pmPhone2" inputmode="numeric" autocomplete="off" maxlength="20"></div>
-      </div>
-      <div class="pm-err" id="pmErr"></div>
-      <div class="pm-box">
-        <h4>🪪 الرقم القومي <span class="cn-lock">🔒 بـPIN في كل مرة</span></h4>
+        <div class="pm-who">
+          <div class="pm-name" id="pmName"></div>
+          <div class="pm-name-sub">الاسم على الأوردرات في شوبيفاي — مابيتغيّرش</div>
+          <div class="pm-links pm-person">
+            <label class="pm-link" for="pmFile">تغيير الصورة</label>
+            <button class="pm-link danger" id="pmPhotoRemove" type="button">حذف الصورة</button>
+          </div>
+        </div>
+        <label class="pm-switch pm-person" id="pmActiveWrap">
+          <input type="checkbox" id="pmActive" role="switch" aria-label="المندوب نشط">
+          <span class="pm-track" aria-hidden="true"></span>
+          <span class="on">نشط</span><span class="off">غير نشط</span>
+        </label>
+      </section>
+
+      <section class="pm-card">
+        <div class="pm-card-hdr">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+          <h4>البيانات الأساسية</h4>
+        </div>
+        <div class="pm-field"><label for="pmNameAr">الاسم بالعربي</label><input type="text" id="pmNameAr" autocomplete="off" maxlength="60" style="direction:rtl;text-align:right;"></div>
+        <div class="pm-grid pm-person" id="pmPhonesRow" style="margin-top:12px;">
+          <div class="pm-field"><label for="pmPhone1">رقم التليفون الأساسي</label><input type="tel" id="pmPhone1" inputmode="numeric" autocomplete="off" maxlength="20"></div>
+          <div class="pm-field"><label for="pmPhone2">رقم تليفون إضافي</label><input type="tel" id="pmPhone2" inputmode="numeric" autocomplete="off" maxlength="20"></div>
+        </div>
+      </section>
+
+      <section class="pm-card pm-person">
+        <div class="pm-card-hdr">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="8" cy="11" r="2.2"/><path d="M4.8 16a3.4 3.4 0 0 1 6.4 0M14 10h5M14 14h4"/></svg>
+          <h4>الرقم القومي</h4>
+          <div class="end"><span class="pm-chip" id="pmNidState"></span><span class="pm-chip">🔒 بـPIN</span></div>
+        </div>
         <div class="pm-nid" id="pmNid">—</div>
         <div class="pm-nid-info" id="pmNidInfo"></div>
-        <div class="pm-row">
-          <button class="btn btn-outline btn-sm" id="pmNidShow" type="button">👁 إظهار</button>
-          <button class="btn btn-outline btn-sm" id="pmNidEdit" type="button">✎ إدخال / تعديل</button>
-          <button class="btn btn-ghost btn-sm" id="pmNidDel" type="button" style="color:var(--red-dark);">حذف الرقم</button>
+        <div class="pm-row" style="justify-content:center;">
+          <button class="btn btn-outline" id="pmNidShow" type="button">إظهار</button>
+          <button class="btn btn-outline" id="pmNidEdit" type="button">إدخال</button>
+          <button class="btn btn-ghost" id="pmNidDel" type="button" style="color:var(--red-dark);">حذف الرقم</button>
         </div>
-        <div class="cn-sub" style="margin:8px 0 0;">كل فتح أو تعديل بيتسجّل باسمك. بعد ٣٠ ثانية الرقم بيتخفى لوحده.</div>
-      </div>
+        <div class="pm-foot-note">كل فتح أو تعديل بيتسجّل باسمك. بعد ٣٠ ثانية الرقم بيتخفى لوحده.</div>
+      </section>
+    </div>
+    <div class="eco-modal-ftr">
+      <div class="pm-err" id="pmErr"></div>
+      <button class="btn btn-ghost" onclick="pmClose()" type="button">إلغاء</button>
+      <button class="btn btn-primary" id="pmSave" type="button">حفظ التغييرات</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ §CROP-MODAL (v2.36.0) ══════════════ -->
+<div class="eco-overlay" id="cropOverlay">
+  <div class="eco-modal" style="max-width:400px;">
+    <div class="eco-modal-hdr"><h3>✂️ قص الصورة</h3><button class="modal-close-x" onclick="crClose()">✕</button></div>
+    <div class="eco-modal-body">
+      <div class="cr-stage" id="crStage"><canvas id="crCanvas"></canvas></div>
+      <div class="cr-zoom"><span aria-hidden="true">➖</span><input type="range" id="crZoom" min="1" max="8" step="0.01" value="1" aria-label="تكبير الصورة"><span aria-hidden="true">➕</span></div>
+      <div class="cn-sub" style="margin:8px 0 0;">اسحب الصورة عشان تحرّكها، وكبّرها بالشريط أو بعجلة الماوس أو بصباعين. اللي جوّه الدايرة هو اللي هيظهر.</div>
+      <div class="pm-row"><button class="btn btn-outline btn-sm" id="crRotate" type="button">↻ تدوير</button></div>
       <div class="confirm-actions">
-        <button class="btn btn-primary" id="pmSave" type="button">💾 حفظ</button>
-        <button class="btn btn-ghost" onclick="pmClose()" type="button">إغلاق</button>
+        <button class="btn btn-primary" id="crOk" type="button">✓ اعتماد القص</button>
+        <button class="btn btn-ghost" onclick="crClose()" type="button">إلغاء</button>
       </div>
     </div>
   </div>
@@ -503,12 +627,14 @@ th.flt-on .th-flt{background:var(--accent-light);border-color:var(--accent-borde
 
 <!-- ══════════════ §PIN-MODAL ══════════════ -->
 <div class="eco-overlay" id="pinOverlay">
-  <div class="eco-modal" style="max-width:380px;">
+  <div class="eco-modal" style="max-width:460px;">
     <div class="eco-modal-hdr"><h3 id="pinHdr">🔒 تأكيد الـ PIN</h3><button class="modal-close-x" onclick="pinClose(null)">✕</button></div>
     <div class="eco-modal-body">
       <p id="pinLead" style="margin-top:0;"></p>
-      <div class="pm-field" id="pinExtraWrap" style="display:none;margin-bottom:10px;"><label for="pinExtra" id="pinExtraLbl"></label>
-        <input type="text" id="pinExtra" autocomplete="off" inputmode="numeric" maxlength="20"></div>
+      <div class="pm-field" id="pinExtraWrap" style="display:none;margin-bottom:14px;"><label for="pinExtra" id="pinExtraLbl"></label>
+        <div class="nid-box"><div class="nid-cells" id="nidCells" aria-hidden="true"></div>
+          <input type="text" id="pinExtra" autocomplete="off" inputmode="numeric" maxlength="24"></div>
+        <div class="nid-status" id="nidStatus" aria-live="polite"></div></div>
       <div class="pm-field"><label for="pinInput">الـ PIN بتاعك</label>
         <input type="password" id="pinInput" autocomplete="off" inputmode="numeric" maxlength="20"></div>
       <div class="pm-err" id="pinErr"></div>
@@ -1336,6 +1462,7 @@ function askPin(title, lead, err, extraLabel, extraKeep) {
   document.getElementById('pinExtraWrap').style.display = extraLabel ? '' : 'none';
   document.getElementById('pinExtraLbl').textContent = extraLabel || '';
   document.getElementById('pinExtra').value = extraLabel ? (extraKeep || '') : '';
+  nidPaint();
   const inp = document.getElementById('pinInput'); inp.value = '';
   document.getElementById('pinOverlay').classList.add('open');
   setTimeout(() => (extraLabel && !extraKeep ? document.getElementById('pinExtra') : inp).focus(), 50);
@@ -1345,14 +1472,41 @@ function pinClose(v) {
   document.getElementById('pinOverlay').classList.remove('open');
   document.getElementById('pinInput').value = '';
   document.getElementById('pinExtra').value = '';   // 🔴 الرقم القومي مايفضلش في الخانة
+  nidPaint();                                       // ولا في المربعات ولا المعاينة
   if (pinResolve) { pinResolve(v); pinResolve = null; }
 }
 document.getElementById('pinOk').addEventListener('click', () => {
   const pin = document.getElementById('pinInput').value;
   const extra = document.getElementById('pinExtra').value.trim();
-  if (!pin || (pinNeedsExtra && !extra)) return;
+  if (pinNeedsExtra && extra.length !== 14) { document.getElementById('pinErr').textContent = 'الرقم القومي لازم يكون ١٤ رقم'; return; }
+  if (!pin) { document.getElementById('pinErr').textContent = 'اكتب الـ PIN بتاعك'; return; }
   pinClose({ pin, extra });
 });
+// خانة الرقم القومي — المعاينة للتأكيد البصري بس، والحكم للـ Worker (validateNationalId)
+const NID_GOV = { '01':'القاهرة','02':'الإسكندرية','03':'بورسعيد','04':'السويس','11':'دمياط','12':'الدقهلية','13':'الشرقية','14':'القليوبية','15':'كفر الشيخ','16':'الغربية','17':'المنوفية','18':'البحيرة','19':'الإسماعيلية','21':'الجيزة','22':'بني سويف','23':'الفيوم','24':'المنيا','25':'أسيوط','26':'سوهاج','27':'قنا','28':'أسوان','29':'الأقصر','31':'البحر الأحمر','32':'الوادي الجديد','33':'مطروح','34':'شمال سيناء','35':'جنوب سيناء','88':'خارج الجمهورية' };
+function nidDecode(v) {
+  const century = { '2': 1900, '3': 2000 }[v[0]];
+  if (!century) return null;
+  const y = century + Number(v.slice(1, 3)), m = Number(v.slice(3, 5)), d = Number(v.slice(5, 7));
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  const gov = NID_GOV[v.slice(7, 9)];
+  if (dt.getUTCMonth() !== m - 1 || dt.getUTCDate() !== d || dt.getTime() > Date.now() || !gov) return null;
+  return { birthDate: `${y}-${v.slice(3, 5)}-${v.slice(5, 7)}`, gender: Number(v[12]) % 2 === 1 ? 'ذكر' : 'أنثى', governorate: gov };
+}
+function nidPaint() {
+  const inp = document.getElementById('pinExtra');
+  const v = String(tbLatin(inp.value.replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)))).replace(/\D/g, '').slice(0, 14);
+  if (inp.value !== v) inp.value = v;
+  document.getElementById('nidCells').innerHTML = Array.from({ length: 14 }, (_, i) =>
+    `<span class="${v[i] ? 'full' : i === v.length ? 'cur' : ''}">${v[i] || ''}</span>`).join('');
+  const st = document.getElementById('nidStatus');
+  if (v.length < 14) { st.innerHTML = `<span>${v.length} من 14 رقم</span>`; return; }
+  const i = nidDecode(v);
+  st.innerHTML = i ? `<span class="good">✓ راجع البيانات:</span> <span class="pm-chip">مواليد ${i.birthDate}</span> <span class="pm-chip">${i.gender}</span> <span class="pm-chip">${esc(i.governorate)}</span>`
+    : '<span class="bad">⚠ الرقم شكله مش مظبوط — راجعه</span>';
+}
+document.getElementById('pinExtra').addEventListener('input', () => { document.getElementById('pinErr').textContent = ''; nidPaint(); });
+document.getElementById('pinExtra').addEventListener('keydown', (e) => { if (e.key === 'Enter') document.getElementById('pinInput').focus(); });
 document.getElementById('pinInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') document.getElementById('pinOk').click(); });
 // PIN غلط = نسأل تاني بالرسالة (والـ Worker بيعدّ المحاولات ويقفل بعد ٥). أي خطأ تاني بيطلع.
 async function withPin(title, lead, fn, extraLabel) {
@@ -1382,32 +1536,59 @@ function pmPaintAvatar() {
 function pmHideNid() {
   clearTimeout(pmHideTimer); pmHideTimer = null;
   const p = pmState && cnProf[pmState.name];
-  document.getElementById('pmNid').textContent = p?.nationalIdMasked || (p?.hasNationalId ? '••••••••••••••' : 'غير مسجّل');
+  const el = document.getElementById('pmNid');
+  el.textContent = p?.hasNationalId ? (p.nationalIdMasked || '••••••••••••••') : 'لسه ما اتسجّلش رقم قومي';
+  el.classList.toggle('empty', !p?.hasNationalId);
   document.getElementById('pmNidInfo').textContent = '';
 }
 function pmRefreshNidButtons() {
   const p = cnProf[pmState.name];
   document.getElementById('pmNidShow').style.display = p.hasNationalId ? '' : 'none';
   document.getElementById('pmNidDel').style.display  = p.hasNationalId ? '' : 'none';
-  document.getElementById('pmNidEdit').textContent   = p.hasNationalId ? '✎ تعديل' : '✎ إدخال';
+  document.getElementById('pmNidEdit').textContent   = p.hasNationalId ? 'تعديل الرقم' : 'إدخال الرقم';
+  const st = document.getElementById('pmNidState');
+  st.textContent = p.hasNationalId ? 'مسجّل' : 'غير مسجّل';
+  st.className = `pm-chip ${p.hasNationalId ? 'ok' : 'no'}`;
 }
 function pmOpen(name) {
   const p = cnProf[name];
   if (!p) { showToast('بيانات المندوب مش متحمّلة — اضغط «تحديث»', 'error'); return; }
   const person = !cnIsProtected(name) && p.kind === 'person';   // النظامي: الاسم بالعربي بس
-  document.querySelectorAll('#pmOverlay .pm-photo, #pmOverlay .pm-box, #pmPhonesRow, #pmActiveWrap').forEach(el => { el.style.display = person ? '' : 'none'; });
+  document.querySelectorAll('#pmOverlay .pm-person').forEach(el => { el.style.display = person ? '' : 'none'; });
   document.getElementById('pmNameAr').value = p.nameAr || '';
-  document.getElementById('pmActive').value = p.active === false ? '0' : '1';
+  document.getElementById('pmActive').checked = p.active !== false;
   pmState = { name, photo: undefined };
-  document.getElementById('pmTitle').textContent = `👤 ${name}`;
+  document.getElementById('pmName').textContent = name;
   document.getElementById('pmResult').innerHTML = '';
   document.getElementById('pmErr').textContent = '';
   document.getElementById('pmPhone1').value = p.phonePrimary || '';
   document.getElementById('pmPhone2').value = p.phoneSecondary || '';
   document.getElementById('pmFile').value = '';
-  pmPaintAvatar(); pmHideNid(); pmRefreshNidButtons();
+  pmPaintAvatar(); pmHideNid(); pmRefreshNidButtons(); pmSync();
   document.getElementById('pmOverlay').classList.add('open');
+  document.getElementById('pmBody').scrollTop = 0;
 }
+// الحقول المتغيّرة بس — مصدر واحد لزرار «حفظ» وللحفظ نفسه
+function pmChanges() {
+  const name = pmState.name, p = cnProf[name], out = {};
+  const v = (id) => document.getElementById(id).value.trim();
+  const ar = v('pmNameAr').replace(/\s+/g, ' ');
+  if (ar !== (p.nameAr || '')) out.nameAr = ar;
+  if (!cnIsProtected(name) && p.kind === 'person') {
+    const active = document.getElementById('pmActive').checked;
+    if (active !== (p.active !== false)) out.active = active;
+    if (v('pmPhone1') !== (p.phonePrimary || '')) out.phonePrimary = v('pmPhone1');
+    if (v('pmPhone2') !== (p.phoneSecondary || '')) out.phoneSecondary = v('pmPhone2');
+  }
+  return out;
+}
+function pmSync() {
+  if (!pmState) return;
+  document.getElementById('pmSave').disabled = cnBusy || (pmState.photo === undefined && !Object.keys(pmChanges()).length);
+  document.getElementById('pmPhotoRemove').style.display =
+    (typeof pmState.photo === 'string' || (pmState.photo === undefined && cnProf[pmState.name].hasPhoto)) ? '' : 'none';
+}
+['pmNameAr', 'pmPhone1', 'pmPhone2', 'pmActive'].forEach(id => ['input', 'change'].forEach(t => document.getElementById(id).addEventListener(t, pmSync)));
 function pmClose() {
   if (cnBusy) return;
   pmHideNid();   // 🔴 الرقم يتمسح من الشاشة مع القفل
@@ -1415,33 +1596,142 @@ function pmClose() {
   pmState = null;
 }
 
-// تصغير الصورة: ٢٥٦px · JPEG · خلفية بيضا (للـ PNG الشفاف). بيشيل EXIF كمان.
-async function pmResize(file) {
-  if (!/^image\/(jpeg|png|webp)$/.test(file.type)) throw new Error('الصورة لازم تكون JPEG أو PNG أو WebP');
-  const bmp = await createImageBitmap(file);
-  const side = 256, scale = Math.min(1, side / Math.max(bmp.width, bmp.height));
-  const w = Math.max(1, Math.round(bmp.width * scale)), h = Math.max(1, Math.round(bmp.height * scale));
+// §CROP (v2.36.0) — قص مربع بالسحب والتكبير والتدوير، وبعدها تصغير لـ٢٥٦px · JPEG · خلفية بيضا
+// (للـ PNG الشفاف). الرسم على canvas بيشيل EXIF كمان.
+const CR_VIEW = 640;       // دقة canvas المعاينة (المعروض ≤ ٣٢٠px)
+const CR_MAX_SRC = 2048;   // صور الموبايل الكبيرة بتتصغّر الأول عشان السحب يفضل سلس
+let crState = null;        // { src: canvas, zoom, x, y } — x/y = مكان ركن الصورة جوّه المعاينة
+
+function crCanvasOf(w, h, paint) {
   const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
-  const ctx = cv.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h); ctx.drawImage(bmp, 0, 0, w, h);
+  paint(cv.getContext('2d'));
+  return cv;
+}
+const crScale = () => CR_VIEW / Math.min(crState.src.width, crState.src.height) * crState.zoom;
+function crClamp() {
+  const s = crScale();
+  crState.x = Math.min(0, Math.max(CR_VIEW - crState.src.width * s, crState.x));
+  crState.y = Math.min(0, Math.max(CR_VIEW - crState.src.height * s, crState.y));
+}
+function crDraw() {
+  const cv = document.getElementById('crCanvas'), ctx = cv.getContext('2d'), s = crScale();
+  cv.width = cv.height = CR_VIEW;
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, CR_VIEW, CR_VIEW);
+  ctx.drawImage(crState.src, crState.x, crState.y, crState.src.width * s, crState.src.height * s);
+}
+function crCenter() {
+  const s = crScale();
+  crState.x = (CR_VIEW - crState.src.width * s) / 2;
+  crState.y = (CR_VIEW - crState.src.height * s) / 2;
+}
+// التكبير حوالين نقطة (px, py) بإحداثيات المعاينة
+function crZoomTo(zoom, px = CR_VIEW / 2, py = CR_VIEW / 2) {
+  const z = Math.min(8, Math.max(1, zoom)), k = z / crState.zoom;
+  crState.x = px - (px - crState.x) * k;
+  crState.y = py - (py - crState.y) * k;
+  crState.zoom = z;
+  document.getElementById('crZoom').value = z;
+  crClamp(); crDraw();
+}
+async function crOpen(file) {
+  if (!/^image\/(jpeg|png|webp)$/.test(file.type)) throw new Error('الصورة لازم تكون JPEG أو PNG أو WebP');
+  const owner = pmState;
+  const bmp = await createImageBitmap(file);
+  if (pmState !== owner) return;   // النافذة اتقفلت أو اتفتح مندوب تاني أثناء القراءة
+  const k = Math.min(1, CR_MAX_SRC / Math.max(bmp.width, bmp.height));
+  const w = Math.max(1, Math.round(bmp.width * k)), h = Math.max(1, Math.round(bmp.height * k));
+  crState = { src: crCanvasOf(w, h, ctx => ctx.drawImage(bmp, 0, 0, w, h)), zoom: 1, x: 0, y: 0 };
+  crPointers.clear();
+  document.getElementById('crZoom').value = 1;
+  crCenter(); crDraw();
+  document.getElementById('cropOverlay').classList.add('open');
+}
+function crClose() {
+  document.getElementById('cropOverlay').classList.remove('open');
+  document.getElementById('pmFile').value = '';   // عشان نفس الملف يتختار تاني
+  crState = null;
+}
+function crRotate() {
+  const { src } = crState;
+  crState.src = crCanvasOf(src.height, src.width, ctx => { ctx.translate(src.height, 0); ctx.rotate(Math.PI / 2); ctx.drawImage(src, 0, 0); });
+  crState.zoom = 1; document.getElementById('crZoom').value = 1;
+  crCenter(); crDraw();
+}
+function crResult() {
+  const s = crScale(), side = CR_VIEW / s;
+  const out = Math.max(1, Math.min(256, Math.round(side)));
+  const cv = crCanvasOf(out, out, ctx => {
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, out, out);
+    ctx.drawImage(crState.src, -crState.x / s, -crState.y / s, side, side, 0, 0, out, out);
+  });
   for (const q of [0.85, 0.75, 0.6, 0.45]) {
     const url = cv.toDataURL('image/jpeg', q);
     if (Math.floor(url.length * 3 / 4) <= cnMaxPhoto) return url;
   }
   throw new Error('الصورة لسه كبيرة بعد التصغير — جرّب صورة تانية');
 }
+
+const crPointers = new Map();
+const crStage = document.getElementById('crStage');
+function crPoint(e) {
+  const r = crStage.getBoundingClientRect(), k = CR_VIEW / r.width;
+  return { x: (e.clientX - r.left) * k, y: (e.clientY - r.top) * k };
+}
+crStage.addEventListener('pointerdown', (e) => {
+  if (!crState) return;
+  crStage.setPointerCapture(e.pointerId);
+  crPointers.set(e.pointerId, crPoint(e));
+});
+crStage.addEventListener('pointermove', (e) => {
+  const prev = crPointers.get(e.pointerId); if (!crState || !prev) return;
+  const now = crPoint(e);
+  const other = [...crPointers].find(([id]) => id !== e.pointerId)?.[1];
+  crPointers.set(e.pointerId, now);
+  if (other) {   // صباعين = تكبير حوالين النص بينهم
+    const d0 = Math.hypot(prev.x - other.x, prev.y - other.y), d1 = Math.hypot(now.x - other.x, now.y - other.y);
+    crState.x += (now.x - prev.x) / 2; crState.y += (now.y - prev.y) / 2;
+    crZoomTo(crState.zoom * (d0 ? d1 / d0 : 1), (now.x + other.x) / 2, (now.y + other.y) / 2);
+    return;
+  }
+  crState.x += now.x - prev.x; crState.y += now.y - prev.y;
+  crClamp(); crDraw();
+});
+['pointerup', 'pointercancel'].forEach(t => crStage.addEventListener(t, (e) => crPointers.delete(e.pointerId)));
+crStage.addEventListener('wheel', (e) => {
+  if (!crState) return;
+  e.preventDefault();
+  const p = crPoint(e);
+  crZoomTo(crState.zoom * (e.deltaY < 0 ? 1.1 : 1 / 1.1), p.x, p.y);
+}, { passive: false });
+document.getElementById('crZoom').addEventListener('input', function () { if (crState) crZoomTo(Number(this.value)); });
+document.getElementById('crRotate').addEventListener('click', () => { if (crState) crRotate(); });
+document.getElementById('crOk').addEventListener('click', () => {
+  if (!crState || !pmState) return;
+  try { pmState.photo = crResult(); pmPaintAvatar(); pmSync(); document.getElementById('pmErr').textContent = ''; }
+  catch (e) { document.getElementById('pmErr').textContent = e.message; }
+  crClose();
+});
 document.getElementById('pmFile').addEventListener('change', async function () {
   const f = this.files && this.files[0]; if (!f || !pmState) return;
-  try { pmState.photo = await pmResize(f); pmPaintAvatar(); document.getElementById('pmErr').textContent = ''; }
-  catch (e) { document.getElementById('pmErr').textContent = e.message; }
+  try { await crOpen(f); document.getElementById('pmErr').textContent = ''; }
+  catch (e) { document.getElementById('pmErr').textContent = e.message; this.value = ''; }
 });
 document.getElementById('pmPhotoRemove').addEventListener('click', () => {
   if (!pmState) return;
-  pmState.photo = cnProf[pmState.name].hasPhoto ? null : undefined; pmPaintAvatar();
+  pmState.photo = cnProf[pmState.name].hasPhoto ? null : undefined; pmPaintAvatar(); pmSync();
 });
 
 function pmShowResult(parts, ok) {
   document.getElementById('pmResult').innerHTML =
     `<div class="cn-result ${ok ? 'success' : 'error'}"><span class="badge">${ok ? '✓ تم' : '✗ فشل'}</span>${parts.map(esc).join('<br>')}</div>`;
+  document.getElementById('pmBody').scrollTop = 0;
+}
+// بعد الحفظ: النافذة اتقفلت — التحذيرات ليها نافذة لوحدها (التوست بيختفي)
+function pmSavedPopup(name, lines) {
+  const cancel = document.querySelector('#confirmOverlay .btn-ghost');
+  cancel.style.display = 'none';
+  askConfirm({ header: '⚠ اتحفظ مع ملاحظات', lead: `بيانات «${name}» اتحفظت، لكن:`,
+    lines: lines.map(text => ({ text, warn: true })), okLabel: 'تمام', cls: 'btn-primary' }).then(() => { cancel.style.display = ''; });
 }
 function pmApplyProfile(name, resp) {
   const old = cnProf[name];
@@ -1453,56 +1743,52 @@ function pmApplyProfile(name, resp) {
 document.getElementById('pmSave').addEventListener('click', async () => {
   if (!pmState || cnBusy) return;
   const name = pmState.name, p = cnProf[name];
-  const v1 = document.getElementById('pmPhone1').value.trim(), v2 = document.getElementById('pmPhone2').value.trim();
-  const body = { employee: ecoSession.username, name, expectedVersion: p.version || undefined };
-  const ar = document.getElementById('pmNameAr').value.replace(/\s+/g, ' ').trim();
-  const person = !cnIsProtected(name) && p.kind === 'person';
-  const active = document.getElementById('pmActive').value === '1';
-  if (ar !== (p.nameAr || '')) body.nameAr = ar;
-  if (person && active !== (p.active !== false)) body.active = active;
-  if (v1 !== (p.phonePrimary || '')) body.phonePrimary = v1;
-  if (v2 !== (p.phoneSecondary || '')) body.phoneSecondary = v2;
-  const hasPhones = ['phonePrimary', 'phoneSecondary', 'nameAr', 'active'].some(k => k in body);
-  const hasPhoto = pmState.photo !== undefined;
-  if (!hasPhones && !hasPhoto) { pmShowResult(['مفيش تعديل مطلوب حفظه'], false); return; }
+  const changes = pmChanges();
+  const hasData = Object.keys(changes).length > 0, hasPhoto = pmState.photo !== undefined;
+  if (!hasData && !hasPhoto) return;
 
-  cnBusy = true; document.getElementById('pmSave').disabled = true;
-  const msgs = []; let allOk = true;
+  const btn = document.getElementById('pmSave');
+  cnBusy = true; btn.disabled = true; btn.textContent = 'جاري الحفظ…';
+  document.getElementById('pmResult').innerHTML = '';
+  const msgs = [], warns = []; let allOk = true;
   try {
-    if (hasPhones) {
-      const d = await apiPost('update_courier_profile', body);
-      if (d.status === 'success') { pmApplyProfile(name, d.profile); msgs.push(d.message); (d.notices || []).forEach(n => msgs.push('⚠️ ' + n)); }
+    if (hasData) {
+      const d = await apiPost('update_courier_profile', { employee: ecoSession.username, name, expectedVersion: p.version || undefined, ...changes });
+      if (d.status === 'success') { pmApplyProfile(name, d.profile); msgs.push(d.message); warns.push(...(d.notices || []), ...(d.warnings || [])); }
       else { allOk = false; msgs.push(d.error || d.status); }
-      if (d.logged === false) msgs.push('⚠️ العملية تمت لكن ما اتسجّلتش في السجل');
+      if (d.logged === false) warns.push('العملية تمت لكن ما اتسجّلتش في السجل');
     }
     if (hasPhoto && allOk) {
       const d = await apiPost('set_courier_photo', { employee: ecoSession.username, name, dataUrl: pmState.photo });
       if (d.status === 'success') {
         pmApplyProfile(name, d.profile);
         if (pmState.photo) cnPhotoCache[name] = { t: d.profile.photoUpdatedAt, url: pmState.photo }; else delete cnPhotoCache[name];
-        pmState.photo = undefined; msgs.push(d.message);
+        pmState.photo = undefined; msgs.push(d.message); warns.push(...(d.warnings || []));
+        if (d.logged === false) warns.push('تعديل الصورة ما اتسجّلش في السجل');
       } else { allOk = false; msgs.push(d.error || d.status); }
     }
-    pmShowResult(msgs, allOk); playBeep(allOk ? 'success' : 'warn');
-    // الحقول اتحدّثت من الرد — مفيش cnLoad عشان ترتيب غير محفوظ مايضيعش
-    document.getElementById('pmPhone1').value = cnProf[name].phonePrimary || '';
-    document.getElementById('pmPhone2').value = cnProf[name].phoneSecondary || '';
-    document.getElementById('pmNameAr').value = cnProf[name].nameAr || '';
-    document.getElementById('pmActive').value = cnProf[name].active === false ? '0' : '1';
-    pmPaintAvatar(); cnSetAvatar(name); pmRefreshNidButtons();
+    cnSetAvatar(name);
+    // الحقول مش بتتكتب من جديد عند الفشل — اللي الموظف كتبه بيفضل مكانه
+    if (allOk) {
+      cnBusy = false; pmClose();
+      playBeep(warns.length ? 'warn' : 'success');
+      if (warns.length) pmSavedPopup(name, warns);
+      else showToast(`✓ اتحفظت بيانات «${name}»`, 'success');
+    } else { pmShowResult([...msgs, ...warns], false); playBeep('warn'); }
   } catch (e) {
     // 🔴 فشل شبكة بعد ما النداء ممكن يكون وصل = «معرفناش» مش «فشل»
     pmShowResult([`ما قدرناش نتأكد: ${e.message}`, 'اقفل النافذة وحدّث القايمة وشوف إن كان الحفظ تم.'], false); playBeep('error');
   } finally {
-    cnBusy = false; document.getElementById('pmSave').disabled = false; cnRender();
+    cnBusy = false; btn.textContent = 'حفظ التغييرات'; pmSync(); cnRender();
   }
 });
 
 // ── الرقم القومي (PIN) ───────────────────────────────
 function pmShowNid(d) {
-  document.getElementById('pmNid').textContent = d.nationalId;
+  const el = document.getElementById('pmNid');
+  el.textContent = d.nationalId; el.classList.remove('empty');
   const i = d.info;
-  document.getElementById('pmNidInfo').textContent = i ? `مواليد ${i.birthDate} · ${i.gender} · ${i.governorate}` : '';
+  document.getElementById('pmNidInfo').innerHTML = i ? [`مواليد ${i.birthDate}`, i.gender, i.governorate].map(t => `<span class="pm-chip">${esc(t)}</span>`).join('') : '';
   clearTimeout(pmHideTimer);
   pmHideTimer = setTimeout(pmHideNid, 30000);
 }
@@ -1605,6 +1891,7 @@ document.addEventListener('keydown', (e) => {
   document.getElementById('changelogOverlay')?.classList.remove('open');
   if (document.getElementById('pinOverlay')?.classList.contains('open')) { pinClose(null); return; }
   if (document.getElementById('confirmOverlay')?.classList.contains('open')) { closeConfirm(false); return; }
+  if (document.getElementById('cropOverlay')?.classList.contains('open')) { crClose(); return; }
   if (document.getElementById('pmOverlay')?.classList.contains('open')) pmClose();
 });
 
