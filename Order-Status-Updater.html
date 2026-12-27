@@ -637,18 +637,9 @@ body.col-resizing{cursor:col-resize;user-select:none;}
 .ef-head { display: flex; align-items: center; justify-content: space-between; font-size: 12.5px; font-weight: 800; color: var(--red); }
 
 /* بلاطات المناديب (صورة + اسم) */
-.osu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
-.osu-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
-.osu-tile { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 10px 12px; border-radius: 14px; border: 2px solid var(--border-strong); background: var(--surface); color: var(--text-primary); font-family: inherit; text-align: start; cursor: pointer; transition: border-color .15s, background .15s; }
-.osu-tile:hover:not(.none) { border-color: var(--sc); background: var(--sc-l); }
-.osu-tile .nm { font-weight: 800; font-size: 14px; overflow-wrap: anywhere; }
-.osu-tile .sub { display: block; font-size: 11.5px; color: var(--text-secondary); font-weight: 600; }
-.osu-tile .tg { margin-inline-start: auto; font-size: 10.5px; font-weight: 800; border-radius: 999px; padding: 2px 9px; border: 1.5px solid var(--sc-b); background: var(--sc-l); color: var(--sc); white-space: nowrap; }
-.osu-tile.none { border-style: dashed; background: var(--surface-2); cursor: not-allowed; }
-.osu-tile.none .tg { border-color: var(--red-border); background: var(--red-light); color: var(--red); }
-.osu-tile.sm { padding: 7px 10px; border-radius: 12px; }
-.osu-tile.sm .nm { font-size: 13px; }
-.osu-tile.on { border-color: var(--sc); background: var(--sc-l); }
+.osu-picker { display: flex; flex-direction: column; gap: 10px; }
+.osu-picker > .eco-inactive-btn { align-self: flex-start; }
+.eco-ctiles.osu-suggest { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
 .osu-warn { border: 2px solid var(--amber-border); background: var(--amber-light); color: var(--amber); border-radius: 12px; padding: 12px 16px; font-size: 14px; font-weight: 800; text-align: center; }
 /* زرار «تأكيد المندوب» — أخضر */
 .osu-ok { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 56px; padding: 10px 16px; border-radius: 14px; border: 2px solid var(--green); background: var(--green); color: var(--on-accent); font-family: inherit; font-size: 16px; font-weight: 800; cursor: pointer; transition: filter .15s; }
@@ -658,9 +649,6 @@ body.col-resizing{cursor:col-resize;user-select:none;}
 .osu-more { display: flex; align-items: center; justify-content: center; gap: 12px; min-height: 68px; padding: 10px 14px; border-radius: 14px; border: 2px dashed var(--red); background: var(--red-light); color: var(--red); font-family: inherit; font-size: 15px; font-weight: 800; cursor: pointer; }
 .osu-more:hover { border-style: solid; }
 .osu-more .plus { width: 36px; height: 36px; border-radius: 50%; background: var(--red); color: var(--on-accent); display: inline-flex; align-items: center; justify-content: center; font-size: 22px; line-height: 1; }
-.osu-confirmed { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; border: 2px solid var(--sc); background: var(--sc-l); border-radius: 14px; padding: 10px 14px; }
-.osu-confirmed .nm { font-weight: 800; font-size: 15px; color: var(--sc); }
-.osu-confirmed .sp { flex: 1; }
 .av { --s: 36px; width: var(--s); height: var(--s); border-radius: 50%; overflow: hidden; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; background: var(--sc-l); border: 2px solid var(--surface); box-shadow: 0 0 0 1.5px var(--border-strong); color: var(--sc); font-weight: 800; font-size: calc(var(--s) * .42); }
 .av img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .av .av-def { width: 100%; height: 100%; display: block; }
@@ -813,7 +801,18 @@ body.col-resizing{cursor:col-resize;user-select:none;}
 
       <div class="cl-version-block">
         <div class="cl-version-row">
-          <span class="cl-ver-badge" id="clLatestVerBadge">v2.35.0</span>
+          <span class="cl-ver-badge" id="clLatestVerBadge">v2.38.0</span>
+          <span class="cl-ver-date">27-12-2026</span>
+        </div>
+        <ul class="cl-items">
+          <li class="cl-item"><span class="cl-tag change">تغيير</span><span><strong>تصميم واحد لاختيار المندوب</strong> في «تحصيل المناديب» و«تحديث حالة الأوردرات»: بلاطات بصورة أكبر، والمختار بتعبئة كاملة، وبعد التأكيد بطاقة بصورة كبيرة.</span></li>
+          <li class="cl-item"><span class="cl-tag new">جديد</span><span><strong>بحث بالاسم</strong> (عربي أو إنجليزي) فوق قايمة المناديب.</span></li>
+        </ul>
+      </div>
+
+      <div class="cl-version-block">
+        <div class="cl-version-row">
+          <span class="cl-ver-badge">v2.35.0</span>
           <span class="cl-ver-date">27-12-2026</span>
         </div>
         <ul class="cl-items">
@@ -1446,7 +1445,7 @@ body.col-resizing{cursor:col-resize;user-select:none;}
         <input type="text" id="entryInput" class="entry-input" aria-label="رقم الأوردر أو باركود الفاتورة" autocomplete="off" spellcheck="false" inputmode="numeric" />
       </div>
       <div class="alt-search-panel" id="altSearchPanel" style="display:none">
-        <div class="osu-grid" id="altCourierGrid"><div class="courier-hint">⏳ جاري التحميل...</div></div>
+        <div id="altCourierGrid"><div class="courier-hint">⏳ جاري التحميل...</div></div>
       </div>
       <div class="entry-fails" id="entryFails" hidden></div>
     </div>
@@ -2038,46 +2037,6 @@ function switchMainTab(tab) {
   else if (!logLoaded) { loadLogFilterLists(); fetchLog(); }
 }
 
-// ─── §TOOL-JS::avatars — صور المناديب من Worker «أسماء المناديب» (get_courier_photo) ───
-// الصورة تحسين عرض: الفشل أو غيابها = الحرف الأول. ٣ نداءات في نفس الوقت، وبتتخزّن في الجلسة.
-const courierApi = ecoApi(ECO_WORKERS.couriers);
-const courierPhotos = {};          // name → dataUrl | null (مفيش صورة / فشل)
-const photoQueue = new Set();
-
-// v2.15.0 — الصورة الافتراضية (بدل أول حرف): دايرة رمادي + راس وكتاف غامقين
-const DEFAULT_AVATAR_SVG = '<svg class="av-def" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" fill="#9ca3af"/><circle cx="20" cy="15.5" r="7.2" fill="#111827"/><path d="M5.5 40c0-8.6 6.5-14 14.5-14s14.5 5.4 14.5 14z" fill="#111827"/></svg>';
-function cInitial() { return DEFAULT_AVATAR_SVG; }
-function cAvatar(name, size) {
-  const url = courierPhotos[name];
-  return `<span class="av" data-av="${escAttr(name)}" style="--s:${size || 36}px">${url ? `<img src="${url}" alt="">` : cInitial(name)}</span>`;
-}
-function paintAvatar(name) {
-  const url = courierPhotos[name];
-  if (!url) return;
-  document.querySelectorAll('.av[data-av]').forEach(el => { if (el.dataset.av === name) el.innerHTML = `<img src="${url}" alt="">`; });
-}
-async function ensureCourierPhotos(names) {
-  const fresh = [...new Set(names)].filter(n => n && n !== NO_COURIER_LABEL && !(n in courierPhotos) && !photoQueue.has(n));
-  if (!fresh.length) return;
-  fresh.forEach(n => photoQueue.add(n));
-  if (!(await ecoCouriersLoad())) { fresh.forEach(n => photoQueue.delete(n)); return; }   // فشل التحميل: نحاول تاني أول ما يتعاد الرسم
-  const todo = fresh.filter(n => ecoCourierInfo(n)?.hasPhoto);
-  fresh.filter(n => !todo.includes(n)).forEach(n => { courierPhotos[n] = null; photoQueue.delete(n); });
-  let i = 0;
-  const work = async () => {
-    while (i < todo.length) {
-      const n = todo[i++];
-      try {
-        const d = await courierApi.apiGet('get_courier_photo', { name: n });
-        courierPhotos[n] = (d && d.dataUrl) || null;
-        paintAvatar(n);
-      } catch { courierPhotos[n] = null; }
-      finally { photoQueue.delete(n); }
-    }
-  };
-  await Promise.all([work(), work(), work()]);
-}
-
 // ─── §TOOL-JS::renderTargetGrid (step 1 — full grid, shown before selection or on "تغيير الحالة") ───
 function renderTargetGrid() {
   const grid = document.getElementById('statusGrid');
@@ -2217,8 +2176,15 @@ function refreshAltSearchVisibility() {
 function courierGridButtonsHTML(list, onClickFn) {
   const { shown, inactive } = ecoCourierSplit(list);
   ensureCourierPhotos(shown);
-  const noneBtn = `<button class="osu-tile sm none" style="cursor:pointer" onclick="${onClickFn}('__NONE__')"><span class="av">🚫</span><span class="nm">${escHtml(NO_COURIER_LABEL)}</span></button>`;
-  return noneBtn + shown.map(c => `<button class="osu-tile sm" onclick="${onClickFn}('${escJsAttr(c)}')">${cAvatar(c, 34)}<span class="nm">${escHtml(ecoCourierLabel(c))}${ecoInactiveTagHTML(c)}</span></button>`).join('') + ecoInactiveBtnHTML(inactive.length);
+  const noneBtn = ecoCourierNoneTileHTML(NO_COURIER_LABEL, { attrs: `onclick="${onClickFn}('__NONE__')"` });
+  return `<div class="osu-picker" data-eco-cscope>${ecoCourierSearchHTML('osu-alt')}<div class="eco-ctiles">${noneBtn}${shown.map(c => ecoCourierTileHTML(c, { attrs: `onclick="${onClickFn}('${escJsAttr(c)}')"` })).join('')}</div><div class="eco-cnone" hidden>لا يوجد مندوب بهذا الاسم.</div>${ecoInactiveBtnHTML(inactive.length)}</div>`;
+}
+
+// رسم قايمة «أوردرات مندوب» وتطبيق البحث المكتوب عليها
+function paintAltGrid(list) {
+  const grid = document.getElementById('altCourierGrid');
+  grid.innerHTML = courierGridButtonsHTML(list, 'openCourierSearch');
+  ecoCourierFilter(grid.querySelector('[data-eco-cscope]'));
 }
 
 async function toggleAltSearch() {
@@ -2226,10 +2192,10 @@ async function toggleAltSearch() {
   const opening = panel.style.display === 'none';
   panel.style.display = opening ? 'block' : 'none';
   if (!opening) return;
+  ecoCourierSearchReset('osu-alt');
   const grid = document.getElementById('altCourierGrid');
   grid.innerHTML = '<div class="courier-hint">⏳ جاري التحميل...</div>';
-  const list = await ensureCourierList();
-  grid.innerHTML = courierGridButtonsHTML(list, 'openCourierSearch');
+  paintAltGrid(await ensureCourierList());
 }
 
 // ─── §TOOL-JS::renderCourierStep (step 3 — v2.14.0: بلاطات بصورة المندوب) ───
@@ -2271,7 +2237,7 @@ function renderCourierStep() {
   // ── حالة: مؤكَّد، ومش متطلوب فتح البيكر ──
   if (courierConfirmed && !courierPickerForced) {
     hdr.innerHTML = head(true);
-    body.innerHTML = `<div class="osu-confirmed">${cAvatar(currentCourier, 44)}<span class="nm">${escHtml(ecoCourierLabel(currentCourier))}${ecoInactiveTagHTML(currentCourier)}</span><span class="sp"></span>
+    body.innerHTML = `<div class="eco-cconf">${ecoCourierConfInner(currentCourier)}
       <button class="osu-pill" onclick="openCourierPicker()">⇄ تغيير المندوب</button></div>`;
     ensureCourierPhotos([currentCourier]);
     updateActionState();
@@ -2302,10 +2268,9 @@ function renderCourierStep() {
   const tiles = labels.map(label => {
     const ids  = grouped[label];
     const list = ids.slice(0, 3).map(nameOf).join(' ') + (ids.length > 3 ? ` +${ids.length - 3}` : '');
-    if (label === NO_COURIER_LABEL) {
-      return `<div class="osu-tile none" aria-disabled="true"><span class="av">?</span><span><span class="nm">${escHtml(label)}</span><span class="sub">${escHtml(list)}</span></span><span class="tg">غير متاح</span></div>`;
-    }
-    return `<button class="osu-tile" onclick="chooseCourier('${escJsAttr(label)}')">${cAvatar(label, 44)}<span><span class="nm">${escHtml(ecoCourierLabel(label))}${ecoInactiveTagHTML(label)}</span><span class="sub">${ids.length.toLocaleString('en-US')} ${ordWord(ids.length)} · ${escHtml(list)}</span></span>${registered.length === 1 ? '<span class="tg">مقترح</span>' : ''}</button>`;
+    const sub = `${ids.length.toLocaleString('en-US')} ${ordWord(ids.length)} · ${escHtml(list)}`;
+    if (label === NO_COURIER_LABEL) return ecoCourierNoneTileHTML(label, { disabled: true, sub: escHtml(list), tag: 'غير متاح' });
+    return ecoCourierTileHTML(label, { sub, tag: registered.length === 1 ? 'مقترح' : '', attrs: `onclick="chooseCourier('${escJsAttr(label)}')"` });
   }).join('');
 
   // «اختيار مندوب آخر» — دايمًا بثيم أحمر، والنص على حسب الحالة
@@ -2324,8 +2289,8 @@ function renderCourierStep() {
   body.innerHTML = `<div class="osu-cbody" style="padding:0">
       ${multiAlert}
       ${okBtn}
-      <div class="osu-tiles">${tiles}${more}</div>
-      ${step3ListOpen ? '<div class="osu-sec">كل المناديب</div><div class="osu-grid" id="step3FullList"><div class="courier-hint">⏳ جاري التحميل...</div></div>' : ''}
+      <div class="eco-ctiles osu-suggest">${tiles}${more}</div>
+      ${step3ListOpen ? '<div class="osu-sec">كل المناديب</div><div id="step3FullList"><div class="courier-hint">⏳ جاري التحميل...</div></div>' : ''}
       ${cancel}
     </div>`;
   ensureCourierPhotos(registered);
@@ -2346,6 +2311,7 @@ function cancelCourierPicker() {
 
 function toggleStep3FullList() {
   step3ListOpen = !step3ListOpen;
+  ecoCourierSearchReset('osu-step');
   renderCourierStep();
 }
 async function fillStep3List() {
@@ -2354,9 +2320,8 @@ async function fillStep3List() {
   if (!grid) return;
   if (!list.length) { grid.innerHTML = '<div class="courier-hint err">⚠️ لا توجد قائمة مناديب معرّفة</div>'; return; }
   const { shown, inactive } = ecoCourierSplit(list, c => c === currentCourier);
-  grid.innerHTML = shown.map(c =>
-    `<button class="osu-tile sm ${c === currentCourier ? 'on' : ''}" onclick="chooseCourier('${escJsAttr(c)}')">${cAvatar(c, 34)}<span class="nm">${escHtml(ecoCourierLabel(c))}${ecoInactiveTagHTML(c)}</span></button>`
-  ).join('') + ecoInactiveBtnHTML(inactive.length);
+  grid.innerHTML = `<div class="osu-picker" data-eco-cscope>${ecoCourierSearchHTML('osu-step')}<div class="eco-ctiles">${shown.map(c => ecoCourierTileHTML(c, { on: c === currentCourier, attrs: `onclick="chooseCourier('${escJsAttr(c)}')"` })).join('')}</div><div class="eco-cnone" hidden>لا يوجد مندوب بهذا الاسم.</div>${ecoInactiveBtnHTML(inactive.length)}</div>`;
+  ecoCourierFilter(grid.firstElementChild);
   ensureCourierPhotos(shown);
 }
 
@@ -4792,7 +4757,7 @@ checkWorkerVersion(PAGE_WORKERS);
 ecoCouriersOnChange(async () => {
   renderCourierStep(); renderOrders(); updateActionState();
   const alt = document.getElementById('altSearchPanel');
-  if (alt && alt.style.display !== 'none') document.getElementById('altCourierGrid').innerHTML = courierGridButtonsHTML(await ensureCourierList(), 'openCourierSearch');
+  if (alt && alt.style.display !== 'none') paintAltGrid(await ensureCourierList());
   const ml = document.getElementById('lfMsList');
   if (ml && ml.dataset.k === 'courier') { ml.innerHTML = msListHtml('courier'); msSyncAll('courier'); }
 });

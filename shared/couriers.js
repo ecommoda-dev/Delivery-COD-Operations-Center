@@ -79,3 +79,89 @@ document.addEventListener('click', (e) => {
   ecoCourierShowInactive = !ecoCourierShowInactive;
   ecoCouriersEmit();
 }, true);
+
+// ─── §COURIER-AVATARS — صور المناديب (get_courier_photo) — مصدر واحد للأداتين (v2.38.0) ───
+// الصورة تحسين عرض: الفشل أو غيابها = الصورة الافتراضية. ٣ نداءات في نفس الوقت، وبتتخزّن في الجلسة.
+const courierPhotos = {};          // name → dataUrl | null (مفيش صورة / فشل)
+const photoQueue = new Set();
+const DEFAULT_AVATAR_SVG = '<svg class="av-def" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" fill="#9ca3af"/><circle cx="20" cy="15.5" r="7.2" fill="#111827"/><path d="M5.5 40c0-8.6 6.5-14 14.5-14s14.5 5.4 14.5 14z" fill="#111827"/></svg>';
+const ecoCEsc = (s) => String(s ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+
+function cAvatar(name, size) {
+  const url = courierPhotos[name];
+  return `<span class="av" data-av="${ecoCEsc(name)}" style="--s:${size || 36}px">${url ? `<img src="${url}" alt="">` : DEFAULT_AVATAR_SVG}</span>`;
+}
+function paintAvatar(name) {
+  const url = courierPhotos[name];
+  if (!url) return;
+  document.querySelectorAll('.av[data-av]').forEach(el => { if (el.dataset.av === name) el.innerHTML = `<img src="${url}" alt="">`; });
+}
+async function ensureCourierPhotos(names) {
+  const fresh = [...new Set(names)].filter(n => n && !(n in courierPhotos) && !photoQueue.has(n));
+  if (!fresh.length || !isConfigured()) return;
+  fresh.forEach(n => photoQueue.add(n));
+  if (!(await ecoCouriersLoad())) { fresh.forEach(n => photoQueue.delete(n)); return; }   // فشل التحميل: نحاول تاني أول ما يتعاد الرسم
+  const todo = fresh.filter(n => ecoCourierInfo(n)?.hasPhoto);
+  fresh.filter(n => !todo.includes(n)).forEach(n => { courierPhotos[n] = null; photoQueue.delete(n); });
+  let i = 0;
+  const work = async () => {
+    while (i < todo.length) {
+      const n = todo[i++];
+      try {
+        const d = await ecoCourierApi.apiGet('get_courier_photo', { name: n });
+        courierPhotos[n] = (d && d.dataUrl) || null;
+        paintAvatar(n);
+      } catch { courierPhotos[n] = null; }
+      finally { photoQueue.delete(n); }
+    }
+  };
+  await Promise.all([work(), work(), work()]);
+}
+
+// ─── §COURIER-PICKER — البلاطة والبطاقة المؤكَّدة والبحث بالاسم (v2.38.0 · التنسيق في hub.css) ───
+const ECO_COURIER_SYS = new Set(['bosta', 'showroom']);
+const ecoCourierNorm = (s) => String(s ?? '').toLowerCase().replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/\s+/g, ' ').trim();
+
+// `attrs` = سمات الزرار الخاصة بالأداة (مهرَّبة من المستدعي) · `sub`/`tag` = HTML جاهز
+function ecoCourierTileHTML(name, { on = false, cls = '', attrs = '', sub = '', tag = '' } = {}) {
+  const sys = ECO_COURIER_SYS.has(ecoCourierKey(name));
+  return `<button type="button" class="eco-ctile${on ? ' on' : ''}${sys ? ' sys' : ''}${cls ? ' ' + cls : ''}" data-cq="${ecoCEsc(ecoCourierNorm(ecoCourierHay(name)))}" aria-pressed="${on}" ${attrs}>`
+    + `${cAvatar(name, 72)}<span class="nm">${ecoCEsc(ecoCourierLabel(name))}</span>${ecoInactiveTagHTML(name)}`
+    + `${sub ? `<span class="sub">${sub}</span>` : ''}${tag ? `<span class="tg">${tag}</span>` : ''}</button>`;
+}
+// «بدون مندوب» — مش مندوب، فمالهوش صورة
+function ecoCourierNoneTileHTML(label, { attrs = '', sub = '', tag = '', disabled = false } = {}) {
+  const inner = '<span class="none-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg></span>'
+    + `<span class="nm">${ecoCEsc(label)}</span>${sub ? `<span class="sub">${sub}</span>` : ''}${tag ? `<span class="tg">${tag}</span>` : ''}`;
+  return disabled ? `<div class="eco-ctile none off" aria-disabled="true">${inner}</div>`
+    : `<button type="button" class="eco-ctile none" ${attrs}>${inner}</button>`;
+}
+// محتوى بطاقة المندوب المؤكَّد — الحاوية `.eco-cconf` وأزرارها من الأداة
+function ecoCourierConfInner(name, extra = '') {
+  return `${cAvatar(name, 104)}<span class="who"><span class="lbl">المندوب المؤكَّد</span><span class="nm">${ecoCEsc(ecoCourierLabel(name))}${extra}${ecoInactiveTagHTML(name)}</span></span><span class="sp"></span>`;
+}
+
+// البحث: بيخفي البلاطات جوّه أقرب `[data-eco-cscope]` من غير إعادة رسم (التركيز بيفضل).
+const ecoCourierQuery = {};
+function ecoCourierSearchHTML(key) {
+  return `<label class="eco-csearch">بحث بالاسم<input type="text" data-eco-csearch="${key}" value="${ecoCEsc(ecoCourierQuery[key] || '')}" autocomplete="off" spellcheck="false"></label>`;
+}
+function ecoCourierFilter(scope) {
+  if (!scope) return;
+  const input = scope.querySelector('[data-eco-csearch]');
+  const q = input ? ecoCourierNorm(input.value) : '';
+  let shown = 0;
+  scope.querySelectorAll('.eco-ctile[data-cq]').forEach(el => { el.hidden = !!q && !el.dataset.cq.includes(q); if (!el.hidden) shown++; });
+  const none = scope.querySelector('.eco-cnone');
+  if (none) none.hidden = !q || shown > 0;
+}
+function ecoCourierSearchReset(key) {
+  ecoCourierQuery[key] = '';
+  document.querySelectorAll(`[data-eco-csearch="${key}"]`).forEach(i => { i.value = ''; });
+}
+document.addEventListener('input', (e) => {
+  const i = e.target.closest && e.target.closest('[data-eco-csearch]');
+  if (!i) return;
+  ecoCourierQuery[i.dataset.ecoCsearch] = i.value;
+  ecoCourierFilter(i.closest('[data-eco-cscope]'));
+});
