@@ -813,7 +813,17 @@ body.col-resizing{cursor:col-resize;user-select:none;}
 
       <div class="cl-version-block">
         <div class="cl-version-row">
-          <span class="cl-ver-badge" id="clLatestVerBadge">v2.25.0</span>
+          <span class="cl-ver-badge" id="clLatestVerBadge">v2.35.0</span>
+          <span class="cl-ver-date">27-12-2026</span>
+        </div>
+        <ul class="cl-items">
+          <li class="cl-item"><span class="cl-tag new">جديد</span><span><strong>اسم المندوب بالعربي</strong> بيظهر في كل مكان لو متسجّل في «أسماء المناديب» (ومعاه الإكسيل). القيمة اللي بتتكتب على الأوردر والسجل ما اتغيّرتش.</span></li>
+          <li class="cl-item"><span class="cl-tag new">جديد</span><span><strong>المناديب غير النشطين مخفيين</strong> من قوايم الاختيار، وزرار «عرض المناديب غير النشطين» بيظهرهم. المندوب المتسجّل أصلاً على أوردرات بيفضل ظاهر بعلامة «غير نشط».</span></li>
+        </ul>
+      </div>
+      <div class="cl-version-block">
+        <div class="cl-version-row">
+          <span class="cl-ver-badge old">v2.25.0</span>
           <span class="cl-ver-date">03-12-2026</span>
         </div>
         <ul class="cl-items">
@@ -1577,6 +1587,7 @@ body.col-resizing{cursor:col-resize;user-select:none;}
 
 <script src="shared/hub-config.js"></script>
 <script src="shared/core.js"></script>
+<script src="shared/couriers.js"></script>
 <script src="shared/dco-rules.js"></script>
 <script>document.getElementById('sharedMount').innerHTML = ecoSharedModals();</script>
 
@@ -1606,7 +1617,7 @@ const { apiGet, apiPost } = ecoApi(ECO_WORKERS.orderStatus);
 // الفحص الذاتي وحارس النسخة بيمشوا على الـ Worker ده بس — الصفحة
 // مابتنادیش غيره (⛔ ومفيش `ADMIN_WORKER_URL` هنا: شاشة الدخول اتشالت،
 // وهي كانت المستهلك الوحيد له).
-const PAGE_WORKERS = ['orderStatus'];
+const PAGE_WORKERS = ['orderStatus', 'couriers'];
 
 // ⚠️ **`shopifyOrderUrl`/`orderLink` بتوع الأداة دي متسابين عن قصد** —
 //    مش نسخة زيادة من بتوع الـ shell. الفرقين حقيقيين: دي بتشيل
@@ -1762,7 +1773,7 @@ function showroomWhy(i) {
   if ((i.s1 || '').trim() !== 'Ready') return `الحالة "${i.s1 || 'فارغ'}" — مسار الشو روم لأوردر Ready بس`;
   if ((i.s2 || '').trim()) return `عليه S2="${i.s2}" — مسار الشو روم لـ S1 بس`;
   if (!isShowroomVal(i.zone)) return `المنطقة "${i.zone || 'فارغ'}" — لازم Show_Room`;
-  if (!isShowroomVal(i.courier)) return `المندوب "${i.courier || 'فارغ'}" — لازم Showroom`;
+  if (!isShowroomVal(i.courier)) return `المندوب "${i.courier ? ecoCourierLabel(i.courier) : 'فارغ'}" — لازم Showroom`;
   return null;
 }
 // v2.19.0 — حكم التصحيح: فحص فوري على S1 + حكم الـ Worker (corr) لو وصل. null = مؤهل أو لسه بيتفحص.
@@ -2032,7 +2043,6 @@ function switchMainTab(tab) {
 const courierApi = ecoApi(ECO_WORKERS.couriers);
 const courierPhotos = {};          // name → dataUrl | null (مفيش صورة / فشل)
 const photoQueue = new Set();
-let courierProf = null, courierProfAt = 0, courierProfBusy = null, courierProfOk = false;
 
 // v2.15.0 — الصورة الافتراضية (بدل أول حرف): دايرة رمادي + راس وكتاف غامقين
 const DEFAULT_AVATAR_SVG = '<svg class="av-def" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" fill="#9ca3af"/><circle cx="20" cy="15.5" r="7.2" fill="#111827"/><path d="M5.5 40c0-8.6 6.5-14 14.5-14s14.5 5.4 14.5 14z" fill="#111827"/></svg>';
@@ -2046,22 +2056,12 @@ function paintAvatar(name) {
   if (!url) return;
   document.querySelectorAll('.av[data-av]').forEach(el => { if (el.dataset.av === name) el.innerHTML = `<img src="${url}" alt="">`; });
 }
-async function loadCourierProfiles() {
-  if (courierProfOk && courierProf && Date.now() - courierProfAt < VALUES_TTL_MS) return courierProf;
-  if (courierProfBusy) return courierProfBusy;
-  courierProfBusy = courierApi.apiGet('get_couriers')
-    .then(d => { courierProf = d.profiles || {}; courierProfAt = Date.now(); courierProfOk = true; return courierProf; })
-    .catch(() => { courierProfOk = false; return courierProf || {}; })
-    .finally(() => { courierProfBusy = null; });
-  return courierProfBusy;
-}
 async function ensureCourierPhotos(names) {
   const fresh = [...new Set(names)].filter(n => n && n !== NO_COURIER_LABEL && !(n in courierPhotos) && !photoQueue.has(n));
   if (!fresh.length) return;
   fresh.forEach(n => photoQueue.add(n));
-  const prof = await loadCourierProfiles();
-  if (!courierProfOk) { fresh.forEach(n => photoQueue.delete(n)); return; }   // فشل التحميل: نحاول تاني أول ما يتعاد الرسم
-  const todo = fresh.filter(n => prof[n] && prof[n].hasPhoto);
+  if (!(await ecoCouriersLoad())) { fresh.forEach(n => photoQueue.delete(n)); return; }   // فشل التحميل: نحاول تاني أول ما يتعاد الرسم
+  const todo = fresh.filter(n => ecoCourierInfo(n)?.hasPhoto);
   fresh.filter(n => !todo.includes(n)).forEach(n => { courierPhotos[n] = null; photoQueue.delete(n); });
   let i = 0;
   const work = async () => {
@@ -2215,9 +2215,10 @@ function refreshAltSearchVisibility() {
 // بند 3، v3.2.0 — أول زرار في القايمة دايماً "🚫 بدون مندوب" (noCourier search)
 // v2.14.0 — بلاطات بصورة المندوب
 function courierGridButtonsHTML(list, onClickFn) {
-  ensureCourierPhotos(list);
+  const { shown, inactive } = ecoCourierSplit(list);
+  ensureCourierPhotos(shown);
   const noneBtn = `<button class="osu-tile sm none" style="cursor:pointer" onclick="${onClickFn}('__NONE__')"><span class="av">🚫</span><span class="nm">${escHtml(NO_COURIER_LABEL)}</span></button>`;
-  return noneBtn + list.map(c => `<button class="osu-tile sm" onclick="${onClickFn}('${escJsAttr(c)}')">${cAvatar(c, 34)}<span class="nm">${escHtml(c)}</span></button>`).join('');
+  return noneBtn + shown.map(c => `<button class="osu-tile sm" onclick="${onClickFn}('${escJsAttr(c)}')">${cAvatar(c, 34)}<span class="nm">${escHtml(ecoCourierLabel(c))}${ecoInactiveTagHTML(c)}</span></button>`).join('') + ecoInactiveBtnHTML(inactive.length);
 }
 
 async function toggleAltSearch() {
@@ -2270,7 +2271,7 @@ function renderCourierStep() {
   // ── حالة: مؤكَّد، ومش متطلوب فتح البيكر ──
   if (courierConfirmed && !courierPickerForced) {
     hdr.innerHTML = head(true);
-    body.innerHTML = `<div class="osu-confirmed">${cAvatar(currentCourier, 44)}<span class="nm">${escHtml(currentCourier)}</span><span class="sp"></span>
+    body.innerHTML = `<div class="osu-confirmed">${cAvatar(currentCourier, 44)}<span class="nm">${escHtml(ecoCourierLabel(currentCourier))}${ecoInactiveTagHTML(currentCourier)}</span><span class="sp"></span>
       <button class="osu-pill" onclick="openCourierPicker()">⇄ تغيير المندوب</button></div>`;
     ensureCourierPhotos([currentCourier]);
     updateActionState();
@@ -2288,7 +2289,7 @@ function renderCourierStep() {
   const labels = Object.keys(grouped).sort((a, b) => {
     if (a === NO_COURIER_LABEL) return 1;
     if (b === NO_COURIER_LABEL) return -1;
-    return a.localeCompare(b);
+    return ecoCourierLabel(a).localeCompare(ecoCourierLabel(b), 'ar');
   });
   const registered = labels.filter(l => l !== NO_COURIER_LABEL);
 
@@ -2304,7 +2305,7 @@ function renderCourierStep() {
     if (label === NO_COURIER_LABEL) {
       return `<div class="osu-tile none" aria-disabled="true"><span class="av">?</span><span><span class="nm">${escHtml(label)}</span><span class="sub">${escHtml(list)}</span></span><span class="tg">غير متاح</span></div>`;
     }
-    return `<button class="osu-tile" onclick="chooseCourier('${escJsAttr(label)}')">${cAvatar(label, 44)}<span><span class="nm">${escHtml(label)}</span><span class="sub">${ids.length.toLocaleString('en-US')} ${ordWord(ids.length)} · ${escHtml(list)}</span></span>${registered.length === 1 ? '<span class="tg">مقترح</span>' : ''}</button>`;
+    return `<button class="osu-tile" onclick="chooseCourier('${escJsAttr(label)}')">${cAvatar(label, 44)}<span><span class="nm">${escHtml(ecoCourierLabel(label))}${ecoInactiveTagHTML(label)}</span><span class="sub">${ids.length.toLocaleString('en-US')} ${ordWord(ids.length)} · ${escHtml(list)}</span></span>${registered.length === 1 ? '<span class="tg">مقترح</span>' : ''}</button>`;
   }).join('');
 
   // «اختيار مندوب آخر» — دايمًا بثيم أحمر، والنص على حسب الحالة
@@ -2316,7 +2317,7 @@ function renderCourierStep() {
 
   // v2.15.0 — مندوب واحد مسجَّل: زرار أخضر بتأكيد صريح بالاسم
   const okBtn = (registered.length === 1 && labels.length === 1)
-    ? `<button class="osu-ok" onclick="chooseCourier('${escJsAttr(registered[0])}')"><span class="ck">✓</span>تأكيد المندوب - ${escHtml(registered[0])}</button>` : '';
+    ? `<button class="osu-ok" onclick="chooseCourier('${escJsAttr(registered[0])}')"><span class="ck">✓</span>تأكيد المندوب - ${escHtml(ecoCourierLabel(registered[0]))}</button>` : '';
   const multiAlert = labels.length > 1
     ? `<div class="osu-warn" role="alert">⚠️ الأوردرات المُدخلة فيها أكثر من مندوب - تأكد من الفواتير قبل اختيار المندوب</div>` : '';
   const cancel = courierConfirmed ? `<div><button class="osu-pill" onclick="cancelCourierPicker()">إلغاء</button></div>` : '';
@@ -2352,10 +2353,11 @@ async function fillStep3List() {
   const grid = document.getElementById('step3FullList');
   if (!grid) return;
   if (!list.length) { grid.innerHTML = '<div class="courier-hint err">⚠️ لا توجد قائمة مناديب معرّفة</div>'; return; }
-  grid.innerHTML = list.map(c =>
-    `<button class="osu-tile sm ${c === currentCourier ? 'on' : ''}" onclick="chooseCourier('${escJsAttr(c)}')">${cAvatar(c, 34)}<span class="nm">${escHtml(c)}</span></button>`
-  ).join('');
-  ensureCourierPhotos(list);
+  const { shown, inactive } = ecoCourierSplit(list, c => c === currentCourier);
+  grid.innerHTML = shown.map(c =>
+    `<button class="osu-tile sm ${c === currentCourier ? 'on' : ''}" onclick="chooseCourier('${escJsAttr(c)}')">${cAvatar(c, 34)}<span class="nm">${escHtml(ecoCourierLabel(c))}${ecoInactiveTagHTML(c)}</span></button>`
+  ).join('') + ecoInactiveBtnHTML(inactive.length);
+  ensureCourierPhotos(shown);
 }
 
 // ─── §TOOL-JS::chooseCourier (بند 3/4/5 — نقطة دخول واحدة لكل اختيار مجموعة) ───
@@ -2393,8 +2395,8 @@ function chooseCourier(courier) {
   const rows = conflicting.map(oldC =>
     `<tr>
        <td style="text-align:center;font-weight:700;padding:6px 8px;border-bottom:1px solid var(--border)">${grouped[oldC].length.toLocaleString('en-US')}</td>
-       <td style="text-align:center;padding:6px 8px;border-bottom:1px solid var(--border)">${escHtml(oldC)}</td>
-       <td style="text-align:center;padding:6px 8px;border-bottom:1px solid var(--border);color:var(--accent);font-weight:700">${escHtml(courier)}</td>
+       <td style="text-align:center;padding:6px 8px;border-bottom:1px solid var(--border)">${escHtml(ecoCourierLabel(oldC))}</td>
+       <td style="text-align:center;padding:6px 8px;border-bottom:1px solid var(--border);color:var(--accent);font-weight:700">${escHtml(ecoCourierLabel(courier))}</td>
      </tr>`
   ).join('');
 
@@ -2412,7 +2414,7 @@ function chooseCourier(courier) {
     </table>
     <div style="display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:6px">
       <span class="av" data-av="${escAttr(courier)}" style="--s:110px;--sc-l:var(--surface-2);--sc:var(--accent)">${courierPhotos[courier] ? `<img src="${courierPhotos[courier]}" alt="">` : DEFAULT_AVATAR_SVG}</span>
-      <div style="font-weight:800;font-size:16px;text-align:center">تأكيد اختيار ${escHtml(courier)}</div>
+      <div style="font-weight:800;font-size:16px;text-align:center">تأكيد اختيار ${escHtml(ecoCourierLabel(courier))}</div>
     </div>`;
 
   showConfirm(html, apply, { okText: 'تأكيد التغيير', html: true });
@@ -2440,7 +2442,7 @@ function updateActionState() {
 
   document.getElementById('sumTargetVal').innerHTML = cfg ? (flowMode === 'correction' ? corrSplitHTML(currentTargetLabel, 'st-chip') : `<span class="st-chip">${cfg.icon} ${escHtml(displayLabel(currentTargetLabel))}</span>`) : '<span class="dash">—</span>';
   document.getElementById('sumCourierVal').innerHTML = (cfg?.needsCourier && currentCourier)
-    ? `${cAvatar(currentCourier, 72)}<span>${escHtml(currentCourier)}</span>` : '<span class="dash">—</span>';
+    ? `${cAvatar(currentCourier, 72)}<span>${escHtml(ecoCourierLabel(currentCourier))}</span>` : '<span class="dash">—</span>';
   if (cfg?.needsCourier && currentCourier) ensureCourierPhotos([currentCourier]);
   const cnt = document.getElementById('sumCount');
   cnt.textContent = n.toLocaleString('en-US');
@@ -2760,7 +2762,7 @@ function orderFlags(id) {
   } else if (info.s1 !== undefined && flowMode === 'correction') {
     const why = correctionWhy(info);
     if (why) f.push({ k: 'bad', t: 'مش مؤهل للتصحيح', d: why, a: 'التصحيح لأوردر Delivered اتسلّم من الأداة، بلا تحصيل ولا دورة استرجاع/استبدال. احذفه من القايمة.' });
-    else if (info.corr && info.corr.needsChoice && !corrCourier[id]) f.push({ k: 'warn', t: 'مندوبين مختلفين', d: `اتشحن بـ ${info.corr.courierAtShip} واتسلّم بـ ${info.corr.courier}`, a: 'هتختار المندوب في نافذة قبل التحديث.' });
+    else if (info.corr && info.corr.needsChoice && !corrCourier[id]) f.push({ k: 'warn', t: 'مندوبين مختلفين', d: `اتشحن بـ ${ecoCourierLabel(info.corr.courierAtShip)} واتسلّم بـ ${ecoCourierLabel(info.corr.courier)}`, a: 'هتختار المندوب في نافذة قبل التحديث.' });
   } else if (info.s1 !== undefined && currentTargetLabel && flowMode === 'showroom') {
     const why = showroomWhy(info);
     if (why) f.push({ k: 'bad', t: 'مش مؤهل لمسار الشو روم', d: why, a: 'مسار الشو روم لأوردر Ready · Show_Room · Showroom بس (S1). احذفه من القايمة أو حدّثه من تاب «تحديث الأوردرات».' });
@@ -2796,7 +2798,7 @@ function clearOrderFilters() { Object.values(ordFilter).forEach(s => s.clear());
 function renderOrdChips() {
   const box = document.getElementById('ordChips');
   const rows = Object.keys(ordFilter).filter(k => ordFilter[k].size).map(k =>
-    `<div class="chips-row"><span class="chips-label">${ORD_FILTER_TITLE[k]}:</span>${[...ordFilter[k]].map(v => `<span class="fchip">${escHtml(v)}<button onclick="unfilterOrd('${k}','${escJsAttr(v)}')" aria-label="شيل">✕</button></span>`).join('')}</div>`);
+    `<div class="chips-row"><span class="chips-label">${ORD_FILTER_TITLE[k]}:</span>${[...ordFilter[k]].map(v => `<span class="fchip">${escHtml(k === 'courier' ? ecoCourierLabel(v) : v)}<button onclick="unfilterOrd('${k}','${escJsAttr(v)}')" aria-label="شيل">✕</button></span>`).join('')}</div>`);
   box.hidden = !rows.length;
   box.innerHTML = rows.join('');
   document.getElementById('ordClrFilters').disabled = !rows.length;
@@ -2822,7 +2824,7 @@ function openOrdPop(btn, k) {
   const set = ordFilter[k];
   const paint = () => {
     d.innerHTML = `<button class="clear-btn" type="button">✕ مسح الاختيار</button>` + ordFilterOptions(k).map(o =>
-      `<label class="it"><input type="checkbox" ${set.has(o) ? 'checked' : ''} data-o="${escAttr(o)}">${escHtml(o)}</label>`).join('');
+      `<label class="it"><input type="checkbox" ${set.has(o) ? 'checked' : ''} data-o="${escAttr(o)}">${escHtml(k === 'courier' ? ecoCourierLabel(o) : o)}</label>`).join('');
   };
   paint();
   d.addEventListener('change', e => {
@@ -2900,7 +2902,7 @@ function renderOrders(flashId) {
     const pathTag = spec
       ? `<span class="pill ${spec.endsWith('_S2') ? 'p-amber' : 'p-accent'}">${spec.endsWith('_S2') ? 'S2' : 'S1'}</span>`
       : '<span class="pill-empty">—</span>';
-    const courierBadge = info.courier ? `<span class="cc">${cAvatar(info.courier, 22)}${escHtml(info.courier)}</span>` : '<span class="pill-empty">—</span>';
+    const courierBadge = info.courier ? `<span class="cc">${cAvatar(info.courier, 22)}${escHtml(ecoCourierLabel(info.courier))}</span>` : '<span class="pill-empty">—</span>';
     const rowNeedsReason = spec === 'Cancelled' || spec === 'Returned';
     const reasonCell = showReason
       ? (rowNeedsReason
@@ -3029,7 +3031,7 @@ function startUpdate() {
     ${cfg.needsCourier ? `
     <div class="cfm-courier">
       <span class="av" data-av="${escAttr(currentCourier)}" style="--s:96px;--sc-l:var(--surface-2);--sc:var(--accent)">${courierPhotos[currentCourier] ? `<img src="${courierPhotos[currentCourier]}" alt="">` : DEFAULT_AVATAR_SVG}</span>
-      <div class="cfm-cname">${escHtml(currentCourier)}</div>
+      <div class="cfm-cname">${escHtml(ecoCourierLabel(currentCourier))}</div>
     </div>` : ''}
     </div>`;
   showConfirm(html, doStartUpdate, { okText: 'تأكيد التحديث', html: true });
@@ -3043,7 +3045,7 @@ function openCorrCourierModal(ids) {
     const i = orderInfo[id] || {}, c = i.corr || {};
     const opt = (name, tag) => `<label class="corr-opt">
         <input type="radio" name="cc-${escAttr(id)}" value="${escAttr(name)}" onchange="corrPick('${escJsAttr(id)}', this.value)" ${corrCourier[id] === name ? 'checked' : ''}>
-        ${cAvatar(name, 40)}<span>${escHtml(name)}<small>${tag}</small></span></label>`;
+        ${cAvatar(name, 40)}<span>${escHtml(ecoCourierLabel(name))}<small>${tag}</small></span></label>`;
     return `<div class="corr-row"><div class="ttl">${orderLink(i.name, id)}</div>
       <div class="corr-opts">${opt(c.courierAtShip, 'مندوب الشحن (آخر Shipped)')}${opt(c.courier, 'مندوب التسليم (الحالي على الأوردر)')}</div></div>`;
   }).join('');
@@ -3208,7 +3210,7 @@ function showUpdateSummary({ targetLabel, courier, okCount, warnCount, errCount,
   const labelCfg = TARGET_LABELS[targetLabel];
   document.getElementById('sumModalMeta').innerHTML =
     `<span>الحالة المستهدفة: <b>${correction ? '⚠️ تصحيح: Delivered → ' + targetLabel : (labelCfg?.icon || '') + ' ' + targetLabel}</b></span>` +
-    (courier ? `<span>·</span><span>المندوب: <b>🛵 ${courier}</b></span>` : '') +
+    (courier ? `<span>·</span><span>المندوب: <b>🛵 ${escHtml(ecoCourierLabel(courier))}</b></span>` : '') +
     `<span>·</span><span>إجمالي الأوردرات: <b>${total.toLocaleString('en-US')}</b></span>`;
 
   const setStat = (boxId, numId, n) => {
@@ -3355,7 +3357,7 @@ async function openShowroomSearch() {
 async function openCourierSearch(courierName) {
   if (!currentTargetLabel) return;
   const isNone = courierName === '__NONE__';
-  const displayName = isNone ? NO_COURIER_LABEL : courierName;
+  const displayName = isNone ? NO_COURIER_LABEL : ecoCourierLabel(courierName);
   document.getElementById('csmCourierName').textContent = displayName;
   document.getElementById('csmHint').textContent =
     `جلب أوردرات ${displayName} القابلة للانتقال إلى ${currentTargetLabel}...`;
@@ -3522,8 +3524,8 @@ async function printManifest(orderIds, courier) {
   let courierPhones = [], courierPhoto = null;
   if (courier && courier !== '—' && courier !== NO_COURIER_LABEL && !/ مناديب$/.test(courier)) {
     try {
-      const prof = await loadCourierProfiles();
-      const pr = prof && prof[courier];
+      await ecoCouriersLoad(true);
+      const pr = ecoCourierInfo(courier);
       if (pr) courierPhones = [pr.phonePrimary, pr.phoneSecondary].filter(Boolean);
       await ensureCourierPhotos([courier]);
       courierPhoto = courierPhotos[courier] || null;
@@ -3609,7 +3611,7 @@ async function printManifest(orderIds, courier) {
   ).join('\n');
 
   const html = `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8">
-<title>Manifest — ${escHtml(courier)} — ${date}</title>
+<title>Manifest — ${escHtml(ecoCourierLabel(courier))} — ${date}</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jsbarcode/3.11.6/JsBarcode.all.min.js"><\/script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
@@ -3646,7 +3648,7 @@ svg rect,svg path{shape-rendering:crispEdges}
 <div class="mh"><div>
   <div class="mt">📦 Manifest — بيان شحن</div>
   <div class="mm">
-    <div class="mi"><span class="ml">المندوب</span><span class="mv">${escHtml(courier)}</span>
+    <div class="mi"><span class="ml">المندوب</span><span class="mv">${escHtml(ecoCourierLabel(courier))}</span>
       ${courierPhones.length ? `<span class="mph">${courierPhones.map(p => `<span>${escHtml(p)}</span>`).join('')}</span>` : ''}</div>
     <div class="mi"><span class="ml">التاريخ</span><span class="mv">${date}</span></div>
     <div class="mi"><span class="ml">عدد الأوردرات</span><span class="mv">${orderIds.length}</span>
@@ -3894,7 +3896,7 @@ function numChipText(k) {
   const a = LF.num[k];
   return numMode(a) === 'list' ? [...a.sel].map(fmtN).join('، ') : `من ${a.from !== '' ? fmtN(a.from) : '—'} إلى ${a.to !== '' ? fmtN(a.to) : '—'}`;
 }
-const msLabel = (k, v) => ((LF.items[k].find(it => it.value === v) || {}).label || v);
+const msLabel = (k, v) => k === 'courier' ? ecoCourierLabel(v) : ((LF.items[k].find(it => it.value === v) || {}).label || v);
 function hfValuesText(k) {
   if (MS_TITLE[k]) return [...LF.ms[k]].map(v => msLabel(k, v)).join('، ');
   if (k === 'orders') return lfOrders().map(t => '#' + t).join('، ');
@@ -3957,11 +3959,18 @@ function clearLogFilters() {
 // ─── §LOG-JS::ms-pop — قايمة الاختيار المتعدد (حالة · مندوب · موظف) ───
 const SEARCH_MIN = 10;   // بحث داخل القايمة من ١٠ عناصر (v8.6.0)
 let msQ = '';
-function msVisible(k) { const q = msQ.trim().toLowerCase(); return q ? LF.items[k].filter(it => it.label.toLowerCase().includes(q)) : LF.items[k]; }
+function msVisible(k) {
+  const q = msQ.trim().toLowerCase();
+  let items = LF.items[k];
+  if (k === 'courier') items = items.filter(it => ecoCourierShowInactive || ecoCourierActive(it.value) || LF.ms[k].has(it.value))
+                                    .map(it => ({ value: it.value, label: ecoCourierLabel(it.value) }));
+  return q ? items.filter(it => (k === 'courier' ? ecoCourierHay(it.value) : it.label.toLowerCase()).includes(q)) : items;
+}
 function msListHtml(k) {
   const vis = msVisible(k);
-  return vis.length ? vis.map(it => `<label class="lf-it"><input type="checkbox" data-msv="${esc(it.value)}"${LF.ms[k].has(it.value) ? ' checked' : ''}><span>${esc(it.label)}</span></label>`).join('')
-                    : '<div class="lf-more">لا توجد نتائج مطابقة للبحث</div>';
+  const more = k === 'courier' ? ecoInactiveBtnHTML(LF.items[k].filter(it => !ecoCourierActive(it.value)).length) : '';
+  return (vis.length ? vis.map(it => `<label class="lf-it"><input type="checkbox" data-msv="${esc(it.value)}"${LF.ms[k].has(it.value) ? ' checked' : ''}><span>${esc(it.label)}${k === 'courier' ? ecoInactiveTagHTML(it.value) : ''}</span></label>`).join('')
+                     : '<div class="lf-more">لا توجد نتائج مطابقة للبحث</div>') + more;
 }
 function msSyncAll(k) {
   const vis = msVisible(k), all = $('lfMsAll'); if (!all) return;
@@ -4385,7 +4394,7 @@ function renderLog(entries) {
       <td>${formatDate(g.timestamp)}</td>
       <td>${formatTimeOnly(g.timestamp)}</td>
       <td>${g.targetLabel ? `<span class="pill p-purple">${TARGET_LABELS[g.targetLabel]?.icon || '🎯'} ${esc(g.targetLabel)}</span>` : '—'}${splitBadge}</td>
-      <td>${g.courier ? `<span class="log-tag cr">🛵 ${esc(g.courier)}</span>` : '—'}</td>
+      <td>${g.courier ? `<span class="log-tag cr">🛵 ${esc(ecoCourierLabel(g.courier))}</span>` : '—'}</td>
       <td>${g.employee ? `<span class="log-tag emp">👤 ${esc(g.employee.replace(/_/g, ' '))}</span>` : '—'}</td>
       <td>${n.toLocaleString('en-US')}</td>
       <td class="log-ok">${ok ? `✓${ok}` : '—'}</td>
@@ -4696,7 +4705,7 @@ async function buildAndDownloadWorkbook(entries, filenameSuffix) {
       target:  x.targetLabel || x.specifier || '',
       field:   x.field       || '',
       label:   x.statusLabel || '',
-      courier: x.courier     || '',
+      courier: ecoCourierLabel(x.courier || ''),
       before:  e.value_before || '',
       after:   e.value_after  || '',
       result:  resultLabel(x.result),      // نفس ماب الشاشة — `—` = مش معروفة (صفوف قديمة بلا extra.result) مش «تم»
@@ -4779,6 +4788,15 @@ renderEntryFails();
 //    رسالة «الـ Worker نسخة قديمة» من غير اسم الأداة بتخلّي الموظف
 //    يدوّر في الخمسة.
 checkWorkerVersion(PAGE_WORKERS);
+// §COURIER-DIR — أول ما الدليل يوصل (أو زرار غير النشطين يتضغط) بنعيد رسم أماكن الأسماء
+ecoCouriersOnChange(async () => {
+  renderCourierStep(); renderOrders(); updateActionState();
+  const alt = document.getElementById('altSearchPanel');
+  if (alt && alt.style.display !== 'none') document.getElementById('altCourierGrid').innerHTML = courierGridButtonsHTML(await ensureCourierList(), 'openCourierSearch');
+  const ml = document.getElementById('lfMsList');
+  if (ml && ml.dataset.k === 'courier') { ml.innerHTML = msListHtml('courier'); msSyncAll('courier'); }
+});
+ecoCouriersLoad(true);
 
 // ⛔ `loadEmployeesList()` و`updateSettingsButtonsState()` اتشالوا مع
 //    شاشة الدخول — الأولى كانت بتملا قايمة الدخول، والتانية كانت بتلوّن

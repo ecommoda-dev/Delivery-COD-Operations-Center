@@ -1806,7 +1806,17 @@ body.bt-resizing, body.bt-resizing * { cursor:col-resize !important; user-select
 
       <div class="cl-version-block">
         <div class="cl-version-row">
-          <span class="cl-ver-badge">v2.34.0</span>
+          <span class="cl-ver-badge" id="clLatestVerBadge">v2.35.0</span>
+          <span class="cl-ver-date">27-12-2026</span>
+        </div>
+        <ul class="cl-items">
+          <li class="cl-item"><span class="cl-tag new">جديد</span><span><strong>اسم المندوب بالعربي</strong> بيظهر في كل مكان لو متسجّل في «أسماء المناديب» (ومعاه الإكسيل). القيمة اللي بتتكتب على الأوردر والسجل ما اتغيّرتش.</span></li>
+          <li class="cl-item"><span class="cl-tag new">جديد</span><span><strong>المناديب غير النشطين مخفيين</strong> من قوايم الاختيار، وزرار «عرض المناديب غير النشطين» بيظهرهم. المندوب المتسجّل أصلاً على أوردرات بيفضل ظاهر بعلامة «غير نشط».</span></li>
+        </ul>
+      </div>
+      <div class="cl-version-block">
+        <div class="cl-version-row">
+          <span class="cl-ver-badge old">v2.34.0</span>
           <span class="cl-ver-date">26-12-2026 · «جاهز للتحصيل»: سطر الاسترداد على كارت المندوب</span>
         </div>
         <ul class="cl-items">
@@ -1900,7 +1910,7 @@ body.bt-resizing, body.bt-resizing * { cursor:col-resize !important; user-select
       </div>
       <div class="cl-version-block">
         <div class="cl-version-row">
-          <span class="cl-ver-badge" id="clLatestVerBadge">v2.15.1</span>
+          <span class="cl-ver-badge">v2.15.1</span>
           <span class="cl-ver-date">25-11-2026 · أوردر بأكتر من دورة مرتجع كان بيخصم رسوم كل الدورات من تحصيل المندوب كل مرة (#61997: 75 − 225 = −150 بدل 0) ·
         </div>
         <ul class="cl-items">
@@ -2750,6 +2760,7 @@ body.bt-resizing, body.bt-resizing * { cursor:col-resize !important; user-select
 </html>
 <script src="shared/hub-config.js"></script>
 <script src="shared/core.js"></script>
+<script src="shared/couriers.js"></script>
 <script src="shared/dco-rules.js"></script>
 <script>document.getElementById('sharedMount').innerHTML = ecoSharedModals();</script>
 <script>
@@ -2801,7 +2812,7 @@ function orderLink(orderNumber, orderId) {
 const { apiGet, apiPost, apiPostRoot: apiPostLegacy } = ecoApi(ECO_WORKERS.codPayment);
 
 // الفحص الذاتي وحارس النسخة بيمشوا على الـ Worker ده بس.
-const PAGE_WORKERS = ['codPayment'];
+const PAGE_WORKERS = ['codPayment', 'couriers'];
 
 const $ = id => document.getElementById(id);
 
@@ -3394,7 +3405,7 @@ function extraFlagHtml(e) {
   if (!(parseFloat(e.amount) > 0)) return `<span class="badge badge-error">المبلغ مطلوب (&gt; 0)</span>`;
   if (!e.courier) return `<span class="badge badge-error">⚠ لا يوجد مندوب</span>`;
   const exp = extraExpectedCourier();
-  if (exp && e.courier !== exp) return `<span class="badge badge-error">⚠ مندوب مختلف عن ${esc(exp)}</span>`;
+  if (exp && e.courier !== exp) return `<span class="badge badge-error">⚠ مندوب مختلف عن ${esc(ecoCourierLabel(exp))}</span>`;
   if (e.statusError) return `<span class="badge badge-status-err">⚠ حالة خاطئة</span>`;
   return `<span class="badge badge-extra">🚚 شحن إضافي${e.cancelled ? ' <span style="font-size:9px;opacity:.7">ملغي</span>' : ''}</span>`;
 }
@@ -3412,7 +3423,7 @@ function extraCourierHtml(e) {
   if (!e.courier) return `<span style="color:var(--text-muted)">—</span>`;
   const exp = extraExpectedCourier();
   const bad = exp && e.courier !== exp;
-  return `<span style="${bad ? 'background:var(--red-light);border:1px solid var(--red-border);border-radius:6px;padding:1px 8px;color:var(--red)' : 'color:var(--purple)'};font-weight:600">${esc(e.courier)}</span>`;
+  return `<span style="${bad ? 'background:var(--red-light);border:1px solid var(--red-border);border-radius:6px;padding:1px 8px;color:var(--red)' : 'color:var(--purple)'};font-weight:600">${esc(ecoCourierLabel(e.courier))}</span>`;
 }
 let extraMinusToastAt = 0;
 function updateExtraAmount(idx, val, inputEl) {
@@ -3663,7 +3674,7 @@ function renderTable() {
     let shopifyTotal = null;
     if (!isCancelled && o.amount != null) shopifyTotal = isRefundStatus ? -Math.abs(o.refundAmount || o.amount) : o.amount;
 
-    const courierDisplay = isCancelled ? `<span style="color:var(--text-muted)">—</span>` : (esc(o.courier) || `<span style="color:var(--text-muted)">—</span>`);
+    const courierDisplay = isCancelled ? `<span style="color:var(--text-muted)">—</span>` : (esc(ecoCourierLabel(o.courier)) || `<span style="color:var(--text-muted)">—</span>`);
 
     let paymentStatusDisplay;
     if (isCancelled) paymentStatusDisplay = `<span style="color:var(--red);font-size:11px">Cancelled</span>`;
@@ -4059,7 +4070,7 @@ function getReadyCourierError() {
 
   const allCouriers = [...readyOrders.map(o=>o.courier), ...refundOrders.map(o=>o.courier), ...extraOk.map(e=>e.courier)].filter(Boolean);
   const unique = [...new Set(allCouriers)];
-  if (unique.length > 1) return `أكثر من مندوب: ${unique.join('، ')}`;
+  if (unique.length > 1) return `أكثر من مندوب: ${unique.map(ecoCourierLabel).join('، ')}`;
   return null;
 }
 
@@ -4192,7 +4203,7 @@ async function confirmBulkPay() {
   if (extraEntries.filter(e=>e.status==='ok').length>0) orderParts.push(`<span style="color:var(--orange);font-weight:700">${extraEntries.filter(e=>e.status==='ok').length} شحن إضافي</span>`);
 
   const paySection = `
-    <div class="confirm-detail-row"><span class="confirm-detail-label">المندوب</span><span class="confirm-detail-val">${courierName||'—'}</span></div>
+    <div class="confirm-detail-row"><span class="confirm-detail-label">المندوب</span><span class="confirm-detail-val">${courierName ? esc(ecoCourierLabel(courierName)) : '—'}</span></div>
     <div class="confirm-detail-row"><span class="confirm-detail-label">الأوردرات</span><span class="confirm-detail-val" style="font-size:12px">${orderParts.join(' + ')}</span></div>
     <div class="confirm-detail-row"><span class="confirm-detail-label">تحصيل المندوب (اليوم)</span><span class="confirm-detail-val green">${fmtSigned(readyCollectOnly)} جنيه</span></div>
     ${refundOrders.length>0?`<div class="confirm-detail-row"><span class="confirm-detail-label">استرداد + شحن مرتجع</span><span class="confirm-detail-val red">− ${fmt(totalRefund+totalRetShip)} جنيه</span></div>`:''}
@@ -4516,7 +4527,7 @@ async function doBulkPayAndRefund() {
     if (successPay>0) parts.push(`✅ تحصيل ${successPay} أوردر`);
     if (successRefund>0) parts.push(`💸 استرداد ${successRefund} أوردر`);
     if (successExtra>0) parts.push(`🚚 شحن إضافي ${successExtra} أوردر`);
-    showResult(true, parts.join(' — '), courierName?`المندوب: ${courierName}`:'');
+    showResult(true, parts.join(' — '), courierName?`المندوب: ${ecoCourierLabel(courierName)}`:'');
     setTimeout(hideResult, 5000);
   } else if (anySuccess) {
     // 🔴 كان `showResult(true, …)` — يعني صندوق **أخضر** على جلسة ضاعت فيها
@@ -4583,7 +4594,7 @@ function paySumShow(x) {
     : hasWarn ? '⚠️ تم التحديث — فيه أوردرات محتاجة مراجعة' : '✅ تم التحديث بنجاح';
   const stat = (n, lbl, c) => `<div class="bxr-stat ${n > 0 ? 'on ' + c : ''}"><b>${n}</b><span>${lbl}</span></div>`;
   const meths = [['نقدي', x.cash], ['انستاباي', x.instapay], ['محفظة', x.wallet]].filter(m => Math.abs(parseFloat(m[1]) || 0) > 0).map(m => `${m[0]}: <b>${fmt(Math.abs(parseFloat(m[1])))}</b>`).join(' · ');
-  let h = `<div class="psm-meta"><span>المندوب: <b>🛵 ${esc(x.courierName || '—')}</b></span><span>·</span><span>عدد الأوردرات: <b>${rows.length}</b></span>${meths ? `<span>·</span><span>${meths}</span>` : ''}</div>`;
+  let h = `<div class="psm-meta"><span>المندوب: <b>🛵 ${esc(x.courierName ? ecoCourierLabel(x.courierName) : '—')}</b></span><span>·</span><span>عدد الأوردرات: <b>${rows.length}</b></span>${meths ? `<span>·</span><span>${meths}</span>` : ''}</div>`;
   h += `<div class="bxr-stats">${stat(ok, '✓ ناجح', 'ok')}${stat(warn, '⚠ محتاج مراجعة', 'warn')}${stat(err, '✗ فشل', 'err')}${skipped ? stat(skipped, '⏸ ما اتنفّذش', 'err') : ''}</div>`;
   if (ok + warn > 0) h += `<div class="bxr-net"><span>${x.extraTotal > 0 ? 'الصافي المسجّل (بعد الشحن الإضافي ' + fmt(x.extraTotal) + ')' : 'الصافي المسجّل للخزنة'}</span><b>${fmtSigned(recorded - (bad ? 0 : (x.extraTotal || 0)))} ج</b></div>`;
   if (bad) h += `<div class="bxr-verdict bad">⛔ <b>${fmt(unrecMoney)} جنيه</b> مستلَمة من المندوب ومش مسجّلة على أي أوردر. متكملش قبل ما تتصرّف — الأوردرات دي لسه في الجدول وخانات الدفع اتسابت عشان تعيد المحاولة، ولو مش هتعيد دلوقتي سجّل الأرقام قبل ما تقفل الصفحة.${x.blockedStop ? `<div class="bxr-verdict-note">${esc(x.blockedStop)}</div>` : ''}</div>`;
@@ -4624,7 +4635,7 @@ function alertPartialFailure(courierName, failedOrders, failedMoney, methods) {
   const entered = (parseFloat(methods.cash)||0) + (parseFloat(methods.instapay)||0) + (parseFloat(methods.wallet)||0);
 
   const body = `
-    <div class="confirm-detail-row"><span class="confirm-detail-label">المندوب</span><span class="confirm-detail-val">${courierName||'—'}</span></div>
+    <div class="confirm-detail-row"><span class="confirm-detail-label">المندوب</span><span class="confirm-detail-val">${courierName ? esc(ecoCourierLabel(courierName)) : '—'}</span></div>
     <div class="confirm-detail-row"><span class="confirm-detail-label">المستلَم من المندوب</span><span class="confirm-detail-val">${fmt(entered)} جنيه</span></div>
     <div class="confirm-detail-row"><span class="confirm-detail-label">اللي اتسجّل فعلاً</span><span class="confirm-detail-val green">${fmt(entered - failedMoney)} جنيه</span></div>
     <div style="background:var(--red-light);border:2px solid var(--red-border);border-radius:var(--radius-sm);padding:8px 14px;margin:6px 0;display:flex;align-items:center;justify-content:space-between">
@@ -4698,45 +4709,37 @@ function renderCourierChips() {
   let h;
   if (lock) {
     // v2.22.1 — مندوب مؤكَّد: شريط واحد (زي Order-Status-Updater) بدل شبكة كل المناديب
-    h = `${cAvatar(lock).replace('class="av"', 'class="av lg"')}<span class="cl-name">${esc(lock)} 🔒</span><span class="cl-sp"></span>`
+    h = `${cAvatar(lock).replace('class="av"', 'class="av lg"')}<span class="cl-name">${esc(ecoCourierLabel(lock))} 🔒${ecoInactiveTagHTML(lock)}</span><span class="cl-sp"></span>`
       + `<button type="button" class="courier-pill${importCourier === lock ? ' on' : ''}" data-courier="${esc(lock)}" aria-pressed="${importCourier === lock}">🔒 أوردرات المندوب</button>`
       + (courierConfirm
         ? `<button type="button" class="courier-lnk bad" data-cact="change-yes">✓ تأكيد التغيير</button><button type="button" class="courier-lnk" data-cact="change-no">إلغاء</button>`
         : `<button type="button" class="courier-lnk" data-cact="change" ${isProcessing ? 'disabled' : ''}>⇄ تغيير المندوب</button>`);
   } else {
-    h = courierList.map(n => {
+    const { shown, inactive } = ecoCourierSplit(courierList, n => n === importCourier);
+    h = shown.map(n => {
       const on = n === importCourier;
-      return `<button type="button" class="courier-chip${on ? ' on' : ''}${COURIER_SYS.has(n) ? ' sys' : ''}" data-courier="${esc(n)}" aria-pressed="${on}">${cAvatar(n)}${esc(n)}</button>`;
-    }).join('');
+      return `<button type="button" class="courier-chip${on ? ' on' : ''}${COURIER_SYS.has(n) ? ' sys' : ''}" data-courier="${esc(n)}" aria-pressed="${on}">${cAvatar(n)}${esc(ecoCourierLabel(n))}${ecoInactiveTagHTML(n)}</button>`;
+    }).join('') + ecoInactiveBtnHTML(inactive.length);
   }
   box.innerHTML = h;
   const st = $('courierState');
   if (st) { st.className = 'courier-state' + (lock ? ' ok' : ''); st.textContent = lock ? '✓ مؤكد' : 'اختر مندوبًا'; }
-  ensureCourierPhotos(courierList);
+  ensureCourierPhotos(lock ? [lock] : ecoCourierSplit(courierList, n => n === importCourier).shown);
 }
 
 // ─── §COURIER-AVATARS (v2.22.0) — صور المناديب من Worker «أسماء المناديب» (get_courier_photo) — نفس آلية Order-Status-Updater ───
 // الصورة تحسين عرض: الفشل أو غيابها = الصورة الافتراضية. ٣ نداءات في نفس الوقت.
 const courierApi = ecoApi(ECO_WORKERS.couriers);
 const courierPhotos = {}, photoQueue = new Set();
-let courierProf = null, courierProfOk = false, courierProfBusy = null;
 const DEFAULT_AVATAR_SVG = '<svg class="av-def" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" fill="#9ca3af"/><circle cx="20" cy="15.5" r="7.2" fill="#111827"/><path d="M5.5 40c0-8.6 6.5-14 14.5-14s14.5 5.4 14.5 14z" fill="#111827"/></svg>';
 function cAvatar(name) { const u = courierPhotos[name]; return `<span class="av" data-av="${esc(name)}">${u ? `<img src="${u}" alt="">` : DEFAULT_AVATAR_SVG}</span>`; }
 function paintAvatar(name) { const u = courierPhotos[name]; if (!u) return; document.querySelectorAll('.av[data-av]').forEach(el => { if (el.dataset.av === name) el.innerHTML = `<img src="${u}" alt="">`; }); }
-async function loadCourierProfiles() {
-  if (courierProfOk && courierProf) return courierProf;
-  if (courierProfBusy) return courierProfBusy;
-  courierProfBusy = courierApi.apiGet('get_couriers').then(d => { courierProf = d.profiles || {}; courierProfOk = true; return courierProf; })
-    .catch(() => { courierProfOk = false; return courierProf || {}; }).finally(() => { courierProfBusy = null; });
-  return courierProfBusy;
-}
 async function ensureCourierPhotos(names) {
   const fresh = [...new Set(names)].filter(n => n && !(n in courierPhotos) && !photoQueue.has(n));
   if (!fresh.length || !isConfigured()) return;
   fresh.forEach(n => photoQueue.add(n));
-  const prof = await loadCourierProfiles();
-  if (!courierProfOk) { fresh.forEach(n => photoQueue.delete(n)); return; }
-  const todo = fresh.filter(n => prof[n] && prof[n].hasPhoto);
+  if (!(await ecoCouriersLoad())) { fresh.forEach(n => photoQueue.delete(n)); return; }
+  const todo = fresh.filter(n => ecoCourierInfo(n)?.hasPhoto);
   fresh.filter(n => !todo.includes(n)).forEach(n => { courierPhotos[n] = null; photoQueue.delete(n); });
   let i = 0;
   const work = async () => { while (i < todo.length) { const n = todo[i++]; try { const d = await courierApi.apiGet('get_courier_photo', { name: n }); courierPhotos[n] = (d && d.dataUrl) || null; paintAvatar(n); } catch { courierPhotos[n] = null; } finally { photoQueue.delete(n); } } };
@@ -4744,7 +4747,7 @@ async function ensureCourierPhotos(names) {
 }
 
 function renderImportInfo() {
-  const el = $('importInfo'), n = esc(importCourier || '');
+  const el = $('importInfo'), n = esc(ecoCourierLabel(importCourier || ''));
   const cell = (cls, html) => `<div class="ib-cell ${cls}">${html}</div>`;
   const btn = (act, txt) => `<div class="ib-cell ib-act"><button type="button" class="courier-lnk" data-iact="${act}">${txt}</button></div>`;
   let h = '';
@@ -5009,17 +5012,17 @@ async function readyLoad() {
 function readyVisible() {
   const q = READY.search.trim().toLowerCase().replace(/^#/, '');
   const k = READY.sortKey, dir = READY.sortDir;
-  const val = o => k === 'amount' ? parseFloat(o.amount) : k === 'createdAt' ? Date.parse(o.createdAt) : String(o[k] || '');
+  const val = o => k === 'amount' ? parseFloat(o.amount) : k === 'createdAt' ? Date.parse(o.createdAt) : k === 'courier' ? ecoCourierLabel(o[k] || '') : String(o[k] || '');
   return READY.orders
-    .filter(o => (!READY.courier || o.courier === READY.courier) && (!q || String(o.orderName).toLowerCase().replace(/^#/, '').includes(q) || String(o.customerName || '').toLowerCase().includes(q)))
+    .filter(o => (READY.courier ? o.courier === READY.courier : (ecoCourierShowInactive || ecoCourierActive(o.courier) || READY.sel.has(o.id))) && (!q || String(o.orderName).toLowerCase().replace(/^#/, '').includes(q) || String(o.customerName || '').toLowerCase().includes(q)))
     .sort((a, b) => { const x = val(a), y = val(b); const c = typeof x === 'number' ? x - y : String(x).localeCompare(String(y)); return (c || Date.parse(a.createdAt) - Date.parse(b.createdAt)) * dir; });
 }
 const readySelCourier = () => { for (const o of READY.orders) if (READY.sel.has(o.id)) return o.courier; return null; };
 function readyDisabledWhy(o) {
   if (readyInTable(o)) return 'في جدول التحصيل بالفعل';
   const lock = courierLock(), sc = readySelCourier();
-  if (lock && lock !== o.courier) return `جدول التحصيل فيه أوردرات ${lock}`;
-  if (sc && sc !== o.courier) return `الجلسة لمندوب واحد — المحدد ${sc}`;
+  if (lock && lock !== o.courier) return `جدول التحصيل فيه أوردرات ${ecoCourierLabel(lock)}`;
+  if (sc && sc !== o.courier) return `الجلسة لمندوب واحد — المحدد ${ecoCourierLabel(sc)}`;
   return '';
 }
 
@@ -5037,10 +5040,16 @@ function readyRender() {
   const refundOf = list => list.reduce((s, o) => s + Math.min(parseFloat(o.amount) || 0, 0), 0);
   const refundLine = list => { const r = refundOf(list); return r < 0 ? `<span class="ref">استرداد <bdi dir="ltr">${fmt(r)}</bdi></span>` : ''; };
   const names = Object.keys(READY.byCourier).sort((a, b) => READY.byCourier[b].count - READY.byCourier[a].count || a.localeCompare(b));
+  // غير النشطين: كروتهم بتتخفي بس الإجمالي فوق شاملهم — والمخفي بيتقال بعدده ومبلغه
+  const { shown: cardNames, inactive } = ecoCourierSplit(names, n => n === READY.courier);
+  const hidden = ecoCourierShowInactive ? [] : READY.orders.filter(o => !ecoCourierActive(o.courier) && o.courier !== READY.courier);
+  const inactiveBar = done && inactive.length
+    ? `${ecoInactiveBtnHTML(inactive.length)}${hidden.length ? `<span class="rdy-note" style="grid-column:1/-1">⚠ ${hidden.length} أوردر لمناديب غير نشطين مخفيين (مطلوب تحصيله ${fmt(posOf(hidden))}) — داخلين في الإجمالي فوق</span>` : ''}`
+    : '';
   const share = n => total > 0 ? Math.max(3, Math.round((posByCourier[n] || 0) / total * 100)) : 0;
   $('rdyCouriers').innerHTML = done && names.length
     ? `<button type="button" class="rdy-cc${READY.courier ? '' : ' on'}" data-rc="" aria-pressed="${!READY.courier}"><span class="r1"><span class="n">كل المناديب</span><span class="cnt">${READY.orders.length}</span></span><span class="amt">${fmt(total)}</span>${refundLine(READY.orders)}<span class="bar"><i style="--w:100%"></i></span></button>` +
-      names.map(n => `<button type="button" class="rdy-cc${READY.courier === n ? ' on' : ''}" data-rc="${esc(n)}" aria-pressed="${READY.courier === n}"><span class="r1"><span class="n">${esc(n)}</span><span class="cnt">${READY.byCourier[n].count}</span></span><span class="amt">${fmt(posByCourier[n] || 0)}</span>${refundLine(READY.orders.filter(o => o.courier === n))}<span class="bar"><i style="--w:${share(n)}%"></i></span></button>`).join('')
+      cardNames.map(n => `<button type="button" class="rdy-cc${READY.courier === n ? ' on' : ''}" data-rc="${esc(n)}" aria-pressed="${READY.courier === n}"><span class="r1"><span class="n">${esc(ecoCourierLabel(n))}${ecoInactiveTagHTML(n)}</span><span class="cnt">${READY.byCourier[n].count}</span></span><span class="amt">${fmt(posByCourier[n] || 0)}</span>${refundLine(READY.orders.filter(o => o.courier === n))}<span class="bar"><i style="--w:${share(n)}%"></i></span></button>`).join('') + inactiveBar
     : '';
   // note
   $('rdyNote').innerHTML = done && READY.truncated ? `<div class="rdy-note">⚠ ${esc(READY.warning)}</div>` : '';
@@ -5063,7 +5072,7 @@ function readyRender() {
       <td class="col-check"><input type="checkbox" class="rdy-cb" data-rid="${esc(o.id)}" aria-label="تحديد ${esc(o.orderName)}" ${on ? 'checked' : ''} ${dis && !on ? 'disabled' : ''}></td>
       <td class="cell-mono">${orderLink(o.orderName, o.id)}</td>
       <td class="cell-dim">${esc(o.customerName) || '—'}</td>
-      <td class="rdy-cou">${esc(o.courier)}</td>
+      <td class="rdy-cou">${esc(ecoCourierLabel(o.courier))}${ecoInactiveTagHTML(o.courier)}</td>
       <td class="rdy-money">${fmt(parseFloat(o.amount))}</td>
       <td class="rdy-money" style="color:var(--text-secondary);font-weight:600">${fmt(parseFloat(o.shippingAmount))}</td>
       <td class="cell-dim">${readyDate(o.createdAt)}</td>
@@ -5090,7 +5099,7 @@ function readyActionBar() {
   const sel = READY.orders.filter(o => READY.sel.has(o.id));
   const total = sel.reduce((s, o) => s + (parseFloat(o.amount) || 0), 0);
   $('rdySelN').textContent = sel.length;
-  $('rdySelCourier').textContent = sel.length ? sel[0].courier : '—';
+  $('rdySelCourier').textContent = sel.length ? ecoCourierLabel(sel[0].courier) : '—';
   $('rdySelTotal').textContent = sel.length ? fmt(total) : '—';
   $('rdyGo').disabled = !sel.length || isProcessing;
 }
@@ -5100,12 +5109,12 @@ async function readyTransfer() {
   if (!sel.length || isProcessing) return;
   if (!isConfigured()) { openSettings(); return; }
   const courier = sel[0].courier, lock = courierLock();
-  if (lock && lock !== courier) { showToast(`⚠ جدول التحصيل فيه أوردرات المندوب ${lock} — سجّلها أو امسحها الأول`, 'error'); return; }
+  if (lock && lock !== courier) { showToast(`⚠ جدول التحصيل فيه أوردرات المندوب ${ecoCourierLabel(lock)} — سجّلها أو امسحها الأول`, 'error'); return; }
   importAdding = true; lockedCourier = courier; courierConfirm = false;   // القفل فورًا — الإضافة بتتم واحد واحد
   READY.sel.clear(); READY.dirty = true;
   importPanelClose();
   switchMainTab('scan');
-  showToast(`➕ جاري إضافة ${sel.length} أوردر للمندوب ${courier}...`);
+  showToast(`➕ جاري إضافة ${sel.length} أوردر للمندوب ${ecoCourierLabel(courier)}...`);
   for (const o of sel) { if (orders.some(ex => ex.id === o.id)) continue; await addOrder(o.id); }
   importAdding = false; renderCourierChips(); readyRender();
 }
@@ -5171,22 +5180,32 @@ const msState = {
 };
 const MS_DEFAULT_LABEL = { logType: 'كل الأنواع', logCourier: 'كل المناديب', logEmp: 'كل الموظفين' };
 
+// §COURIER-DIR — قايمة «المندوب»: غير النشطين مخفيين (إلا المختارين) والاسم والبحث بالعربي
+const msItemLabel = (key, v) => key === 'logCourier' ? ecoCourierLabel(v) : ((msState[key].items.find(it => it.value === v) || {}).label || v);
+function msVisibleItems(key) {
+  const st = msState[key], q = st.search.trim().toLowerCase();
+  let items = st.items;
+  if (key === 'logCourier') items = items.filter(it => ecoCourierShowInactive || ecoCourierActive(it.value) || st.selected.has(it.value))
+                                         .map(it => ({ value: it.value, label: ecoCourierLabel(it.value) }));
+  return q ? items.filter(it => (key === 'logCourier' ? ecoCourierHay(it.value) : it.label.toLowerCase()).includes(q)) : items;
+}
 function msRenderList(key) {
   const st = msState[key];
   const listEl = $(`msList-${key}`);
   const q = st.search.trim().toLowerCase();
-  const visible = q ? st.items.filter(it => it.label.toLowerCase().includes(q)) : st.items;
+  const visible = msVisibleItems(key);
+  const inactiveBtn = key === 'logCourier' ? ecoInactiveBtnHTML(st.items.filter(it => !ecoCourierActive(it.value)).length) : '';
 
-  listEl.innerHTML = !visible.length
+  listEl.innerHTML = (!visible.length
     ? '<div class="ms-empty">لا توجد نتائج مطابقة للبحث</div>'
     : visible.map(it => {
         const checked = st.selected.has(it.value);
         const labelCls = it.mono ? 'ms-item-label ms-item-mono' : 'ms-item-label';
         return `<div class="ms-item ${checked ? 'checked' : ''}" onclick="msToggleItem(${esc(JSON.stringify(key))},${esc(JSON.stringify(it.value))})">
           <input type="checkbox" ${checked ? 'checked' : ''} onclick="event.stopPropagation(); msToggleItem(${esc(JSON.stringify(key))},${esc(JSON.stringify(it.value))})">
-          <span class="${labelCls}">${esc(it.label)}</span>
+          <span class="${labelCls}">${esc(it.label)}${key === 'logCourier' ? ecoInactiveTagHTML(it.value) : ''}</span>
         </div>`;
-      }).join('');
+      }).join('')) + inactiveBtn;
 
   const allVisibleChecked = visible.length > 0 && visible.every(it => st.selected.has(it.value));
   $(`msSelectAll-${key}`).checked = allVisibleChecked;
@@ -5203,7 +5222,7 @@ function msUpdateButtonLabel(key) {
   const n = st.selected.size;
   btn.classList.toggle('has-selection', n > 0);
   if (n === 0)      lbl.textContent = MS_DEFAULT_LABEL[key] || 'الكل';
-  else if (n === 1) lbl.textContent = [...st.selected].map(v => (st.items.find(it=>it.value===v)||{}).label || v)[0];
+  else if (n === 1) lbl.textContent = msItemLabel(key, [...st.selected][0]);
   else              lbl.innerHTML   = `${n} محددين <span class="ms-count">${n}</span>`;
 }
 
@@ -5221,7 +5240,7 @@ function msToggleItem(key, value) {
 function msToggleSelectAll(key, forceState) {
   const st = msState[key];
   const q = st.search.trim().toLowerCase();
-  const visible = q ? st.items.filter(it => it.label.toLowerCase().includes(q)) : st.items;
+  const visible = msVisibleItems(key);
   const allVisibleChecked = visible.length > 0 && visible.every(it => st.selected.has(it.value));
   const shouldCheck = forceState !== undefined ? forceState : !allVisibleChecked;
   visible.forEach(it => shouldCheck ? st.selected.add(it.value) : st.selected.delete(it.value));
@@ -5293,7 +5312,7 @@ function renderChips() {
     if (!row) return;
     const sel = [...msState[key].selected];
     row.innerHTML = sel.length ? `<span class="chips-label">${CHIP_LABEL[key]}:</span>` + sel.map(val => {
-      const label = (msState[key].items.find(it => it.value === val) || {}).label || val;
+      const label = msItemLabel(key, val);
       return `<span class="ms-chip">${esc(label)}<button onclick="msToggleItem(${esc(JSON.stringify(key))},${esc(JSON.stringify(val))})">✕</button></span>`;
     }).join('') : '';
   });
@@ -6245,7 +6264,7 @@ let logSort = { key: null, dir: 0 };   // dir: 1 تصاعدي · -1 تنازلي
 const LOG_SORT_VALUE = {
   date:     g => new Date(g.timestamp).getTime(),
   time:     g => new Date(g.timestamp).getTime(),
-  courier:  g => (g.courier || '').toString(),
+  courier:  g => ecoCourierLabel(g.courier || ''),
   employee: g => (g.employeeDisplayName || g.employee || '').toString(),
   count:    g => g.rows.length,
   collect:  g => g.totalAmount || 0,
@@ -6376,7 +6395,7 @@ function renderLog(entries) {
       <td>${formatDate(g.timestamp)}</td>
       <td>${formatTimeOnly(g.timestamp)}</td>
       <td>${typeTag}</td>
-      <td>${g.courier ? `<span class="log-tag cr">🛵 ${esc(g.courier)}</span>` : '—'}${g.isBosta && g.cashOutId ? ` <span class="log-tag bx-co" title="Cash-out ID">${esc(g.cashOutId)}</span>` : ''}</td>
+      <td>${g.courier ? `<span class="log-tag cr">🛵 ${esc(ecoCourierLabel(g.courier))}</span>` : '—'}${g.isBosta && g.cashOutId ? ` <span class="log-tag bx-co" title="Cash-out ID">${esc(g.cashOutId)}</span>` : ''}</td>
       <td>${(g.employeeDisplayName || g.employee) ? `<span class="log-tag emp">👤 ${esc((g.employeeDisplayName || g.employee).replace(/_/g,' '))}</span>` : '—'}</td>
       <td>${g.rows.length.toLocaleString('en-US')}${g.shortfall ? `<span class="log-miss" title="جلسة ناقصة">⚠ ${g.shortfall.orders > 0 ? '−'+g.shortfall.orders : 'فرق'}</span>` : ''}</td>
       <td style="color:var(--green);font-family:var(--font-mono);font-weight:700">${g.totalAmount ? fmt(g.totalAmount) : '—'}</td>
@@ -6463,7 +6482,7 @@ function toExportGroups(groups) {
   return groups.map(g => ({
     key: g.key,
     date: g.timestamp,
-    courier: g.courier || null,
+    courier: g.courier ? ecoCourierLabel(g.courier) : null,
     employee: g.employee || null,
     employeeDisplayName: g.employeeDisplayName || null,
     paymentMethods: g.paymentMethods || {},
@@ -6471,7 +6490,7 @@ function toExportGroups(groups) {
     shortfall: g.shortfall || null,
     batchExpected: g.batchExpected || null,
     actualCollect: g.actualCollect || 0,
-    extraShipping: Array.isArray(g.extraShipping) ? g.extraShipping : [],
+    extraShipping: Array.isArray(g.extraShipping) ? g.extraShipping.map(e => e.courier ? { ...e, courier: ecoCourierLabel(e.courier) } : e) : [],
     extraShippingTotal: g.extraShippingTotal || '0.00',
     orders: (g.rows || []).map(r => {
       const e = r.entry, x = r.extra || {};
@@ -6479,7 +6498,7 @@ function toExportGroups(groups) {
       return {
         order: e.order_id,
         orderName: e.order_name || '',
-        courier: x.courier || g.courier || '',
+        courier: ecoCourierLabel(x.courier || g.courier || ''),
         amount: e.value_after,
         lineItems: x.lineItems || [],
         returnedItems: x.returnedItems || [],
@@ -6528,7 +6547,7 @@ function exportFileName(log, selectedOnly, truncated, courierFilterActive) {
 const EXPORT_FILTER_LABELS = { type:'النوع', courier:'المندوب', employee:'الموظف', dateFrom:'من تاريخ', dateTo:'إلى تاريخ',
   orders:'أرقام الأوردرات', timeFrom:'من وقت', timeTo:'إلى وقت', search:'بحث' };
 function exportFiltersText(params) {
-  const bits = Object.entries(params || {}).filter(([, v]) => v !== '' && v != null).map(([k, v]) => `${EXPORT_FILTER_LABELS[k] || k}: ${v}`);
+  const bits = Object.entries(params || {}).filter(([, v]) => v !== '' && v != null).map(([k, v]) => `${EXPORT_FILTER_LABELS[k] || k}: ${k === 'courier' ? String(v).split(',').map(ecoCourierLabel).join('، ') : v}`);
   return bits.length ? bits.join(' · ') : 'بلا فلاتر (كل السجل)';
 }
 // نص «ملاحظة النتيجة» — بادج من غير سبب في ملف Excel بلا قيمة (Step 3C)
@@ -7017,6 +7036,13 @@ updateConfigBanner();
 //    رسالة «الـ Worker نسخة قديمة» من غير اسم الأداة بتخلّي الموظف
 //    يدوّر في الخمسة.
 checkWorkerVersion(PAGE_WORKERS);   // محميّ جوّاه بـ isConfigured()
+// §COURIER-DIR — أول ما الدليل يوصل (أو زرار غير النشطين يتضغط) بنعيد رسم أماكن الأسماء
+ecoCouriersOnChange(() => {
+  renderCourierChips(); if (importCourier) renderImportInfo();   // من غير إعادة رسم جدول الاستيراد (التحديد بيضيع)
+  renderTable(); updatePayBtn(); readyRender();
+  msRenderList('logCourier'); renderChips();
+});
+ecoCouriersLoad(true);
 
 initLogTypeFilter();      // قايمة ثابتة — مفيش نداء شبكة
 loadLogCourierFilter();   // محميّ جوّاه
@@ -8124,7 +8150,7 @@ function bxS1Problem(list) {
   if (d && !d.hasS1 && list.some(c => c.leg === 'S2') && !list.some(c => c.leg === 'S1')) return 'S1 بتاع الأوردر لسه ما اتسجّلش — اختار شحنة S1 معاها (S1 بتتسجّل الأول)';
   for (const c of list) { if (bxS1IsCreate(c)) { const r = bxS1Rf(c); if (r.err) return `${c.typeLabel} ${c.trackingNumber}: ${r.err}`; } }
   for (const c of list) { if (bxS1HasCg(c)) { const g = bxS1Cg(c); if (!g.ack) return `${c.typeLabel} ${c.trackingNumber}: أقرّ بفرق تغطية شوبيفاي (${c.captureGap.gap})`; if (g.reason.trim().length < 3) return `${c.typeLabel} ${c.trackingNumber}: اكتب سبب فرق التغطية`; } }
-  for (const c of list) { if (bxS1HasCm(c) && !bxS1Cm(c).ack) return `${c.typeLabel} ${c.trackingNumber}: أكّد إن المندوب على شوبيفاي «${c.courierMismatch.shopify}» مش ${c.courierMismatch.expected}`; }
+  for (const c of list) { if (bxS1HasCm(c) && !bxS1Cm(c).ack) return `${c.typeLabel} ${c.trackingNumber}: أكّد إن المندوب على شوبيفاي «${ecoCourierLabel(c.courierMismatch.shopify)}» مش ${ecoCourierLabel(c.courierMismatch.expected)}`; }
   for (const c of list) { if (bxS1HasSc(c) && !bxS1Sc(c).ack) return `${c.typeLabel} ${c.trackingNumber}: أكّد التحصيل على شوبيفاي (${c.shopifyCapture.amount})`; }
   return '';
 }
@@ -8143,7 +8169,7 @@ function bxS1CgHtml(c) {
 }
 function bxS1CmHtml(c) {
   const g = bxS1Cm(c), cm = c.courierMismatch, tn = esc(c.trackingNumber);
-  return `<div class="s1m-cg" data-s1cmbox="${tn}">⚠️ المندوب على شوبيفاي <b style="font-family:inherit;direction:rtl">«${esc(cm.shopify)}»</b> مش <b style="font-family:inherit;direction:rtl">${esc(cm.expected)}</b> — الشحنة دي جاية من بوسطة نفسها. هتتسجّل في السجل بس (الـ Net للخزنة <b>${bxS1Money(c.net)}</b>) بالمندوب <b style="font-family:inherit;direction:rtl">${esc(cm.expected)}</b>، والمندوب الأصلي بيتخزّن في السجل.
+  return `<div class="s1m-cg" data-s1cmbox="${tn}">⚠️ المندوب على شوبيفاي <b style="font-family:inherit;direction:rtl">«${esc(ecoCourierLabel(cm.shopify))}»</b> مش <b style="font-family:inherit;direction:rtl">${esc(ecoCourierLabel(cm.expected))}</b> — الشحنة دي جاية من بوسطة نفسها. هتتسجّل في السجل بس (الـ Net للخزنة <b>${bxS1Money(c.net)}</b>) بالمندوب <b style="font-family:inherit;direction:rtl">${esc(ecoCourierLabel(cm.expected))}</b>، والمندوب الأصلي بيتخزّن في السجل.
     <button type="button" class="s1m-cg-ack" data-s1cmack="${tn}" aria-pressed="${g.ack}">${g.ack ? '☑' : '☐'} أؤكد إن الشحنة دي شحنة بوسطة وأسجّلها</button></div>`;
 }
 function bxS1ScHtml(c) {
@@ -8239,7 +8265,7 @@ function bxS1Render() {
       ${c.eligible && rto ? `<div class="s1m-note" style="margin:8px 0 0">🧾 <b>شحنة فاشلة (محاولات توصيل بلا فايدة)</b> — بوسطة قفلتها Return to Origin وحاسبتنا عليها. الصافي = رسوم ${bxS1Money(c.fees)}${flexP ? ` − FlexShip ${bxS1Money(c.flexShipAmount)} (اتحصّل من العميل)` : ''} = <b>${bxS1Money(c.net)}</b> — ده اللي بوسطة خصمته فعلًا من الـ Cash-out. هتتسجّل في السجل بس (للخزنة) <b>بلا أي حركة على شوبيفاي</b>.</div>` : ''}
       ${c.eligible && c.refund && c.refund.state === 'create' ? (on ? bxS1RfHtml(c) : `<div class="s1m-note" style="margin:8px 0 0">⚠️ شوبيفاي عليها <b>مستحق استرداد ${bxS1Money(c.refund.owed)}</b> وبوسطة دفعت للعميل <b>${bxS1Money(c.refund.need)}</b> — اختار الشحنة دي وهتحدد <b>مبلغ الاسترداد اللي هيتكتب على شوبيفاي</b> (مفيش مبلغ تلقائي).</div>`) : ''}
       ${c.eligible && c.refund && c.refund.state === 'nothing_owed' ? `<div class="s1m-note" style="margin:8px 0 0">⚠️ شوبيفاي <b>مفيهاش مستحق استرداد ولا استرداد مسجّل</b> (ممكن الاسترداد اتحسب جوّه استبدال) — الشحنة دي هتتسجّل في السجل بس <b>من غير أي استرداد على شوبيفاي</b>، وهتطلب تأكيدك الصريح.</div>` : ''}
-      ${c.eligible && bxS1HasCm(c) ? (on ? bxS1CmHtml(c) : `<div class="s1m-note" style="margin:8px 0 0">⚠️ المندوب على شوبيفاي <b>«${esc(c.courierMismatch.shopify)}»</b> مش ${esc(c.courierMismatch.expected)} — اختار الشحنة دي وهتأكّد إنها شحنة بوسطة.</div>`) : ''}
+      ${c.eligible && bxS1HasCm(c) ? (on ? bxS1CmHtml(c) : `<div class="s1m-note" style="margin:8px 0 0">⚠️ المندوب على شوبيفاي <b>«${esc(ecoCourierLabel(c.courierMismatch.shopify))}»</b> مش ${esc(ecoCourierLabel(c.courierMismatch.expected))} — اختار الشحنة دي وهتأكّد إنها شحنة بوسطة.</div>`) : ''}
       ${c.eligible && bxS1HasSc(c) ? (on ? bxS1ScHtml(c) : `<div class="s1m-note" style="margin:8px 0 0">🔴 شوبيفاي مفيهاش تحصيل للشحنة دي (المتبقي <b>${bxS1Money(c.shopifyCapture.outstanding)}</b>) — اختار الشحنة دي وهتأكّد <b>تحصيل ${bxS1Money(c.shopifyCapture.amount)} على شوبيفاي</b>.</div>`) : ''}
       ${c.eligible && bxS1HasCg(c) ? (on ? bxS1CgHtml(c) : `<div class="s1m-note" style="margin:8px 0 0">⚠️ شوبيفاي مغطّية <b>${bxS1Money(c.captureGap.proven)}</b> من <b>${bxS1Money(c.captureGap.gross)}</b> بس (الفرق <b>${bxS1Money(c.captureGap.gap)}</b>) — اختار الشحنة دي وهتقرّ بالفرق وتكتب السبب.</div>`) : ''}
       ${c.eligible && c.refund && c.refund.state === 'exists' ? `<div class="s1m-note ok" style="margin:8px 0 0">✅ استرداد مقابل الشحنة دي <b>موجود على شوبيفاي</b> (${bxS1Money(c.refund.amount)}) — هتتسجّل في السجل بس.</div>` : ''}
@@ -8281,7 +8307,7 @@ function bxS1Ask() {
       <div class="confirm-warning-text">${noOwed.map(c => esc(c.typeLabel) + ' ' + bxTrk(c.trackingNumber) + ' (Net ' + bxS1Money(c.net) + ')').join(' · ')} — هيتسجّل في السجل بس والـ Net هيدخل الخزنة، <b>ومفيش أي استرداد على شوبيفاي</b> (ممكن الاسترداد اتحسب جوّه استبدال). راجع الأوردر لو العميل لسه ليه فلوس.</div></div></div>` : ''}
     ${scs.length ? `<div class="bx-inc"><div class="bx-inc-top"><span class="bx-inc-ico">!</span><div class="bx-inc-t">هيتكتب ${scs.length === 1 ? 'تحصيل' : scs.length + ' تحصيلات'} على شوبيفاي — ومفيش منه رجوع من الأداة</div></div>\n      ${scs.map(c => `<div class="bx-inc-q">${esc(c.typeLabel)} ${bxTrk(c.trackingNumber)} — تحصيل <b style="font-family:var(--font-mono);direction:ltr;display:inline-block">${bxS1Money(c.shopifyCapture.amount)}</b> ج على ${esc(d.orderName)}<small style="display:block;font-weight:600">المتبقي على شوبيفاي ${bxS1Money(c.shopifyCapture.outstanding)} · هيفضل <b>${bxS1Money(c.shopifyCapture.after)}</b></small></div>`).join('')}</div>` : ''}
     ${cms.length ? `<div class="confirm-warning"><span class="confirm-warning-icon">⚠️</span><div><div class="confirm-warning-title">المندوب على شوبيفاي مش Bosta (أُؤكَّد)</div>
-      <div class="confirm-warning-text">${cms.map(c => esc(c.typeLabel) + ' ' + bxTrk(c.trackingNumber) + ' — المندوب على شوبيفاي «' + esc(c.courierMismatch.shopify) + '»').join('<br>')}<br>هيتسجّل في السجل بس بالمندوب Bosta بلا حركة على شوبيفاي — راجع حقل المندوب على الأوردر بعدها.</div></div></div>` : ''}
+      <div class="confirm-warning-text">${cms.map(c => esc(c.typeLabel) + ' ' + bxTrk(c.trackingNumber) + ' — المندوب على شوبيفاي «' + esc(ecoCourierLabel(c.courierMismatch.shopify)) + '»').join('<br>')}<br>هيتسجّل في السجل بس بالمندوب Bosta بلا حركة على شوبيفاي — راجع حقل المندوب على الأوردر بعدها.</div></div></div>` : ''}
     ${cgs.length ? `<div class="confirm-warning"><span class="confirm-warning-icon">⚠️</span><div><div class="confirm-warning-title">فرق تغطية شوبيفاي (أُقرّ به)</div>
       <div class="confirm-warning-text">${cgs.map(c => esc(c.typeLabel) + ' ' + bxTrk(c.trackingNumber) + ' — شوبيفاي مغطّية ' + bxS1Money(c.captureGap.proven) + ' من ' + bxS1Money(c.captureGap.gross) + ' · <b>الفرق ' + bxS1Money(c.captureGap.gap) + '</b> · السبب: ' + esc(bxS1Cg(c).reason.trim())).join('<br>')}<br>هيتسجّل في السجل بس (الـ Net للخزنة) بلا حركة على شوبيفاي.</div></div></div>` : ''}
     <div class="confirm-warning"><span class="confirm-warning-icon">⚠️</span><div><div class="confirm-warning-title">${creates.length ? 'تسجيل في السجل + استرداد على شوبيفاي — لا يمكن التراجع' : scs.length ? 'تسجيل في السجل + تحصيل على شوبيفاي — لا يمكن التراجع' : 'تسجيل في السجل فقط — لا يمكن التراجع'}</div>
