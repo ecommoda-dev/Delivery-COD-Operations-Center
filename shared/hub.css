@@ -52,7 +52,9 @@
 .eco-money.is-zero{opacity:.62}
 
 /* ── §COURIER-DIR (v2.35.0) — غير النشطين ── */
-.eco-inactive-btn { grid-column: 1 / -1; justify-self: start; align-self: center; padding: 6px 14px; border-radius: 999px; border: 1.5px dashed var(--border-strong); background: var(--surface-2); color: var(--text-secondary); font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
-.eco-inactive-btn:hover { border-color: var(--accent); color: var(--accent); }
-.eco-inactive-btn[aria-pressed="true"] { border-style: solid; }
+.eco-inactive-btn { grid-column: 1 / -1; justify-self: start; align-self: center; display: inline-flex; align-items: center; gap: 7px; padding: 8px 18px; border-radius: 999px; border: 2px solid var(--red); background: var(--red-light); color: var(--red-dark); font-family: inherit; font-size: 13px; font-weight: 800; cursor: pointer; }
+.eco-inactive-btn::before { content: "🚫"; font-size: 13px; }
+.eco-inactive-btn:hover { background: var(--red); color: var(--surface); }
+.eco-inactive-btn[aria-pressed="true"] { background: var(--red); color: var(--surface); }
+.eco-inactive-btn[aria-pressed="true"]:hover { background: var(--red-dark); border-color: var(--red-dark); }
 .eco-inactive-tag { display: inline-block; margin-inline-start: 6px; padding: 0 7px; border-radius: 999px; border: 1px solid var(--red-border); background: var(--red-light); color: var(--red-dark); font-size: 10.5px; font-weight: 800; white-space: nowrap; }

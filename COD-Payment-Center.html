@@ -5014,7 +5014,7 @@ function readyVisible() {
   const k = READY.sortKey, dir = READY.sortDir;
   const val = o => k === 'amount' ? parseFloat(o.amount) : k === 'createdAt' ? Date.parse(o.createdAt) : k === 'courier' ? ecoCourierLabel(o[k] || '') : String(o[k] || '');
   return READY.orders
-    .filter(o => (READY.courier ? o.courier === READY.courier : (ecoCourierShowInactive || ecoCourierActive(o.courier) || READY.sel.has(o.id))) && (!q || String(o.orderName).toLowerCase().replace(/^#/, '').includes(q) || String(o.customerName || '').toLowerCase().includes(q)))
+    .filter(o => (!READY.courier || o.courier === READY.courier) && (!q || String(o.orderName).toLowerCase().replace(/^#/, '').includes(q) || String(o.customerName || '').toLowerCase().includes(q)))
     .sort((a, b) => { const x = val(a), y = val(b); const c = typeof x === 'number' ? x - y : String(x).localeCompare(String(y)); return (c || Date.parse(a.createdAt) - Date.parse(b.createdAt)) * dir; });
 }
 const readySelCourier = () => { for (const o of READY.orders) if (READY.sel.has(o.id)) return o.courier; return null; };
@@ -5040,12 +5040,9 @@ function readyRender() {
   const refundOf = list => list.reduce((s, o) => s + Math.min(parseFloat(o.amount) || 0, 0), 0);
   const refundLine = list => { const r = refundOf(list); return r < 0 ? `<span class="ref">استرداد <bdi dir="ltr">${fmt(r)}</bdi></span>` : ''; };
   const names = Object.keys(READY.byCourier).sort((a, b) => READY.byCourier[b].count - READY.byCourier[a].count || a.localeCompare(b));
-  // غير النشطين: كروتهم بتتخفي بس الإجمالي فوق شاملهم — والمخفي بيتقال بعدده ومبلغه
+  // غير النشطين: كروتهم بس اللي بتتخفي — صفوفهم ظاهرة في الجدول بعلامة «غير نشط» (طلب أحمد 27-12-2026)
   const { shown: cardNames, inactive } = ecoCourierSplit(names, n => n === READY.courier);
-  const hidden = ecoCourierShowInactive ? [] : READY.orders.filter(o => !ecoCourierActive(o.courier) && o.courier !== READY.courier);
-  const inactiveBar = done && inactive.length
-    ? `${ecoInactiveBtnHTML(inactive.length)}${hidden.length ? `<span class="rdy-note" style="grid-column:1/-1">⚠ ${hidden.length} أوردر لمناديب غير نشطين مخفيين (مطلوب تحصيله ${fmt(posOf(hidden))}) — داخلين في الإجمالي فوق</span>` : ''}`
-    : '';
+  const inactiveBar = done && inactive.length ? ecoInactiveBtnHTML(inactive.length) : '';
   const share = n => total > 0 ? Math.max(3, Math.round((posByCourier[n] || 0) / total * 100)) : 0;
   $('rdyCouriers').innerHTML = done && names.length
     ? `<button type="button" class="rdy-cc${READY.courier ? '' : ' on'}" data-rc="" aria-pressed="${!READY.courier}"><span class="r1"><span class="n">كل المناديب</span><span class="cnt">${READY.orders.length}</span></span><span class="amt">${fmt(total)}</span>${refundLine(READY.orders)}<span class="bar"><i style="--w:100%"></i></span></button>` +

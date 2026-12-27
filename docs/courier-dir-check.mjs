@@ -27,10 +27,10 @@ for (const page of ['Order-Status-Updater.html','COD-Payment-Center.html']) {
     ok(await p.locator('#courierChips [data-courier="Kareem"]').count()===1,'COD: القيمة إنجليزي');
     await p.locator('#courierChips [data-eco-inactive]').click();
     await p.evaluate(()=>switchMainTab('ready')); await p.waitForTimeout(800);
-    let r=await p.locator('#rdyCouriers').innerText(); ok(r.includes('شادي مصطفى')&&r.includes('مخفيين'),'COD: جاهز للتحصيل بيقول المخفي');
-    ok(!(await p.locator('#rdyBody').innerText()).includes('كريم'),'COD: صف غير النشط مخفي');
+    let r=await p.locator('#rdyCouriers').innerText(); ok(r.includes('شادي مصطفى')&&!/كريم\n/.test(r),'COD: كارت غير النشط مخفي');
+    {const bt=await p.locator('#rdyBody').innerText(); ok(bt.includes('كريم')&&bt.includes('غير نشط'),'COD: صف غير النشط ظاهر بعلامة');}
     if (SHOTS) await p.screenshot({path:`${SHOTS}/cod-ready.png`});
-    await p.locator('#rdyCouriers [data-eco-inactive]').click(); ok((await p.locator('#rdyBody').innerText()).includes('كريم'),'COD: صف ظهر');
+    await p.locator('#rdyCouriers [data-eco-inactive]').click(); ok((await p.locator('#rdyCouriers').innerText()).includes('كريم'),'COD: الكارت ظهر بعد الزرار');
   } else {
     await p.evaluate(()=>selectTargetLabel('Shipped')); await p.evaluate(()=>toggleAltSearch()); await p.waitForTimeout(600);
     let t=await p.locator('#altCourierGrid').innerText();
