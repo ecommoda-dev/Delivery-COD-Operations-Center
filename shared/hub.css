@@ -6,6 +6,7 @@
    ══════════════════════════════════════════════════════════════ */
 
 :root {
+  --cc: var(--accent); --cl: var(--accent-light);
   /* قيم افتراضية محايدة لتوكنز «لون الحالة» (`.osu.c-*` في Order-Status-Updater بيبدّلها) و`--i` ترتيب كشف الخطوات — زي `--age` في core.css */
   --sc: var(--border-strong); --sc-l: var(--surface-2); --sc-b: var(--border-strong); --i: 0; --ev: var(--sc); --s: 36px;
   --id-upload:#a21caf;
@@ -58,3 +59,40 @@
 .eco-inactive-btn[aria-pressed="true"] { background: var(--red); color: var(--surface); }
 .eco-inactive-btn[aria-pressed="true"]:hover { background: var(--red-dark); border-color: var(--red-dark); }
 .eco-inactive-tag { display: inline-block; margin-inline-start: 6px; padding: 0 7px; border-radius: 999px; border: 1px solid var(--red-border); background: var(--red-light); color: var(--red-dark); font-size: 10.5px; font-weight: 800; white-space: nowrap; }
+
+/* §COURIER-PICKER (v2.38.0) — اختيار المندوب: تصميم واحد في «تحصيل المناديب» و«تحديث حالة الأوردرات».
+   أزرق افتراضيًا، وجوّه `.osu` (محدّث الحالة) بلون الحالة (`--sc`). */
+.eco-ctiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(116px, 1fr)); gap: 8px; align-items: stretch; }
+.eco-ctile { --cc: var(--accent); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-width: 0; padding: 8px 6px 6px; border-radius: 14px; border: 2px solid var(--border-strong); background: var(--surface); color: var(--text-primary); font-family: inherit; text-align: center; cursor: pointer; transition: border-color .15s, background .15s; }
+.eco-ctile[hidden] { display: none; }
+.eco-ctile:hover:not(.on):not(.off) { border-color: var(--cc); }
+.eco-ctile:focus-visible { outline: 3px solid var(--cc); outline-offset: 2px; }
+.eco-ctile.sys, .eco-ctile.none { border-style: dashed; background: var(--surface-2); }
+.eco-ctile.on { border-style: solid; border-color: var(--cc); background: var(--cc); color: var(--on-accent); box-shadow: 0 4px 12px rgba(17,24,39,.22); }
+.eco-ctile.off { cursor: not-allowed; }
+.eco-ctile .av, .eco-cconf .av { display: inline-flex; flex-shrink: 0; width: var(--s); height: var(--s); border-radius: 50%; overflow: hidden; border: 0; box-shadow: 0 0 0 2px var(--border-strong); }
+.eco-ctile.on .av { box-shadow: 0 0 0 2px var(--on-accent); }
+.eco-ctile .av img, .eco-ctile .av .av-def, .eco-cconf .av img, .eco-cconf .av .av-def { width: 100%; height: 100%; object-fit: cover; display: block; }
+.eco-ctile .none-ico { display: inline-flex; align-items: center; justify-content: center; width: 72px; height: 72px; color: var(--red); }
+.eco-ctile .nm { max-width: 100%; font-size: 14.5px; font-weight: 800; line-height: 1.5; overflow-wrap: break-word; }
+.eco-ctile .sub { max-width: 100%; font-size: 11.5px; font-weight: 600; line-height: 1.5; color: var(--text-secondary); overflow-wrap: anywhere; }
+.eco-ctile.on .sub { color: var(--on-accent); }
+.eco-ctile .tg { font-size: 10.5px; font-weight: 800; border-radius: 999px; padding: 1px 9px; border: 1.5px solid var(--cc); background: var(--surface); color: var(--cc); white-space: nowrap; }
+.eco-ctile.none .tg { border-color: var(--red-border); background: var(--red-light); color: var(--red-dark); }
+.eco-cconf { --cc: var(--accent); --cl: var(--accent-light); display: flex; flex-wrap: wrap; align-items: center; gap: 18px; padding: 18px 20px; border-radius: 16px; border: 2px solid var(--cc); background: var(--cl); }
+.osu .eco-ctile { --cc: var(--sc); }
+.osu .eco-cconf { --cc: var(--sc); --cl: var(--sc-l); }
+.osu.c-green .eco-ctile, .osu.c-green .eco-cconf { --cc: var(--green-dark); }
+.osu.c-amber .eco-ctile, .osu.c-amber .eco-cconf { --cc: var(--amber-dark); }
+.eco-cconf .av { border: 3px solid var(--surface); }
+.eco-cconf .who { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.eco-cconf .lbl { font-size: 12px; font-weight: 700; color: var(--text-secondary); }
+.eco-cconf .nm { font-size: 22px; font-weight: 800; color: var(--cc); overflow-wrap: break-word; }
+.eco-cconf .sp { flex: 1; }
+.eco-csearch { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 800; color: var(--text-secondary); }
+.eco-csearch[hidden] { display: none; }
+.eco-csearch input { width: 220px; max-width: 100%; height: 40px; box-sizing: border-box; padding: 0 12px; border: 2px solid var(--border-strong); border-radius: 10px; font-family: inherit; font-size: 14px; font-weight: 700; }
+.eco-csearch input:focus { outline: none; border-color: var(--accent); }
+.osu .eco-csearch input:focus { border-color: var(--sc); }
+.eco-cnone { font-size: 13.5px; font-weight: 700; color: var(--text-secondary); text-align: center; padding: 12px; }
+.osu .eco-cconf .osu-pill { border-color: var(--red); background: var(--red-light); color: var(--red-dark); }

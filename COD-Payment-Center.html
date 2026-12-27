@@ -287,22 +287,10 @@ tbody tr.extra-group td { background: var(--surface-2); color: var(--orange); fo
 .courier-title .ct-ico { width:28px; height:28px; border-radius:8px; display:grid; place-items:center; background:var(--teal-light); font-size:15px; }
 .courier-state { display:inline-flex; align-items:center; border-radius:999px; padding:3px 11px; font-size:12px; font-weight:800; border:1.5px solid var(--amber-border); background:var(--amber-light); color:var(--amber-dark); }
 .courier-state.ok { background:var(--green-light); border-color:var(--green-border); color:var(--green-dark); }
-.courier-chips { display:grid; grid-template-columns:repeat(auto-fill,minmax(190px,1fr)); gap:10px; align-items:stretch; }
-.courier-chip { display:flex; align-items:center; gap:10px; min-width:0; min-height:58px; padding:8px 12px; border-radius:14px; border:2px solid var(--border-strong); background:var(--surface); color:var(--text-primary); font-family:inherit; font-size:14px; font-weight:800; text-align:start; cursor:pointer; transition:border-color .15s, background .15s; overflow-wrap:anywhere; }
-.courier-chip:hover:not(:disabled) { border-color:var(--accent); background:var(--accent-light); }
-.courier-chip.sys { border-style:dashed; background:var(--surface-2); }
-.courier-chip.on { background:var(--accent-light); border-color:var(--accent); color:var(--accent-dark); box-shadow:0 0 0 3px rgba(37,99,235,.12); }
-.courier-chip:disabled { opacity:.4; cursor:not-allowed; }
-.courier-chip.on:disabled { opacity:1; cursor:default; }
-.courier-chip .av { --s:40px; width:var(--s); height:var(--s); border-radius:50%; overflow:hidden; flex-shrink:0; display:inline-flex; background:#9ca3af; border:2px solid var(--surface); box-shadow:0 0 0 1.5px var(--border-strong); }
-.courier-chip .av img, .courier-chip .av .av-def { width:100%; height:100%; object-fit:cover; display:block; }
-.courier-chips.locked { display:flex; flex-wrap:wrap; align-items:center; gap:12px; border:2px solid var(--accent); background:var(--accent-light); border-radius:14px; padding:10px 14px; }
-.courier-chips.locked .av.lg { --s:46px; width:var(--s); height:var(--s); border-radius:50%; overflow:hidden; flex-shrink:0; display:inline-flex; background:#9ca3af; border:2px solid var(--surface); box-shadow:0 0 0 1.5px var(--border-strong); }
-.courier-chips.locked .av.lg img, .courier-chips.locked .av.lg .av-def { width:100%; height:100%; object-fit:cover; display:block; }
-.cl-name { font-size:16px; font-weight:800; color:var(--accent-dark); }
-.cl-sp { flex:1; }
+.courier-chips { display:grid; grid-template-columns:repeat(auto-fill,minmax(116px,1fr)); gap:8px; align-items:stretch; }
 .courier-pill { padding:8px 16px; border-radius:999px; border:2px solid var(--accent); background:var(--surface); color:var(--accent); font-family:inherit; font-size:13px; font-weight:800; cursor:pointer; }
 .courier-pill:hover, .courier-pill.on { background:var(--accent); color:var(--on-accent); }
+.courier-chips.locked.eco-cconf { display:flex; align-items:center; }
 .courier-chips.locked .courier-lnk { min-height:0; padding:8px 16px; border-radius:999px; }
 .courier-lnk { display:flex; align-items:center; justify-content:center; gap:8px; min-height:58px; padding:8px 14px; border-radius:14px; border:2px dashed var(--accent); background:var(--surface); color:var(--accent); font-family:inherit; font-size:14px; font-weight:800; cursor:pointer; }
 .courier-lnk:hover:not(:disabled) { border-style:solid; }
@@ -1375,9 +1363,10 @@ body.bt-resizing, body.bt-resizing * { cursor:col-resize !important; user-select
 
     <!-- §COURIER-STRIP — المناديب كلهم ظاهرين في الصفحة؛ الضغطة على الاسم بتبدأ الاستعلام فورًا (تسليمات اليوم أولاً ثم شوبيفاي لو فاضية) -->
     <div class="card courier-card" id="courierCard">
-      <div class="card-body">
-        <div class="courier-head"><div class="courier-title"><span class="ct-ico" aria-hidden="true">🛵</span>المندوب</div><span class="courier-state" id="courierState">اختر مندوبًا</span></div>
+      <div class="card-body" data-eco-cscope>
+        <div class="courier-head"><div class="courier-title"><span class="ct-ico" aria-hidden="true">🛵</span>المندوب</div><span class="courier-state" id="courierState">اختر مندوبًا</span><label class="eco-csearch" id="courierSearch">بحث بالاسم<input type="text" data-eco-csearch="cod" autocomplete="off" spellcheck="false"></label></div>
         <div class="courier-chips" id="courierChips" role="group" aria-label="المناديب"></div>
+        <div class="eco-cnone" hidden>لا يوجد مندوب بهذا الاسم.</div>
         <div class="courier-panel" id="courierPanel" hidden>
           <div class="import-info" id="importInfo" aria-live="polite"></div>
           <div id="importTableSection" style="display:none">
@@ -1806,7 +1795,18 @@ body.bt-resizing, body.bt-resizing * { cursor:col-resize !important; user-select
 
       <div class="cl-version-block">
         <div class="cl-version-row">
-          <span class="cl-ver-badge" id="clLatestVerBadge">v2.35.0</span>
+          <span class="cl-ver-badge" id="clLatestVerBadge">v2.38.0</span>
+          <span class="cl-ver-date">27-12-2026</span>
+        </div>
+        <ul class="cl-items">
+          <li class="cl-item"><span class="cl-tag change">تغيير</span><span><strong>تصميم واحد لاختيار المندوب</strong> في «تحصيل المناديب» و«تحديث حالة الأوردرات»: بلاطات بصورة أكبر، والمختار بتعبئة كاملة، وبعد التأكيد بطاقة بصورة كبيرة.</span></li>
+          <li class="cl-item"><span class="cl-tag new">جديد</span><span><strong>بحث بالاسم</strong> (عربي أو إنجليزي) فوق قايمة المناديب.</span></li>
+        </ul>
+      </div>
+
+      <div class="cl-version-block">
+        <div class="cl-version-row">
+          <span class="cl-ver-badge">v2.35.0</span>
           <span class="cl-ver-date">27-12-2026</span>
         </div>
         <ul class="cl-items">
@@ -4682,7 +4682,6 @@ function hideResult() { $('resultBox').className = 'result-box'; }
 let courierList = [], courierListState = 'idle';   // idle | loading | ok | empty | error | unconfigured
 let importOrders = [], importCourier = null, importSource = null, importAuto = false, importPhase = 'idle', importErr = '', importSeq = 0;
 let lockedCourier = null, importAdding = false, courierConfirm = false;
-const COURIER_SYS = new Set(['Bosta', 'Showroom']);
 const courierLock = () => getReadyCourier() || lockedCourier || null;
 
 async function courierLoadList() {
@@ -4705,45 +4704,26 @@ function renderCourierChips() {
     box.innerHTML = `<span class="courier-msg">${msg}</span>` + (courierListState === 'error' ? `<button type="button" class="courier-lnk" data-cact="reload">إعادة المحاولة</button>` : '');
     return;
   }
-  box.className = 'courier-chips' + (lock ? ' locked' : '');
+  box.className = 'courier-chips' + (lock ? ' locked eco-cconf' : '');
+  $('courierSearch').hidden = !!lock;
+  if (lock) ecoCourierSearchReset('cod');
   let h;
   if (lock) {
     // v2.22.1 — مندوب مؤكَّد: شريط واحد (زي Order-Status-Updater) بدل شبكة كل المناديب
-    h = `${cAvatar(lock).replace('class="av"', 'class="av lg"')}<span class="cl-name">${esc(ecoCourierLabel(lock))} 🔒${ecoInactiveTagHTML(lock)}</span><span class="cl-sp"></span>`
+    h = ecoCourierConfInner(lock, ' 🔒')
       + `<button type="button" class="courier-pill${importCourier === lock ? ' on' : ''}" data-courier="${esc(lock)}" aria-pressed="${importCourier === lock}">🔒 أوردرات المندوب</button>`
       + (courierConfirm
         ? `<button type="button" class="courier-lnk bad" data-cact="change-yes">✓ تأكيد التغيير</button><button type="button" class="courier-lnk" data-cact="change-no">إلغاء</button>`
         : `<button type="button" class="courier-lnk" data-cact="change" ${isProcessing ? 'disabled' : ''}>⇄ تغيير المندوب</button>`);
   } else {
     const { shown, inactive } = ecoCourierSplit(courierList, n => n === importCourier);
-    h = shown.map(n => {
-      const on = n === importCourier;
-      return `<button type="button" class="courier-chip${on ? ' on' : ''}${COURIER_SYS.has(n) ? ' sys' : ''}" data-courier="${esc(n)}" aria-pressed="${on}">${cAvatar(n)}${esc(ecoCourierLabel(n))}${ecoInactiveTagHTML(n)}</button>`;
-    }).join('') + ecoInactiveBtnHTML(inactive.length);
+    h = shown.map(n => ecoCourierTileHTML(n, { on: n === importCourier, cls: 'courier-chip', attrs: `data-courier="${esc(n)}"` })).join('') + ecoInactiveBtnHTML(inactive.length);
   }
   box.innerHTML = h;
   const st = $('courierState');
   if (st) { st.className = 'courier-state' + (lock ? ' ok' : ''); st.textContent = lock ? '✓ مؤكد' : 'اختر مندوبًا'; }
+  ecoCourierFilter(box.closest('[data-eco-cscope]'));
   ensureCourierPhotos(lock ? [lock] : ecoCourierSplit(courierList, n => n === importCourier).shown);
-}
-
-// ─── §COURIER-AVATARS (v2.22.0) — صور المناديب من Worker «أسماء المناديب» (get_courier_photo) — نفس آلية Order-Status-Updater ───
-// الصورة تحسين عرض: الفشل أو غيابها = الصورة الافتراضية. ٣ نداءات في نفس الوقت.
-const courierApi = ecoApi(ECO_WORKERS.couriers);
-const courierPhotos = {}, photoQueue = new Set();
-const DEFAULT_AVATAR_SVG = '<svg class="av-def" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" fill="#9ca3af"/><circle cx="20" cy="15.5" r="7.2" fill="#111827"/><path d="M5.5 40c0-8.6 6.5-14 14.5-14s14.5 5.4 14.5 14z" fill="#111827"/></svg>';
-function cAvatar(name) { const u = courierPhotos[name]; return `<span class="av" data-av="${esc(name)}">${u ? `<img src="${u}" alt="">` : DEFAULT_AVATAR_SVG}</span>`; }
-function paintAvatar(name) { const u = courierPhotos[name]; if (!u) return; document.querySelectorAll('.av[data-av]').forEach(el => { if (el.dataset.av === name) el.innerHTML = `<img src="${u}" alt="">`; }); }
-async function ensureCourierPhotos(names) {
-  const fresh = [...new Set(names)].filter(n => n && !(n in courierPhotos) && !photoQueue.has(n));
-  if (!fresh.length || !isConfigured()) return;
-  fresh.forEach(n => photoQueue.add(n));
-  if (!(await ecoCouriersLoad())) { fresh.forEach(n => photoQueue.delete(n)); return; }
-  const todo = fresh.filter(n => ecoCourierInfo(n)?.hasPhoto);
-  fresh.filter(n => !todo.includes(n)).forEach(n => { courierPhotos[n] = null; photoQueue.delete(n); });
-  let i = 0;
-  const work = async () => { while (i < todo.length) { const n = todo[i++]; try { const d = await courierApi.apiGet('get_courier_photo', { name: n }); courierPhotos[n] = (d && d.dataUrl) || null; paintAvatar(n); } catch { courierPhotos[n] = null; } finally { photoQueue.delete(n); } } };
-  await Promise.all([work(), work(), work()]);
 }
 
 function renderImportInfo() {
@@ -4790,7 +4770,7 @@ function courierPick(name) {
   if (lock && name !== lock) return;
   if (importCourier === name && importPhase !== 'idle') { importPanelClose(); return; }   // ضغطة تانية على نفس الاسم = قفل اللوحة
   courierConfirm = false;
-  importCourier = name; renderCourierChips();
+  importCourier = name; ecoCourierSearchReset('cod'); renderCourierChips();
   importFetch('osu', { fallback: true });
 }
 
