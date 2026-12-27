@@ -125,7 +125,8 @@ is(await page.locator('#pmOverlay.open').count() === 1, 'مودال البيان
 await page.fill('#pmPhone1', '+20 111 223 3445');
 state.calls.length = 0;
 await page.click('#pmSave');
-await page.waitForSelector('#pmResult .cn-result.success');
+await page.waitForSelector('#pmOverlay.open', { state: 'detached' });
+is(await page.locator('.toast-success').count() > 0, 'بعد الحفظ: النافذة اتقفلت وتوست نجاح');
 const upd = state.calls.find(c => c.action === 'update_courier_profile');
 is(!!upd && upd.body.phonePrimary === '+20 111 223 3445' && !('phoneSecondary' in upd.body), 'اتبعت الحقل المتغيّر بس (تليفون أساسي)');
 is(upd?.body.employee === 'Ali', 'employee من الجلسة');
@@ -133,18 +134,19 @@ is(!state.calls.some(c => c.action === 'get_couriers'), 'مفيش إعادة ت�
 is(await page.locator('#cnDirty').isVisible(), 'الترتيب غير المحفوظ لسه موجود');
 is(JSON.stringify(await page.locator('#cnTable td.nm').allInnerTexts()) === JSON.stringify(orderBefore), 'ترتيب العرض ما اتغيّرش');
 is(await page.locator(ROW, { hasText: 'Mona' }).locator('.cn-ph').first().innerText() === '01112233445', 'القايمة اتحدّثت بالتليفون المطبّع');
-await page.click('#pmSave');
-is(await page.locator('#pmResult').innerText().then(t => t.includes('مفيش تعديل')), 'حفظ بلا تغيير = رسالة مش نداء');
+await page.locator(ROW, { hasText: 'Mona' }).locator('[data-act=profile]').click();
+is(await page.locator('#pmSave').isDisabled(), 'بلا تغيير: «حفظ» مقفول');
 is(state.calls.filter(c => c.action === 'update_courier_profile').length === 1, 'مفيش نداء تاني');
 
 await page.fill('#pmNameAr', 'منى علي');
-await page.selectOption('#pmActive', '0');
+await page.locator('#pmActiveWrap').click();
 state.calls.length = 0;
 await page.click('#pmSave');
 await page.waitForFunction(() => document.querySelector('#cnTable').innerText.includes('منى علي'));
 const ar = state.calls.find(c => c.action === 'update_courier_profile');
 is(ar?.body.nameAr === 'منى علي' && ar.body.active === false && !('phonePrimary' in ar.body), 'اتبعت الاسم بالعربي والحالة بس');
 is(await page.locator(ROW, { hasText: 'Mona' }).locator('.cn-state.off').count() === 1, 'عمود الحالة: غير نشط');
+await page.locator(ROW, { hasText: 'Mona' }).locator('[data-act=profile]').click();
 
 sec('③ الصورة — تصغير قبل الرفع');
 await page.evaluate(async () => {
@@ -186,7 +188,7 @@ await page.click('#crOk');
 await page.waitForFunction(() => document.querySelector('#pmAvatar img'));
 state.calls.length = 0;
 await page.click('#pmSave');
-await page.waitForSelector('#pmResult .cn-result.success');
+await page.waitForSelector('#pmOverlay.open', { state: 'detached' });
 const ph = state.calls.find(c => c.action === 'set_courier_photo');
 is(!!ph && /^data:image\/jpeg;base64,/.test(ph.body.dataUrl), 'اتبعتت JPEG');
 is(ph && Math.floor(ph.body.dataUrl.length * 3 / 4) <= 150 * 1024, 'الحجم ≤ ١٥٠KB');
@@ -199,6 +201,8 @@ is(await page.locator(ROW, { hasText: 'Mona' }).locator('.cn-no').count() === 1,
 sec('④ الرقم القومي — PIN في كل مرة');
 await page.evaluate(() => pmClose());
 await page.locator(ROW, { hasText: 'Ahmed Ali' }).locator('[data-act=profile]').click();
+is(await page.locator('#pmSave').isDisabled(), '«حفظ» مقفول من غير تعديل');
+if (process.env.SHOT_PM) { await page.setViewportSize({ width: 1280, height: 900 }); await page.screenshot({ path: process.env.SHOT_PM }); }
 is((await page.locator('#pmNid').innerText()).includes('0011') && !(await page.content()).includes(NID), 'مقنّع، والرقم الكامل مش في الصفحة');
 state.calls.length = 0;
 await page.click('#pmNidShow');
@@ -225,8 +229,14 @@ await page.locator(ROW, { hasText: 'Karim' }).locator('[data-act=profile]').clic
 await page.click('#pmNidEdit');
 is(await page.locator('#pinExtraWrap').isVisible(), 'خانة الرقم القومي ظاهرة في نافذة الـPIN');
 state.calls.length = 0;
+await page.fill('#pinExtra', NID.slice(0, 9)); await page.fill('#pinInput', PIN); await page.click('#pinOk');
+is(await page.locator('#pinOverlay.open').count() === 1 && !state.calls.some(c => c.action === 'set_national_id'), 'رقم ناقص: مفيش إرسال');
+await page.fill('#pinExtra', NID);
+is((await page.locator('#nidStatus').innerText()).includes('1990-01-01'), 'معاينة الميلاد والمحافظة قبل الإرسال');
+if (process.env.SHOT_PIN) await page.screenshot({ path: process.env.SHOT_PIN });
 await page.fill('#pinExtra', NID); await page.fill('#pinInput', PIN); await page.click('#pinOk');
-await page.waitForSelector('#pmResult .cn-result.success');
+await page.waitForSelector('#pinOverlay.open', { state: 'detached' });
+await page.waitForFunction(() => document.getElementById('pmNidState').textContent === 'مسجّل');
 const sn = state.calls.find(c => c.action === 'set_national_id');
 is(sn?.body.nationalId === NID && sn.body.pin === PIN && sn.body.employee === 'Ali', 'اتبعت الرقم + PIN في الـbody');
 is(!(await page.content()).includes(NID) && (await page.inputValue('#pinExtra')) === '', '🔴 الرقم مش باقي في الصفحة ولا في الخانة');
