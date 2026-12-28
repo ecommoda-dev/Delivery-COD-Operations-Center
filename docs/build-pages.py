@@ -1727,7 +1727,7 @@ PAGES = [
     # ⚠️ html-builder v8.5.0 مش v8.6.0 عن قصد: جدول الطابور المشترك اتراجع على v8.5.0 (فلاتر رأس العمود · عناوين ثابتة · سحب العرض)،
     #    وبنود v8.6.0 (فلتر نص بتوكنز · نافذة أرقام · قايمة تاريخ بأقسام · فلتر وقت · عرض أعمدة متماثل) 🟡 مُستحسن **ما اتطبّقتش** — بتتطبّق على الثلاث
     #    صفحات مع بعض (درس R1)، مش على الصفحة الجديدة لوحدها.
-    skills='html-builder v8.5.0 (جدول الطابور المشترك) · worker-builder v3.10.0 · constants v4.4.0 · order-lifecycle v1.11.1 — 22-11-2026',
+    skills='html-builder v10.7.0 (ماعدا محرّك الجدول EcoTable للطابور — مانع: الطوابير التلاتة بتتنقل مع بعض) · worker-builder v3.10.0 · constants v4.4.0 · order-lifecycle v1.11.1 — 28-12-2026',
     clSingle=True, clItems=CL_V2111 + CL_V2101_INRETURN + CL_V290_INRETURN + CL_V280_INRETURN + CL_V165_INRETURN, clV133='', clPrev='',
     aboutWhat='''الأوردرات اللي حالتها <code>In-Return</code> — مرتجعة وفي طريقها
              للمخزن و<b>محدش سجّل لها <code>Returned</code></b> لسه. 🔴 <b>مفيهاش
