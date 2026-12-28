@@ -119,7 +119,7 @@ is((await page.locator(ROW, { hasText: 'Mona' }).locator('.ebtn').innerText()).i
 sec('② تعديل التليفونات — بدون ما نضيّع ترتيب غير محفوظ');
 await page.locator(ROW, { hasText: 'Karim' }).locator('[data-act=up]').click();   // ترتيب غير محفوظ
 is(await page.locator('#cnDirty').isVisible(), 'الترتيب بقى «غير محفوظ»');
-const orderBefore = await page.locator('#cnTable td.nm').allInnerTexts();
+const orderBefore = await page.locator('#cnTable td.cn-nm').allInnerTexts();
 await page.locator(ROW, { hasText: 'Mona' }).locator('[data-act=profile]').click();
 is(await page.locator('#pmOverlay.open').count() === 1, 'مودال البيانات اتفتح');
 await page.fill('#pmPhone1', '+20 111 223 3445');
@@ -132,7 +132,7 @@ is(!!upd && upd.body.phonePrimary === '+20 111 223 3445' && !('phoneSecondary' i
 is(upd?.body.employee === 'Ali', 'employee من الجلسة');
 is(!state.calls.some(c => c.action === 'get_couriers'), 'مفيش إعادة تحميل للقايمة (الترتيب غير المحفوظ بيفضل)');
 is(await page.locator('#cnDirty').isVisible(), 'الترتيب غير المحفوظ لسه موجود');
-is(JSON.stringify(await page.locator('#cnTable td.nm').allInnerTexts()) === JSON.stringify(orderBefore), 'ترتيب العرض ما اتغيّرش');
+is(JSON.stringify(await page.locator('#cnTable td.cn-nm').allInnerTexts()) === JSON.stringify(orderBefore), 'ترتيب العرض ما اتغيّرش');
 is(await page.locator(ROW, { hasText: 'Mona' }).locator('.cn-ph').first().innerText() === '01112233445', 'القايمة اتحدّثت بالتليفون المطبّع');
 await page.locator(ROW, { hasText: 'Mona' }).locator('[data-act=profile]').click();
 is(await page.locator('#pmSave').isDisabled(), 'بلا تغيير: «حفظ» مقفول');
@@ -256,65 +256,65 @@ is(await page.locator('#cnDirty').isVisible(), 'الترتيب غير المحف
 await page.evaluate(() => { cnLocal = [...cnServer]; cnRender(); });   // رجّع الترتيب المحلي
 is(!(await page.locator('#cnDirty').isVisible()), 'رجعنا للترتيب المحفوظ');
 const clearAll = '#cnTable [data-clearall]';
-is(await page.locator(clearAll).evaluate(b => b.classList.contains('inactive')), '١) تحميل الصفحة: «مسح كل الفلاتر» باهت');
-is(await page.locator('#cnTable th.flt-on').count() === 0, '١) مفيش عمود ملوّن');
-await page.click('#cnTable th[data-fk=photo] .th-flt');
-is(await page.locator('.pop').count() === 1, 'قايمة فلتر الصورة اتفتحت (position:fixed على body)');
-await page.click('.pop .ms-item[data-ms="ناقصة"]');
-is(await page.locator('.pop').count() === 1, 'القايمة فضلت مفتوحة بعد الاختيار');
-is(!(await page.locator(clearAll).evaluate(b => b.classList.contains('inactive'))), '٢) فلتر مفعّل: الزرار أحمر');
-is(await page.locator('#cnTable th[data-fk=photo].flt-on').count() === 1, '٢) عمود الصورة flt-on');
+is(await page.locator(clearAll).evaluate(b => b.classList.contains('et-inactive')), '١) تحميل الصفحة: «مسح كل الفلاتر» باهت');
+is(await page.locator('#cnTable th.et-flt-on').count() === 0, '١) مفيش عمود ملوّن');
+await page.click('#cnTable [data-flt=photo]');
+is(await page.locator('.et-pop').count() === 1, 'قايمة فلتر الصورة اتفتحت (position:fixed على body)');
+await page.click('.et-pop [data-ms="ناقصة"]');
+is(await page.locator('.et-pop').count() === 1, 'القايمة فضلت مفتوحة بعد الاختيار');
+is(!(await page.locator(clearAll).evaluate(b => b.classList.contains('et-inactive'))), '٢) فلتر مفعّل: الزرار أحمر');
+is(await page.locator('#cnTable th[data-col=photo].et-flt-on').count() === 1, '٢) عمود الصورة flt-on');
 is((await page.locator(ROW).count()) === 2, 'فلتر الصورة «ناقصة»: أحمد وكريم بس (منى رفعت صورة)');
 await page.keyboard.press('Escape');
-is((await page.locator('#cnTable .chips-zone').innerText()).includes('صورة'), 'chip الفلتر ظاهر');
-is(await page.locator('#cnTable .upd, #cnTable [data-count]').first().count() === 1, 'صف النتائج موجود');
+is((await page.locator('#cnTable .et-chips-zone').innerText()).includes('صورة'), 'chip الفلتر ظاهر');
+is(await page.locator('#cnTable .et-results-count').first().count() === 1, 'صف النتائج موجود');
 // الأسهم مقفولة مع فلتر مفعّل
 is(await page.locator(ROW).first().locator('[data-act=up]').isDisabled() && await page.locator(ROW).first().locator('[data-act=down]').isDisabled(), '🔒 أسهم الترتيب مقفولة طول ما فيه فلتر');
 await page.click(clearAll);
-is(await page.locator(clearAll).evaluate(b => b.classList.contains('inactive')) && await page.locator(ROW).count() === 5, '٣) «مسح كل الفلاتر» يرجع للحالة الأولى');
+is(await page.locator(clearAll).evaluate(b => b.classList.contains('et-inactive')) && await page.locator(ROW).count() === 5, '٣) «مسح كل الفلاتر» يرجع للحالة الأولى');
 // فلتر نص بتوكنز + اقتراحات
-await page.click('#cnTable th[data-fk=name] .th-flt');
-await page.fill('.pop input[data-q=name]', 'mon');
-is(await page.locator('.pop .ms-item.sg').count() === 1, 'اقتراح الاسم ظهر');
+await page.click('#cnTable [data-flt=name]');
+await page.fill('.et-pop input[data-q]', 'mon');
+is(await page.locator('.et-pop .et-sg').count() === 1, 'اقتراح الاسم ظهر');
 await page.keyboard.press('Enter');   // يختار الاقتراح المتحدد؟ (مفيش act) → يضيف المكتوب كتوكن
-is(await page.locator('.pop .tok-row .ms-chip').count() === 1, 'Enter ضاف توكن');
+is(await page.locator('.et-pop .et-tok-row .et-ms-chip').count() === 1, 'Enter ضاف توكن');
 is(await page.locator(ROW).count() === 1, 'الفلتر بالاسم: صف واحد');
 await page.keyboard.press('Escape');
 await page.click(clearAll);
 // فلتر التليفون بالأرقام (digits)
-await page.click('#cnTable th[data-fk=p1] .th-flt');
-await page.fill('.pop input[data-q=p1]', '0100');
+await page.click('#cnTable [data-flt=p1]');
+await page.fill('.et-pop input[data-q]', '0100');
 await page.keyboard.press('Enter');
 is(await page.locator(ROW).count() === 1, 'فلتر التليفون الأساسي بجزء من الرقم');
 await page.keyboard.press('Escape'); await page.click(clearAll);
 // ترتيب
-await page.click('#cnTable th[data-col=name] .th-label');
-is((await page.locator('#cnTable th[data-col=name] .sort-icon').innerText()) === '▲', 'ترتيب تصاعدي ▲');
+await page.click('#cnTable [data-sort=name]');
+is((await page.locator('#cnTable th[data-col=name] .et-sort-icon').innerText()) === '▲', 'ترتيب تصاعدي ▲');
 is(await page.locator(ROW).first().locator('[data-act=up]').isDisabled(), '🔒 الأسهم مقفولة مع الترتيب');
-const sorted = await page.locator('#cnTable td.nm').allInnerTexts();
+const sorted = await page.locator('#cnTable td.cn-nm').allInnerTexts();
 is(sorted[0].startsWith('Ahmed'), 'الترتيب أبجدي', sorted.join());
-await page.click('#cnTable th[data-col=name] .th-label'); await page.click('#cnTable th[data-col=name] .th-label');
-is((await page.locator('#cnTable th[data-col=name] .sort-icon').innerText()) === '', 'ضغطة تالتة = بلا ترتيب (الأيقونة تختفي)');
+await page.click('#cnTable [data-sort=name]'); await page.click('#cnTable [data-sort=name]');
+is((await page.locator('#cnTable th[data-col=name] .et-sort-icon').innerText()) === '', 'ضغطة تالتة = بلا ترتيب (الأيقونة تختفي)');
 // التابات + جدول السجل
 is(await page.locator('#logTabContent').isHidden(), 'تاب السجل مخفي');
 await page.click('#tabLog');
-await page.waitForSelector('#cnLogTable tbody tr td');
-is((await page.locator('#cnLogTable tbody tr').count()) === 3, 'جدول السجل: ٣ صفوف');
+await page.waitForSelector('#cnLogTable tbody tr:not(.et-state) td');
+is((await page.locator('#cnLogTable tbody tr:not(.et-state)').count()) === 3, 'جدول السجل: ٣ صفوف');
 is((await page.locator('#cnLogTable thead').innerText()).includes('التاريخ') && (await page.locator('#cnLogTable thead').innerText()).includes('الوقت'), 'السجل: عمودين تاريخ ووقت منفصلين');
-await page.click('#cnLogTable th[data-fk=date] .th-flt');
-await page.click('.pop [data-preset=last7]');
-is((await page.locator('#cnLogTable tbody tr').count()) === 2, 'فلتر التاريخ «آخر 7 أيام»: صفين');
-is(await page.locator('.pop').evaluate(p => p.offsetWidth) === 340, 'قايمة التاريخ بعرض 340px');
+await page.click('#cnLogTable [data-flt=date]');
+await page.click('.et-pop [data-preset=last7]');
+is((await page.locator('#cnLogTable tbody tr:not(.et-state)').count()) === 2, 'فلتر التاريخ «آخر 7 أيام»: صفين');
+is(await page.locator('.et-pop').evaluate(p => p.offsetWidth) === 340, 'قايمة التاريخ بعرض 340px');
 await page.keyboard.press('Escape');
-await page.click('#cnLogTable th[data-fk=time] .th-flt');
-is(await page.locator('.pop [data-sl]').count() === 2, 'فلتر الوقت: منزلق بمقبضين');
+await page.click('#cnLogTable [data-flt=time]');
+is(await page.locator('.et-pop [data-sl]').count() === 2, 'فلتر الوقت: منزلق بمقبضين');
 await page.keyboard.press('Escape');
-await page.click('#cnLogTable th[data-fk=emp] .th-flt');
-await page.click('.pop .ms-item[data-ms="Ali"]');
-is((await page.locator('#cnLogTable tbody tr').count()) === 1, 'فلتر الموظف + التاريخ (AND): صف واحد');
+await page.click('#cnLogTable [data-flt=employee]');
+await page.click('.et-pop [data-ms="Ali"]');
+is((await page.locator('#cnLogTable tbody tr:not(.et-state)').count()) === 1, 'فلتر الموظف + التاريخ (AND): صف واحد');
 await page.keyboard.press('Escape');
 await page.click('#cnLogTable [data-clearall]');
-is((await page.locator('#cnLogTable tbody tr').count()) === 3, 'مسح كل الفلاتر في السجل');
+is((await page.locator('#cnLogTable tbody tr:not(.et-state)').count()) === 3, 'مسح كل الفلاتر في السجل');
 await page.click('#tabCouriers');
 is(await page.locator('#couriersTabContent').isVisible(), 'رجعنا لتاب المناديب');
 // مربع الإضافة بالتصميم الجديد

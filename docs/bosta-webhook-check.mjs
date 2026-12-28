@@ -199,7 +199,7 @@ sec('③ الفلاتر والسجل');
   is(fltBtns.length >= 5, `قمع الفلتر في رؤوس الأعمدة (${fltBtns.length})`);
   is(await page.$('#tabRoot-main .flt-body') === null, 'ومفيش لوحة فلاتر فوق الجدول');
   await fltBtns[0].click();
-  is(await page.$('.pop') !== null, 'القمع بيفتح قايمة عائمة');
+  is(await page.$('.et-pop') !== null, 'القمع بيفتح قايمة عائمة');
   await page.keyboard.press('Escape');
   const hist = await page.$('#eventsBody-main tr:has-text("T1") .hist-btn');
   is(hist !== null, 'زرار «عرض السجل» موجود');
