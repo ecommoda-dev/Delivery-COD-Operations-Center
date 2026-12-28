@@ -2633,7 +2633,8 @@ console.log('\n══ ⑩-ب البحث والتاريخ في رأس العمو�
   const S = '#qTableWrap th[data-fk="search"]', D = '#qTableWrap th[data-fk="date"]';
   const on   = (sel) => page.$eval(sel, e => e.classList.contains('flt-on'));
   const open = async (sel) => { await page.click(sel + ' .th-flt'); await page.waitForTimeout(120); };
-  const type = async (v) => { await page.fill('#hSearchInput', v); await page.waitForTimeout(450); };
+  // ⚠️ استنى الـ debounce (300ms) يخلص فعلًا — `waitForTimeout(450)` لوحده كان بيفلت على جهاز محمّل (v2.39.0).
+  const type = async (v) => { await page.fill('#hSearchInput', v); await page.waitForTimeout(450); await page.waitForFunction(x => qSearchTerm === x, v); await page.waitForTimeout(80); };
   const special = () => page.$eval('#qChipsSpecial', e => e.innerText.replace(/\s+/g, ' ').trim());
 
   is(!(await on(S)) && !(await on(D)), 'أول تحميل: قمعا البحث والتاريخ مطفيين');

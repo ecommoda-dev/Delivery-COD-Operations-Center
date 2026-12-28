@@ -614,26 +614,6 @@ function rbVerdictCell(r) {
   return `<span class="status-badge ${s.cls}">${s.ico} ${esc(s.t)}${extra}</span>`;
 }
 
-function rbRowHtml(r) {
-  const o = r.order;
-  const sel = `<input type="checkbox" class="rb-cb" data-sel="${r.id}" ${r.selected ? 'checked' : ''} ${rbSelectable(r) && !RB.busy ? '' : 'disabled'} aria-label="تحديد ${esc(r.display)}">`;
-  const ord = `${o ? orderLink(o.orderNumber, o.orderId) : `<span class="order-num">${esc(r.display)}</span>`}<button type="button" class="rb-x" data-del="${r.id}" ${RB.busy ? 'disabled' : ''} aria-label="شيل ${esc(r.display)} من القايمة">✕</button>`;
-  const lines = rbReasonLines(r);
-  const retry = r.verdict === 'lookup_error' && !r.exec ? `<button type="button" class="rb-retry" data-retry="${r.id}">🔄 إعادة الفحص</button>` : '';
-  return `<tr class="${r.flash ? 'flash' : ''}" data-rid="${r.id}">
-    <td>${sel}</td>
-    <td class="rb-ordercell">${ord}</td>
-    <td class="col-num">${esc(formatTimeOnly(r.addedAt))}</td>
-    <td>${esc(rbDash(o && o.customer))}</td>
-    <td>${esc(rbDash(o && o.zone))}</td>
-    <td>${esc(rbDash(o && o.courier))}</td>
-    <td>${esc(rbDash(o && o.s1))}</td>
-    <td>${esc(rbDash(o && o.s2))}</td>
-    <td>${rbVerdictCell(r)}</td>
-    <td>${lines.length ? `<ul class="rb-reasons">${lines.join('')}</ul>` : '—'}${retry}</td>
-  </tr>`;
-}
-
 const rbOrderNo = (r) => r.order ? r.order.orderNumber : r.display;
 const rbOrderNum = (r) => { const n = parseInt(String(rbOrderNo(r)).replace(/\D/g, ''), 10); return isNaN(n) ? 0 : n; };
 

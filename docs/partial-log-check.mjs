@@ -2,8 +2,8 @@
 // docs/partial-log-check.mjs — فحص تاب «سجل العمليات» في Partial-Delivery.html (v1.80.0 · على EcoTable من v2.39.0)
 // 🔴 فلتر «النتيجة» (server-side: results=) + عمود «تفاصيل التحذير» (extra.warnings) + الترتيب من السيرفر
 //    (sortBy) + حدود يوم القاهرة في dateFrom/dateTo + التصدير بنفس فلاتر الشاشة.
-// ⚠️ v2.39.0: السلكتورات بقت بتاعة المحرّك (`[data-et-id="pdLog"]` · `.et-pop` · `[data-flt]`) — اتكتبت من فحص
-//    jsdom عدّى (٢٥ بند) ومااتشغّلتش في متصفح حقيقي (مفيش Chromium في جلسة التعديل).
+// ⚠️ v2.39.0: السلكتورات بقت بتاعة المحرّك (`[data-et-id="pdLog"]` · `.et-pop` · `[data-flt]`) — اتكتبت الأول من فحص jsdom، واتشغّلت بعدها في
+//    Chromium حقيقي (28-12-2026): 36 بند عدّوا — رجّعنا بنود main اللي كانت اتشالت (chips · قمع مفعّل · tooltip · ✕ الـ chip · colspan).
 // متصفح فعلي + Worker وهمي (بيطبّق `results` زي buildLogFilterSQL) + ExcelJS وهمي بيسجّل الأعمدة والصفوف.
 // التشغيل:  node docs/partial-log-check.mjs   (PW_CHROMIUM=… لو لزم · محتاج playwright)
 // ══════════════════════════════════════════════════════════════
@@ -36,7 +36,7 @@ await page.addInitScript(() => {
   sessionStorage.setItem('dco_session', JSON.stringify({ v: 1, username: 'Ahmed_Ibraheem', displayName: 'Ahmed Ibraheem', loginAt: '2026-11-08T08:00:00.000Z' }));
   localStorage.setItem('delivery_cod_ops_worker_secret', 'test-secret');
   window.__xl = { cols: null, rows: [] };
-  window.ExcelJS = { Workbook: function () { return { addWorksheet() { const ws = { set columns(c) { window.__xl.cols = c; }, addRow(r) { window.__xl.rows.push(r); } }; return ws; }, xlsx: { writeBuffer: async () => new ArrayBuffer(8) } }; } };
+  window.ExcelJS = { Workbook: function () { return { addWorksheet() { const ws = { views: [], set columns(c) { window.__xl.cols = c; }, getRow() { return {}; }, addRow(r) { window.__xl.rows.push(r); } }; return ws; }, xlsx: { writeBuffer: async () => new ArrayBuffer(8) } }; } };
 });
 await page.route('**/*.workers.dev/**', async route => {
   const u = new URL(route.request().url()); const a = u.searchParams.get('action'); const q = Object.fromEntries(u.searchParams); calls.push({ a, q });
@@ -65,9 +65,12 @@ const byOrder = Object.fromEntries(cells.map(c => [c[2], c]));
 is(cells.every(c => c.length === 8), 'كل صف 8 خلايا == عدد الأعمدة');
 is(byOrder['#64003'][5] === W1, 'صف «تم جزئيًا» بيعرض سبب فلفلمنت الباقي بالحرف', byOrder['#64003'][5]);
 is(byOrder['#64004'][5].includes(W1) && byOrder['#64004'][5].includes(W2), 'تحذيرين = سطرين في نفس الخلية');
+is(await page.$$eval(`${R} tbody tr`, trs => { const t = trs.find(x => x.innerText.includes('#64004')); return t ? t.querySelectorAll('.warn-line').length : -1; }) === 2, 'كل تحذير في سطر لوحده (.warn-line)');
 is(byOrder['#64001'][5] === '—' && byOrder['#64005'][5] === '—' && byOrder['#64006'][5] === '—', 'نجاح · فشل بلا تحذيرات · مرفوض = «—»');
 is(byOrder['#64008'][5] === '—' && byOrder['#64008'][4] === '—', 'صف قديم extra فاضي = «—» في النتيجة والتحذير ومفيش خطأ');
 is(byOrder['#64001'][6] === 'Fady Mostafa', 'الموظف بالاسم من get_employees', byOrder['#64001'][6]);
+const overflow = await page.evaluate(r => { const w = document.querySelector(r + ' .et-tbl-scroll'); return [w.scrollWidth, w.clientWidth]; }, R);
+is(overflow[0] <= overflow[1] + 1, 'مفيش سكرول أفقي بعد إضافة العمود', overflow.join('/'));
 
 console.log('\n── فلتر النتيجة ──');
 is(await page.$(`${R} [data-flt="result"]`) !== null, 'قمع على رأس عمود «النتيجة»');
@@ -85,7 +88,13 @@ is(await rowsN() === 2 && await count() === '2', 'الجدول 2 صف والعد
 await page.click('.et-pop [data-ms="error"]'); await settle();
 is(lastCall('get_logs').q.results === 'warning,error', 'اختيارين ورا بعض = results=warning,error', lastCall('get_logs').q.results);
 is(await rowsN() === 3, '3 صفوف (تحذيرين + فشل)');
+const chipRow = await page.$$eval(`${R} .et-ms-chips-row`, r => r.map(x => x.innerText.replace(/\s+/g, ' ').trim()));
+is(chipRow.length === 1 && chipRow[0].includes('النتيجة') && chipRow[0].includes('تم جزئيًا') && chipRow[0].includes('فشل'), 'chips: سطر «النتيجة» فيه الاتنين', chipRow.join(' || '));
+is(await page.$eval(`${R} th[data-col="result"]`, e => e.classList.contains('et-flt-on')), 'القمع مفعّل (et-flt-on)');
 await page.keyboard.press('Escape');
+await page.hover(`${R} [data-flt="result"]`); await page.waitForTimeout(150);
+is((await page.$eval('.et-tip', e => e.textContent).catch(() => '')).includes('تم جزئيًا'), 'tooltip بقيم الفلتر المفعّل');
+await page.mouse.move(5, 5);
 // تصدير بنفس الفلتر
 await page.click(`${R} #logExportBtn`); await page.waitForTimeout(500);
 is(lastCall('get_logs_export').q.results === 'warning,error', 'التصدير بيبعت نفس الفلتر', JSON.stringify(lastCall('get_logs_export').q));
@@ -97,6 +106,18 @@ is(xl.rows.find(r => r.order_name === '#64005').warnings === '', 'بلا تحذ�
 // مسح كل الفلاتر
 await page.click(`${R} [data-clearall]`); await settle();
 is(!lastCall('get_logs').q.results && await rowsN() === 8, '«مسح كل الفلاتر» بيشيل فلتر النتيجة (results مش مبعوتة · 8 صفوف)');
+is(await page.$$eval(`${R} .et-ms-chip`, c => c.length) === 0, 'الـ chips اتمسحت');
+// chip ✕
+await page.click(`${R} [data-flt="result"]`); await page.click('.et-pop [data-ms="already"]'); await settle(); await page.keyboard.press('Escape');
+await page.click(`${R} .et-ms-chip [data-rm]`); await settle();
+is(!lastCall('get_logs').q.results, '✕ على الـ chip بيشيل الفلتر');
+// صفر نتائج
+await page.click(`${R} [data-flt="result"]`); await page.click('.et-pop [data-ms="success"]'); await settle();
+is(lastCall('get_logs').q.results === 'success', 'اختيار «تم» لوحده = results=success');
+await page.keyboard.press('Escape');
+const emptySpan = await page.$eval(`${R} tbody tr.et-state td`, e => e.colSpan).catch(() => null);
+is(emptySpan === null || emptySpan === 8, 'صف «مفيش نتايج» (لو ظهر) colspan = 8', String(emptySpan));
+await page.click(`${R} [data-clearall]`); await settle();
 
 console.log('\n── الترتيب من السيرفر ──');
 await page.click(`${R} [data-sort="order"]`); await settle();

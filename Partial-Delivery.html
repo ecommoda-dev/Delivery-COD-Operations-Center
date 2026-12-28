@@ -972,6 +972,7 @@ async function openLog() {
   try {
     const d = await apiGet('get_employees');
     logTable.setItems('employee', (d.employees || []).map(e => ({ value: e.username, label: e.display_name || e.username })));
+    logTable.refresh();       // عرض بس: خلايا «الموظف» اللي اترسمت قبل وصول القايمة تاخد الاسم زي اللي بعدها (المحرّك بيقرا الـ label من items)
   } catch { logEmployeesLoaded = false; }
 }
 // ⚠️ مفيش `logTable.reset()` في الخروج: الخروج في الهب `location.replace('index.html')` (performLogout
