@@ -6,7 +6,7 @@ const srv=http.createServer((q,r)=>{const f=path.join(ROOT,decodeURIComponent(q.
 const base=`http://127.0.0.1:${srv.address().port}`;
 const names=['Shady Mostafa','Mahmoud Samy','Kareem','Bosta','Showroom'];
 const prof=[{name:'Shady Mostafa',nameAr:'شادي مصطفى',active:true},{name:'Kareem',nameAr:'كريم',active:false}];
-const b=await chromium.launch(); let fail=0; const ok=(c,m)=>{console.log((c?'✓ ':'✗ ')+m); if(!c)fail++;};
+const b=await chromium.launch(process.env.PW_CHROMIUM?{executablePath:process.env.PW_CHROMIUM,args:['--no-sandbox']}:{}); let fail=0; const ok=(c,m)=>{console.log((c?'✓ ':'✗ ')+m); if(!c)fail++;};
 for (const page of ['Order-Status-Updater.html','COD-Payment-Center.html']) {
   const ctx=await b.newContext({viewport:{width:1400,height:900}}); const p=await ctx.newPage(); const errs=[];
   p.on('pageerror',e=>errs.push(e.message));

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<!-- skills: html-builder v8.5.0 · worker-builder v3.7.0 · constants v3.1.0 · order-lifecycle v1.11.1 — 02-12-2026 -->
+<!-- skills: html-builder v10.7.0 (ماعدا محرّك الجدول EcoTable للطابور — مانع: الطوابير التلاتة بتتنقل مع بعض) · worker-builder v3.7.0 · constants v3.1.0 · order-lifecycle v1.11.1 — 28-12-2026 -->
 <!-- ══════════════════════════════════════════════════════════════
      🔴 **الملف ده متولّد من `docs/build-pages.py`.**
      الصفحات (`Ready-Orders.html` · `Shipped-Orders.html` · `In-Return-Orders.html`) **متطابقة
@@ -2768,10 +2768,10 @@ function audStart() {
   // 🔴 **ممنوع جرد قبل أول جلب ناجح** — نطاق من طابور ما اتجابش معناه
   //    «كل حاجة مفقودة» على شاشة الموظف، وهي مش مفقودة: إحنا اللي
   //    ماجبناهاش.
-  if (!qState.at) { showToast('الطابور لسه ما اتجابش — استنى أول تحديث ناجح', 'warn'); return; }
+  if (!qState.at) { showToast('الطابور لسه ما اتجابش — استنى أول تحديث ناجح', 'warning'); return; }
   // 🔴 **من فلاتر التاب دي** — مش من اللي معروض في تاب «الأوردرات».
   const scope = audVisible();
-  if (!scope.length) { showToast('مفيش أوردرات في الفلتر ده — عدّل اختيارك الأول', 'warn'); return; }
+  if (!scope.length) { showToast('مفيش أوردرات في الفلتر ده — عدّل اختيارك الأول', 'warning'); return; }
   audState.phase      = 'running';
   audState.startedAt  = new Date().toISOString();
   audState.endedAt    = null;
@@ -2838,7 +2838,7 @@ function audScan() {
   el.value  = '';                   // ✅ والتفضية هنا
   audFocus();
   if (!raw) return;
-  if (audState.phase !== 'running') { showToast('ابدأ الجرد الأول', 'warn'); return; }
+  if (audState.phase !== 'running') { showToast('ابدأ الجرد الأول', 'warning'); return; }
 
   // حارس المعقولية — قراءة مقطوعة مش سكانة
   if (raw.replace(/\D/g, '').length < AUD_MIN_LEN) {
@@ -3170,7 +3170,7 @@ async function audLookup({ auto = false } = {}) {
       s.lookup = { found: !!r.found, order: r.order || null };
       hits++;
     }
-    if (data.truncated) showToast('القايمة أطول من سقف الاستعلام — الباقي ما اتستعلمش', 'warn', 6000);
+    if (data.truncated) showToast('القايمة أطول من سقف الاستعلام — الباقي ما اتستعلمش', 'warning', 6000);
     audPersist(); audRender();
     // ⚠️ الرسالة بتفرّق: التلقائي بيقول **إن الحالة الحقيقية بقت على
     //    الشاشة** (عشان الموظف مايدوّرش على زرار مابقاش ظاهر)، واليدوي

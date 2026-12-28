@@ -8,6 +8,9 @@
 //    مفتوحة بعد الاختيار · مفيش كتابة من غير تأكيد بالأرقام · لقطة + قفل أثناء الدفعة · الحالات الأربع + مرفوض ·
 //    فشل الشبكة «معرفناش» مش «فشل» · السجل server-side (الفلاتر والترتيب والعدّ) · التصدير المقصوص.
 // ⚠️ وعلى بيانات وهمية — أول تحويل حقيقي بعد النشر هو الاختبار الفعلي.
+// ⚠️ v2.39.0: الجدولين بقوا على محرّك `EcoTable` — السلكتورات بقت بتاعة المحرّك (`[data-et-id="scan"|"log"]` · `.et-pop` ·
+//    `[data-flt]` · `[data-sort]` · `.et-pager`) بنفس البنود. اللي اتغيّر بالتصميم: مفتاح عرض الأعمدة (`eco_table_w:…`)،
+//    والسحب بيوسّع العمود (مش +80 بالظبط — المحرّك بيوزّع على الكارت)، وقايمة موظفين السجل من غير عدّاد (وضع server).
 // التشغيل:  npm i playwright --no-save && node docs/reassign-check.mjs
 // ══════════════════════════════════════════════════════════════
 import { chromium } from 'playwright';
@@ -74,7 +77,7 @@ async function open(opts = {}) {
   await page.addInitScript(([s]) => { try { sessionStorage.setItem('dco_session', JSON.stringify(s)); localStorage.setItem('delivery_cod_ops_worker_secret', 'HUB'); } catch {} }, [SESSION]);
   // الشبكة الخارجية (الخط · ExcelJS) مش متاحة في بيئة الفحص — بنقدّم بدائل محلية عشان صفر خطأ كونسول يفضل بند حقيقي
   await page.route('https://fonts.googleapis.com/**', r => r.fulfill({ status: 200, contentType: 'text/css', body: '' }));
-  await page.route('https://cdnjs.cloudflare.com/**', r => r.fulfill({ status: 200, contentType: 'text/javascript', body: 'window.ExcelJS={Workbook:class{addWorksheet(){const rows=[];return{views:[],columns:[],addRow:x=>rows.push(x),rows}}get xlsx(){return{writeBuffer:async()=>new Uint8Array([1,2,3])}}}};' }));
+  await page.route('https://cdnjs.cloudflare.com/**', r => r.fulfill({ status: 200, contentType: 'text/javascript', body: 'window.ExcelJS={Workbook:class{addWorksheet(){const rows=[];return{views:[],columns:[],addRow:x=>rows.push(x),getRow:()=>({}),rows}}get xlsx(){return{writeBuffer:async()=>new Uint8Array([1,2,3])}}}};' }));
   const state = { converted: new Set() };
   await page.route('**/*.workers.dev/**', async route => {
     const req = route.request(); const u = new URL(req.url()); const action = u.searchParams.get('action');
@@ -116,7 +119,8 @@ const paste = async (page, text, wait = 600) => {
   await page.evaluate(t => { const i = document.getElementById('rbInput'); i.focus(); const dt = new DataTransfer(); dt.setData('text', t); i.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true })); }, text);
   await page.waitForTimeout(wait);
 };
-const rowsOf = (page) => page.$$eval('#tb-scan tr[data-rid]', trs => trs.map(tr => ({ cells: [...tr.children].map(td => td.innerText.replace(/\s+/g, ' ').trim()), cb: tr.querySelector('.rb-cb')?.checked, cbDis: tr.querySelector('.rb-cb')?.disabled })));
+const SCAN = '[data-et-id="scan"]', LOG = '[data-et-id="log"]', ROWS = `${SCAN} tbody tr:not(.et-state):not(.et-detail)`;
+const rowsOf = (page) => page.$$eval(ROWS, trs => trs.map(tr => ({ cells: [...tr.children].map(td => td.innerText.replace(/\s+/g, ' ').trim()), cb: tr.querySelector('.rb-cb')?.checked, cbDis: tr.querySelector('.rb-cb')?.disabled })));
 const rowFor = async (page, no) => (await rowsOf(page)).find(r => r.cells[1].startsWith(`#${no}`) || r.cells[1].includes(no));
 const shot = async (page, name) => { if (process.env.SHOT_DIR) await page.screenshot({ path: `${process.env.SHOT_DIR}/${name}.png`, fullPage: true }); };   // لقطات للمراجعة بالعين (اختياري)
 const colIdx = { sel: 0, order: 1, time: 2, customer: 3, zone: 4, courier: 5, s1: 6, s2: 7, verdict: 8, reason: 9 };
@@ -154,10 +158,10 @@ sec('② سكان أوردر مؤهل');
   is(r.cells[colIdx.verdict].includes('مؤهل') && r.cells[colIdx.verdict].includes('S1'), 'الحكم: مؤهل · S1');
   is(r.cells[colIdx.reason].includes('Ready → Confirmed') && r.cells[colIdx.reason].includes('Cairo+Giza → Other_Regions') && r.cells[colIdx.reason].includes('Hossam → Bosta'), 'عمود السبب بيعرض اللي هيتكتب');
   is(r.cb === true && r.cbDis === false, 'المؤهل بيتحدد لوحده');
-  is(await page.locator('#tb-scan a.order-link').getAttribute('href') === 'https://admin.shopify.com/store/' + await page.evaluate(() => SHOP_HANDLE) + '/orders/6959895839042', 'رقم الأوردر هايبرلينك بالـ ID الرقمي');
+  is(await page.locator(`${SCAN} tbody a.order-link`).getAttribute('href') === 'https://admin.shopify.com/store/' + await page.evaluate(() => SHOP_HANDLE) + '/orders/6959895839042', 'رقم الأوردر هايبرلينك بالـ ID الرقمي');
   is(await page.inputValue('#rbInput') === '' && await page.evaluate(() => document.activeElement?.id) === 'rbInput', 'المربع اتفضّى والفوكس رجع (جاهز للسكانة اللي بعدها)');
   is((await page.textContent('#rbCounters')).replace(/\s+/g, ' ').includes('إجمالي 1') && (await page.textContent('#rbCounters')).replace(/\s+/g, ' ').includes('مؤهل 1'), 'العدّادات: إجمالي 1 · مؤهل 1');
-  is(await page.textContent('#cnt-scan') === '1', '«النتائج: 1»');
+  is(await page.textContent(`${SCAN} .et-results-count`) === '1', '«النتائج: 1»');
   is(await page.textContent('#rbGo') === '🚚 تحويل 1 أوردر لبوسطة' && await page.isEnabled('#rbGo'), 'زرار التحويل بالعدد');
   await enter(page, '6959895839042');
   is((await rowsOf(page)).length === 1 && calls.some(c => c.action === 'get_order' && c.q === '6959895839042'), 'نفس الأوردر بالـ Order ID (الباركود) → مايتكررش (التفريد على orderId)');
@@ -178,14 +182,14 @@ sec('③ سكان متعدد — لصق قايمة + كل الحالات في ج
   is((await v('55003')).includes('غير مؤهل') && (await rowFor(page, '55003')).cells[colIdx.reason].includes('S1 = «Confirmed»'), 'غير مؤهل + السبب بقيمته الحرفية');
   const r4 = await rowFor(page, '55004');
   is(r4.cells[colIdx.reason].includes('«BLANK»') && r4.cells[colIdx.reason].includes('الأوردر ملغي'), 'كل الأسباب بتتعرض (مش أول واحد بس)');
-  is((await v('55005')).includes('اتحوّل قبل كده') && await page.locator('#tb-scan tr', { hasText: '#55005' }).locator('.status-badge.neutral').count() === 1, 'اتحوّل قبل كده → بادج محايد مش أحمر');
+  is((await v('55005')).includes('اتحوّل قبل كده') && await page.locator(`${SCAN} tbody tr`, { hasText: '#55005' }).locator('.status-badge.neutral').count() === 1, 'اتحوّل قبل كده → بادج محايد مش أحمر');
   is((await rowFor(page, '55002')).cells[colIdx.reason].includes('Confirmed + EXCHANGE'), 'S2: الهدف Confirmed + EXCHANGE ظاهر');
   is((await rowFor(page, '55003')).cb === false && (await rowFor(page, '55003')).cbDis === true && (await rowFor(page, '55005')).cbDis === true, 'غير المؤهل: الـ checkbox مقفول');
   await shot(page, '1-scan-mixed');
   const rr = (await page.textContent('#rbCounters')).replace(/\s+/g, ' ');
   is(rr.includes('إجمالي 5') && rr.includes('مؤهل 2') && rr.includes('غير مؤهل 2') && rr.includes('اتحوّل قبل كده 1'), 'العدّادات: ٥ / ٢ مؤهل / ٢ غير مؤهل / ١ اتحوّل قبل كده', rr);
   is(await page.textContent('#rbGo') === '🚚 تحويل 2 أوردر لبوسطة', 'الزرار بيعدّ المؤهل بس');
-  is(await page.locator('#tb-scan tr[data-rid]').first().innerText().then(t => t.includes('#55005')), 'الأحدث فوق (آخر اتضاف في أول الجدول)');
+  is(await page.locator(ROWS).first().innerText().then(t => t.includes('#55005')), 'الأحدث فوق (آخر اتضاف في أول الجدول)');
   await ctx.close();
 }
 
@@ -252,63 +256,66 @@ sec('⑦ الجدول: فلاتر رأس العمود · ترتيب · chips · 
 {
   const { ctx, page, errs } = await open();
   await paste(page, '55001\n55002\n55003\n55004\n55005\n55006', 800);
-  is(await page.$$eval('#th-scan th', t => t.length) === 10 && await page.$$eval('#th-scan .th-flt', b => b.length) === 8, 'عشر أعمدة · ثماني فلاتر (قمع جنب الاسم)');
+  is(await page.$$eval(`${SCAN} thead th`, t => t.length) === 10 && await page.$$eval(`${SCAN} thead [data-flt]`, b => b.length) === 8, 'عشر أعمدة · ثماني فلاتر (قمع جنب الاسم)');
   is(await page.evaluate(() => ![...document.querySelectorAll('#panelMain .flt-body, #panelMain .flt-hdr')].length), 'مفيش قسم فلاتر فوق الجدول');
-  is(await page.evaluate(() => getComputedStyle(document.querySelector('#th-scan th')).position) === 'sticky' && await page.evaluate(() => getComputedStyle(document.querySelector('#tbl-scan').parentElement).overflowY) === 'auto', 'العناوين sticky جوّه سكرول داخلي');
-  is(await page.locator('[data-clearall="scan"]').evaluate(b => b.classList.contains('inactive')) && await page.$$eval('#th-scan th.flt-on', t => t.length) === 0, 'تحميل: «مسح كل الفلاتر» باهت ومفيش عمود ملوّن');
+  is(await page.evaluate(() => getComputedStyle(document.querySelector('[data-et-id="scan"] thead th')).position) === 'sticky' && await page.evaluate(() => getComputedStyle(document.querySelector('[data-et-id="scan"] .et-tbl-scroll')).overflowY) === 'auto', 'العناوين sticky جوّه سكرول داخلي');
+  is(await page.locator(`${SCAN} [data-clearall]`).evaluate(b => b.classList.contains('et-inactive')) && await page.$$eval(`${SCAN} th.et-flt-on`, t => t.length) === 0, 'تحميل: «مسح كل الفلاتر» باهت ومفيش عمود ملوّن');
   // قايمة «الحكم»
-  await page.click('#th-scan th[data-col="verdict"] .th-flt'); await page.waitForTimeout(100);
-  const items = await page.$$eval('.pop .ms-item', i => i.map(x => x.innerText.replace(/\s+/g, ' ').trim()));
+  await page.click(`${SCAN} [data-flt="verdict"]`); await page.waitForTimeout(100);
+  const items = await page.$$eval('.et-pop .et-ms-item', i => i.map(x => x.innerText.replace(/\s+/g, ' ').trim()));
   is(items.length === 3 && items.some(x => x.startsWith('مؤهل') && x.endsWith('3')) && items.some(x => x.startsWith('غير مؤهل') && x.endsWith('2')), 'قايمة الحكم بعدّاد كل قيمة', items.join(' | '));
-  is(await page.evaluate(() => getComputedStyle(document.querySelector('.pop')).position) === 'fixed' && await page.evaluate(() => document.querySelector('.pop').parentElement === document.body), 'القايمة position:fixed على body');
-  is(await page.$$eval('.pop .clear-btn', b => b.length) === 1, '«مسح الاختيار» = .clear-btn');
-  await page.click('.pop .ms-item:has-text("غير مؤهل")'); await page.waitForTimeout(100);
-  is(await page.locator('.pop').count() === 1, 'القايمة بتفضل مفتوحة بعد أول اختيار (حارس document.contains)');
-  await page.click('.pop .ms-item:has-text("اتحوّل قبل كده")'); await page.waitForTimeout(100);
+  is(await page.evaluate(() => getComputedStyle(document.querySelector('.et-pop')).position) === 'fixed' && await page.evaluate(() => document.querySelector('.et-pop').parentElement === document.body), 'القايمة position:fixed على body');
+  is(await page.$$eval('.et-pop .et-clear-btn', b => b.length) === 1, '«مسح الاختيار» = .clear-btn');
+  await page.click('.et-pop .et-ms-item:has-text("غير مؤهل")'); await page.waitForTimeout(100);
+  is(await page.locator('.et-pop').count() === 1, 'القايمة بتفضل مفتوحة بعد أول اختيار (حارس document.contains)');
+  await page.click('.et-pop .et-ms-item:has-text("اتحوّل قبل كده")'); await page.waitForTimeout(100);
   await shot(page, '2-filter-popup');
-  is(await page.locator('.pop').count() === 1 && (await rowsOf(page)).length === 3, 'واختيار تاني: لسه مفتوحة · ٣ صفوف (٢ غير مؤهل + ١ اتحوّل)');
-  is(await page.textContent('#cnt-scan') === '3', '«النتائج» = المعروض بعد الفلتر');
-  is(await page.$$eval('th.flt-on', t => t.length) === 1 && await page.textContent('#th-scan th[data-col="verdict"] .th-cnt') === '2', 'العمود ملوّن بعدّاد ٢');
-  is(await page.evaluate(() => !document.querySelector('[data-clearall="scan"]').classList.contains('inactive')), '«مسح كل الفلاتر» اتفعّل');
-  const chips = await page.textContent('#chips-scan');
+  is(await page.locator('.et-pop').count() === 1 && (await rowsOf(page)).length === 3, 'واختيار تاني: لسه مفتوحة · ٣ صفوف (٢ غير مؤهل + ١ اتحوّل)');
+  is(await page.textContent(`${SCAN} .et-results-count`) === '3', '«النتائج» = المعروض بعد الفلتر');
+  is(await page.$$eval('th.et-flt-on', t => t.length) === 1 && await page.textContent(`${SCAN} th[data-col="verdict"] .et-th-cnt`) === '2', 'العمود ملوّن بعدّاد ٢');
+  is(await page.evaluate(() => !document.querySelector('[data-et-id="scan"] [data-clearall]').classList.contains('et-inactive')), '«مسح كل الفلاتر» اتفعّل');
+  const chips = await page.textContent(`${SCAN} .et-chips-zone`);
   is(chips.includes('الحكم:') && chips.includes('غير مؤهل') && (chips.match(/الحكم/g) || []).length === 1, 'chips: اسم الفلتر مرة واحدة في أول السطر');
   await page.mouse.click(5, 300);
-  is(await page.locator('.pop').count() === 0, 'الضغط برّه بيقفل القايمة');
-  await page.hover('#th-scan th[data-col="verdict"] .th-flt'); await page.waitForTimeout(150);
-  is((await page.locator('.tip').count()) === 1 && (await page.textContent('.tip')).includes('غير مؤهل'), 'تولتيب بقيم الفلتر المفعّل');
-  await page.hover('#th-scan th[data-col="zone"] .th-flt'); await page.waitForTimeout(150);
-  is(await page.locator('.tip').count() === 0, 'مفيش تولتيب على فلتر مش مفعّل');
-  await page.click('.ms-chip button');
-  is((await rowsOf(page)).length === 1 && await page.$$eval('.ms-chip', c => c.length) === 1, '✕ على chip بتشيل قيمة واحدة (الباقي لسه مفلتر)');
-  await page.click('[data-clearall="scan"]');
-  is((await rowsOf(page)).length === 6 && await page.$$eval('th.flt-on', t => t.length) === 0 && await page.locator('[data-clearall="scan"]').evaluate(b => b.classList.contains('inactive')), 'مسح كل الفلاتر → رجوع للحالة الأولى بالظبط');
+  is(await page.locator('.et-pop').count() === 0, 'الضغط برّه بيقفل القايمة');
+  await page.hover(`${SCAN} [data-flt="verdict"]`); await page.waitForTimeout(150);
+  is((await page.locator('.et-tip').count()) === 1 && (await page.textContent('.et-tip')).includes('غير مؤهل'), 'تولتيب بقيم الفلتر المفعّل');
+  await page.hover(`${SCAN} [data-flt="zone"]`); await page.waitForTimeout(150);
+  is(await page.locator('.et-tip').count() === 0, 'مفيش تولتيب على فلتر مش مفعّل');
+  await page.click(`${SCAN} .et-ms-chip button`);
+  is((await rowsOf(page)).length === 1 && await page.$$eval(`${SCAN} .et-ms-chip`, c => c.length) === 1, '✕ على chip بتشيل قيمة واحدة (الباقي لسه مفلتر)');
+  await page.click(`${SCAN} [data-clearall]`);
+  is((await rowsOf(page)).length === 6 && await page.$$eval('th.et-flt-on', t => t.length) === 0 && await page.locator(`${SCAN} [data-clearall]`).evaluate(b => b.classList.contains('et-inactive')), 'مسح كل الفلاتر → رجوع للحالة الأولى بالظبط');
   // بحث نصي في السبب
-  await page.click('#th-scan th[data-col="reason"] .th-flt'); await page.fill('.pop input[data-q]', 'BLANK'); await page.waitForTimeout(150);
-  is((await rowsOf(page)).length === 1 && await page.locator('.pop input.has-value').count() === 1, 'فلتر بحث نصي بيلاقي «BLANK» في السبب (والمربع بيتلوّن)');
-  await page.press('.pop input[data-q]', 'Enter');
-  is(await page.locator('.pop').count() === 0 && (await rowsOf(page)).length === 1, 'Enter جوّه القايمة بيقفلها والفلتر يفضل');
-  await page.click('[data-clearall="scan"]');
+  await page.click(`${SCAN} [data-flt="reason"]`); await page.fill('.et-pop input[data-q]', 'BLANK'); await page.waitForTimeout(150);
+  is((await rowsOf(page)).length === 1 && await page.locator('.et-pop input.et-has-value').count() === 1, 'فلتر بحث نصي بيلاقي «BLANK» في السبب (والمربع بيتلوّن)');
+  // المحرّك: Enter على نص مكتوب = توكن (الفلتر يفضل والقايمة مفتوحة لتوكن تاني) — Enter على مربع فاضي = قفل
+  await page.press('.et-pop input[data-q]', 'Enter'); await page.waitForTimeout(150);
+  is((await rowsOf(page)).length === 1 && await page.$$eval(`${SCAN} .et-ms-chip`, c => c.length) === 1, 'Enter على النص = توكن والفلتر بيفضل');
+  await page.press('.et-pop input[data-q]', 'Enter'); await page.waitForTimeout(150);
+  is(await page.locator('.et-pop').count() === 0 && (await rowsOf(page)).length === 1, 'Enter جوّه القايمة (المربع فاضي) بيقفلها والفلتر يفضل');
+  await page.click(`${SCAN} [data-clearall]`);
   // الترتيب
-  await page.click('#th-scan th[data-col="order"] .th-label');
+  await page.click(`${SCAN} [data-sort="order"]`);
   const asc = (await rowsOf(page)).map(r => r.cells[1].slice(0, 6));
-  is(asc.join() === '#55001,#55002,#55003,#55004,#55005,#55006' && await page.textContent('#th-scan th[data-col="order"] .sort-icon') === '▲', 'ترتيب تصاعدي + سهم على العمود المرتّب بس');
-  await page.click('#th-scan th[data-col="order"] .th-label');
-  is((await rowsOf(page))[0].cells[1].startsWith('#55006') && await page.textContent('#th-scan th[data-col="order"] .sort-icon') === '▼', 'تنازلي');
-  await page.click('#th-scan th[data-col="order"] .th-label');
-  is((await rowsOf(page))[0].cells[1].startsWith('#55006') && await page.textContent('#th-scan th[data-col="order"] .sort-icon') === '', 'التالتة = بلا ترتيب (الأحدث فوق) والسهم يختفي');
-  is(await page.$$eval('.sort-icon', s => s.filter(x => x.textContent).length) === 0, 'مفيش ⇅ ثابتة على الأعمدة');
+  is(asc.join() === '#55001,#55002,#55003,#55004,#55005,#55006' && await page.textContent(`${SCAN} th[data-col="order"] .et-sort-icon`) === '▲', 'ترتيب تصاعدي + سهم على العمود المرتّب بس');
+  await page.click(`${SCAN} [data-sort="order"]`);
+  is((await rowsOf(page))[0].cells[1].startsWith('#55006') && await page.textContent(`${SCAN} th[data-col="order"] .et-sort-icon`) === '▼', 'تنازلي');
+  await page.click(`${SCAN} [data-sort="order"]`);
+  is((await rowsOf(page))[0].cells[1].startsWith('#55006') && await page.textContent(`${SCAN} th[data-col="order"] .et-sort-icon`) === '', 'التالتة = بلا ترتيب (الأحدث فوق) والسهم يختفي');
+  is(await page.$$eval('.et-sort-icon', s => s.filter(x => x.textContent).length) === 0, 'مفيش ⇅ ثابتة على الأعمدة');
   // عرض الأعمدة
-  const w0 = await page.$eval('#th-scan th[data-col="customer"]', th => th.getBoundingClientRect().width);
-  const hb = await page.$eval('#th-scan [data-rz="customer"]', h => { const r = h.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+  const w0 = await page.$eval(`${SCAN} th[data-col="customer"]`, th => th.getBoundingClientRect().width);
+  const hb = await page.$eval(`${SCAN} [data-rz="customer"]`, h => { const r = h.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
   await page.mouse.move(hb.x, hb.y); await page.mouse.down(); await page.mouse.move(hb.x - 80, hb.y, { steps: 5 }); await page.mouse.up();
-  const w1 = await page.$eval('#th-scan th[data-col="customer"]', th => th.getBoundingClientRect().width);
-  is(Math.abs(w1 - w0 - 80) <= 2, 'سحب المقبض 80px لليسار (RTL) = +80 بالظبط', `${w0} → ${w1}`);
-  is(await page.evaluate(() => !!localStorage.getItem('re_assign_bosta_col_widths_v1_scan')), 'العرض اتحفظ بمفتاح الأداة');
-  const tw = await page.evaluate(() => ({ t: document.getElementById('tbl-scan').getBoundingClientRect().width, c: document.querySelector('#tbl-scan').closest('.tbl-scroll').clientWidth }));
+  const w1 = await page.$eval(`${SCAN} th[data-col="customer"]`, th => th.getBoundingClientRect().width);
+  is(w1 > w0 + 20, 'سحب المقبض 80px لليسار (RTL) = العمود وسع (المحرّك بيوزّع الباقي على الكارت)', `${w0} → ${w1}`);
+  is(await page.evaluate(() => !!localStorage.getItem(`eco_table_w:${location.pathname}:scan`)), 'العرض اتحفظ بمفتاح المحرّك للجدول ده');
+  const tw = await page.evaluate(() => { const sc = document.querySelector('[data-et-id="scan"] .et-tbl-scroll'); return { t: sc.querySelector('table').getBoundingClientRect().width, c: sc.clientWidth }; });
   is(tw.t >= tw.c - 1, 'الجدول بيملا عرض الكارت (مفيش فراغ بعد آخر عمود)', JSON.stringify(tw));
   await page.reload(); await page.waitForTimeout(500);
   await paste(page, '55001', 500);
-  const w2 = await page.$eval('#th-scan th[data-col="customer"]', th => th.getBoundingClientRect().width);
+  const w2 = await page.$eval(`${SCAN} th[data-col="customer"]`, th => th.getBoundingClientRect().width);
   is(Math.abs(w2 - w1) <= 2, 'العرض بيفضل بعد refresh', `${w1} → ${w2}`);
   is(errs.length === 0, 'صفر خطأ كونسول', errs.join(' | '));
   await ctx.close();
@@ -323,22 +330,22 @@ sec('⑧ تحديد الكل · شيل صف · مسح القايمة');
   is(await page.isDisabled('#rbGo') && (await page.textContent('#rbWhy')).includes('مفيش أوردر مؤهل محدد'), 'إلغاء تحديد الكل → الزرار مقفول والسبب مكتوب');
   await page.check('#rbSelAll'); await page.waitForTimeout(150);
   is(await page.textContent('#rbGo') === '🚚 تحويل 3 أوردر لبوسطة', 'تحديد الكل');
-  await page.uncheck('#tb-scan tr:has-text("#55001") .rb-cb'); await page.waitForTimeout(100);
+  await page.uncheck(`${SCAN} tbody tr:has-text("#55001") .rb-cb`); await page.waitForTimeout(100);
   is(await page.textContent('#rbGo') === '🚚 تحويل 2 أوردر لبوسطة' && await page.evaluate(() => document.getElementById('rbSelAll').indeterminate), 'إلغاء صف واحد → ٢ + حالة وسطى للهيدر');
   // تحديد الكل بيشتغل على المعروض بس
-  await page.check('#tb-scan tr:has-text("#55001") .rb-cb'); await page.waitForTimeout(100);
-  await page.click('#th-scan th[data-col="zone"] .th-flt'); await page.click('.pop .ms-item:has-text("Show_Room")'); await page.mouse.click(5, 300);
+  await page.check(`${SCAN} tbody tr:has-text("#55001") .rb-cb`); await page.waitForTimeout(100);
+  await page.click(`${SCAN} [data-flt="zone"]`); await page.click('.et-pop .et-ms-item:has-text("Show_Room")'); await page.mouse.click(5, 300);
   await page.uncheck('#rbSelAll'); await page.waitForTimeout(150);
   is(await page.evaluate(() => RB.rows.find(r => r.display === '#55001').selected === true && RB.rows.filter(r => r.order.zone === 'Show_Room').every(r => !r.selected)), 'تحديد الكل بيشتغل على الصفوف المعروضة (المخفي — #55001 — مابيتلمسش)');
   is(await page.textContent('#rbGo') === '🚚 تحويل 1 أوردر لبوسطة', 'والزرار بيعدّ المحدد كله (حتى المخفي)');
-  await page.click('[data-clearall="scan"]');
-  await page.click('#tb-scan tr:has-text("#55003") [data-del]'); await page.waitForTimeout(100);
+  await page.click(`${SCAN} [data-clearall]`);
+  await page.click(`${SCAN} tbody tr:has-text("#55003") [data-del]`); await page.waitForTimeout(100);
   is((await rowsOf(page)).length === 3, '✕ بتشيل أوردر من القايمة');
   await page.check('#rbSelAll'); await page.waitForTimeout(100);
   await page.click('#rbClearList'); await page.waitForTimeout(150);
   is(await page.locator('#confirmOverlay.open').count() === 1 && (await page.textContent('#confirmLead')).includes('3'), 'مسح قايمة فيها مؤهلين محددين → تأكيد بالعدد');
   await page.click('#confirmOkBtn'); await page.waitForTimeout(200);
-  is((await rowsOf(page)).length === 0 && (await page.textContent('#tb-scan')).includes('لسه ما اتعملش سكان'), 'القايمة اتمسحت والجدول بيقول «لسه ما اتعملش سكان»');
+  is((await rowsOf(page)).length === 0 && (await page.textContent(`${SCAN} tbody`)).includes('لسه ما اتعملش سكان'), 'القايمة اتمسحت والجدول بيقول «لسه ما اتعملش سكان»');
   await ctx.close();
 }
 
@@ -392,7 +399,7 @@ sec('⑩ القفل واللقطة أثناء التنفيذ');
   is(await page.evaluate(() => window.shellIsBusy()) === true, 'shellIsBusy() = true أثناء التحويل (الخروج التلقائي موقوف)');
   is(await page.evaluate(() => document.getElementById('rbInput').readOnly) && await page.isDisabled('#rbAdd'), 'المربع وزرار الإضافة مقفولين');
   is(await page.evaluate(() => !document.getElementById('rbProg').hidden) && (await page.textContent('#rbProgTxt')).includes('من 2'), 'شريط التقدّم بيقول «N من 2»');
-  is(await page.locator('#tb-scan [data-del]:not([disabled])').count() === 0 && await page.isDisabled('#rbClearList') && await page.isDisabled('#rbSelAll'), 'الحذف ومسح القايمة وتحديد الكل مقفولين');
+  is(await page.locator(`${SCAN} [data-del]:not([disabled])`).count() === 0 && await page.isDisabled('#rbClearList') && await page.isDisabled('#rbSelAll'), 'الحذف ومسح القايمة وتحديد الكل مقفولين');
   await page.keyboard.press('Escape');
   await page.focus('#rbInput'); await page.keyboard.press('Enter'); await page.waitForTimeout(150);
   is((await page.$$eval('.toast', t => t.map(x => x.textContent).join('|'))).includes('الإدخال مقفول'), 'محاولة إدخال → توست «الإدخال مقفول لحد ما يخلص»');
@@ -411,7 +418,7 @@ sec('⑪ حالات النتيجة — warning · error · rejected · already �
     await enter(page, '55001', 500); await goConfirm(page); await page.click('#confirmOkBtn');
     await page.waitForSelector('#summaryOverlay.open', { timeout: 6000 }); await page.click('#summaryOkBtn'); await page.waitForTimeout(300);
     const r = await rowFor(page, '55001');
-    const ok = r.cells[colIdx.verdict].includes(text) && await page.locator(`#tb-scan tr:has-text("#55001") .status-badge.${cls}`).count() === 1;
+    const ok = r.cells[colIdx.verdict].includes(text) && await page.locator(`${SCAN} tbody tr:has-text("#55001") .status-badge.${cls}`).count() === 1;
     const x = extra ? await extra(page, r) : true;
     await ctx.close(); return ok && x;
   };
@@ -437,69 +444,69 @@ sec('⑫ تاب سجل العمليات — server-side');
   const c1 = calls.filter(c => c.action === 'get_logs'), c2 = calls.filter(c => c.action === 'get_logs_count');
   is(c1.length === 1 && c2.length === 1 && calls.some(c => c.action === 'get_log_options'), 'فتح التاب بيحمّل الصفحة + العدّ + قايمة الموظفين');
   is(c1[0].params.limit === '100' && c1[0].params.offset === '0', 'صفحة ١٠٠ صف');
-  const th = await page.$$eval('#th-log th', t => t.map(x => x.innerText.replace(/\s+/g, ' ').trim()));
+  const th = await page.$$eval(`${LOG} thead th`, t => t.map(x => x.innerText.replace(/\s+/g, ' ').trim()));
   is(th.join('|') === 'التاريخ|الوقت|الموظف|الأوردر|نوع العملية|النتيجة|الماكينة|التفاصيل|ملاحظة النتيجة', 'أعمدة السجل: التاريخ والوقت منفصلين + الباقي', th.join('|'));
-  is(await page.$$eval('#th-log .th-flt', b => b.length) === 6, 'ست فلاتر في رؤوس الأعمدة');
-  const rows = await page.$$eval('#tb-log tr', trs => trs.map(tr => [...tr.children].map(td => td.innerText.replace(/\s+/g, ' ').trim())));
+  is(await page.$$eval(`${LOG} thead [data-flt]`, b => b.length) === 6, 'ست فلاتر في رؤوس الأعمدة');
+  const rows = await page.$$eval(`${LOG} tbody tr:not(.et-state)`, trs => trs.map(tr => [...tr.children].map(td => td.innerText.replace(/\s+/g, ' ').trim())));
   is(rows.length === 3 && rows[0][3] === '#55001' && rows[0][4] === 'تحويل' && rows[0][5] === 'تم' && rows[0][6] === 'S1', 'الصف: أوردر · نوع بالعربي · نتيجة «تم» · ماكينة S1');
   is(rows[1][5] === 'فشل' && rows[1][8].includes('الأوردر اتغيّر') && rows[2][5] === 'مرفوض' && rows[2][4] === 'مرفوض قبل الكتابة', 'فشل بسببه · مرفوض');
   is(rows[0][0].includes('📅') && rows[0][1].includes('🕐'), 'التاريخ 📅 والوقت 🕐 بالصيغة الموحّدة');
   await shot(page, '4-log');
-  is(await page.textContent('#cnt-log') === '250', '«النتائج» = العدّ من السيرفر (٢٥٠) مش طول الصفحة (٣)');
-  is(await page.evaluate(() => !document.getElementById('paginationRow').hidden) && (await page.textContent('#pageInfo')).includes('صفحة 1 من 3'), 'ترقيم: صفحة 1 من 3');
-  await page.click('#btnNextPage'); await page.waitForTimeout(400);
+  is(await page.textContent(`${LOG} .et-results-count`) === '250', '«النتائج» = العدّ من السيرفر (٢٥٠) مش طول الصفحة (٣)');
+  is(await page.evaluate(() => !document.querySelector('[data-et-id="log"] .et-pager').hidden) && (await page.textContent(`${LOG} .et-pager span`)).includes('صفحة 1 من 3'), 'ترقيم: صفحة 1 من 3');
+  await page.click(`${LOG} [data-pg="1"]`); await page.waitForTimeout(600);
   const last = calls.filter(c => c.action === 'get_logs').pop();
   is(last.params.offset === '100', 'التالي → offset=100');
   // فلتر الموظف
-  await page.click('#th-log th[data-col="employee"] .th-flt'); await page.waitForTimeout(100);
-  const emp = await page.$$eval('.pop .ms-item', i => i.map(x => x.innerText.replace(/\s+/g, ' ').trim()));
-  is(emp.join('|') === 'Ahmed_Ibraheem 2|Sara 3', 'قايمة الموظفين من get_log_options بعدّادهم', emp.join('|'));
-  await page.click('.pop .ms-item:has-text("Sara")'); await page.waitForTimeout(500);
+  await page.click(`${LOG} [data-flt="employee"]`); await page.waitForTimeout(100);
+  const emp = await page.$$eval('.et-pop .et-ms-item', i => i.map(x => x.innerText.replace(/\s+/g, ' ').trim()));
+  is(emp.join('|') === 'Ahmed_Ibraheem|Sara', 'قايمة الموظفين من get_log_options (المحرّك في وضع server مابيعرضش عدّاد)', emp.join('|'));
+  await page.click('.et-pop .et-ms-item:has-text("Sara")'); await page.waitForTimeout(500);
   const g = calls.filter(c => c.action === 'get_logs').pop(), n = calls.filter(c => c.action === 'get_logs_count').pop();
   is(g.params.employees === 'Sara' && g.params.offset === '0' && n.params.employees === 'Sara', 'فلتر الموظف بيروح للسيرفر (employees) ويرجّع صفحة ١ — ونفس الفلتر في get_logs_count');
-  is(await page.locator('.pop').count() === 1, 'القايمة مفتوحة بعد الاختيار');
-  await page.click('.pop .ms-item:has-text("Ahmed")'); await page.waitForTimeout(500);
+  is(await page.locator('.et-pop').count() === 1, 'القايمة مفتوحة بعد الاختيار');
+  await page.click('.et-pop .et-ms-item:has-text("Ahmed")'); await page.waitForTimeout(500);
   is(calls.filter(c => c.action === 'get_logs').pop().params.employees === 'Sara,Ahmed_Ibraheem', 'اختيار متعدد → CSV');
   await page.mouse.click(5, 400);
   // النتيجة + النوع
-  await page.click('#th-log th[data-col="result"] .th-flt'); await page.waitForTimeout(100);
-  const res = await page.$$eval('.pop .ms-item span:nth-child(2)', i => i.map(x => x.textContent));
+  await page.click(`${LOG} [data-flt="result"]`); await page.waitForTimeout(100);
+  const res = await page.$$eval('.et-pop .et-ms-item span:nth-child(2)', i => i.map(x => x.textContent));
   is(res.join('|') === 'تم|تم جزئيًا|فشل|مرفوض|اتحوّل قبل كده', 'قايمة النتيجة بالعربي من نفس القاموس', res.join('|'));
-  await page.click('.pop .ms-item:has-text("فشل")'); await page.waitForTimeout(500);
+  await page.click('.et-pop .et-ms-item:has-text("فشل")'); await page.waitForTimeout(500);
   is(calls.filter(c => c.action === 'get_logs').pop().params.results === 'error', 'النتيجة → results=error (قيمة الـ Worker مش العربي)');
   await page.mouse.click(5, 400);
   // بحث الأوردر والتفاصيل
-  await page.click('#th-log th[data-col="order"] .th-flt'); await page.fill('.pop input[data-q]', '#55002'); await page.waitForTimeout(700);
+  await page.click(`${LOG} [data-flt="order"]`); await page.fill('.et-pop input[data-q]', '#55002'); await page.waitForTimeout(700);
   is(calls.filter(c => c.action === 'get_logs').pop().params.orderName === '55002', 'بحث الأوردر → orderName (بلا #) — بعد debounce');
-  await page.press('.pop input[data-q]', 'Enter');
-  await page.click('#th-log th[data-col="notes"] .th-flt'); await page.fill('.pop input[data-q]', 'Ready'); await page.waitForTimeout(700);
+  await page.press('.et-pop input[data-q]', 'Enter');
+  await page.click(`${LOG} [data-flt="notes"]`); await page.fill('.et-pop input[data-q]', 'Ready'); await page.waitForTimeout(700);
   is(calls.filter(c => c.action === 'get_logs').pop().params.notes === 'Ready', 'بحث التفاصيل → notes');
-  await page.press('.pop input[data-q]', 'Enter');
+  await page.press('.et-pop input[data-q]', 'Enter');
   // التاريخ
-  await page.click('#th-log th[data-col="date"] .th-flt'); await page.waitForTimeout(100);
-  const popW = await page.$eval('.pop', p => p.getBoundingClientRect().width);
-  const inside = await page.$$eval('.pop input[type=date]', ins => { const p = document.querySelector('.pop').getBoundingClientRect(); return ins.every(i => { const r = i.getBoundingClientRect(); return r.left >= p.left - 1 && r.right <= p.right + 1; }); });
-  is(popW === 340 && inside, 'قايمة التاريخ ٣٤٠px وحقلا من/إلى جوّه حدودها');
-  await page.click('.pop [data-preset="today"]'); await page.waitForTimeout(500);
+  await page.click(`${LOG} [data-flt="date"]`); await page.waitForTimeout(100);
+  const popB = await page.$eval('.et-pop', p => { const r = p.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth + 1 && r.width >= 260; });
+  const inside = await page.$$eval('.et-pop input[type=date]', ins => { const p = document.querySelector('.et-pop').getBoundingClientRect(); return ins.every(i => { const r = i.getBoundingClientRect(); return r.left >= p.left - 1 && r.right <= p.right + 1; }); });
+  is(popB && inside, 'قايمة التاريخ جوّه الشاشة وحقلا من/إلى جوّه حدودها');
+  await page.click('.et-pop [data-preset="today"]'); await page.waitForTimeout(500);
   const gd = calls.filter(c => c.action === 'get_logs').pop().params;
   is(/^\d{4}-\d\d-\d\d$/.test(gd.dateFrom) && gd.dateFrom === gd.dateTo, 'فترة سريعة «اليوم» → dateFrom=dateTo (YYYY-MM-DD)');
-  is((await page.textContent('#chips-log')).includes('اليوم'), 'chip التاريخ باسم الفترة السريعة');
+  is((await page.textContent(`${LOG} .et-chips-zone`)).includes('اليوم'), 'chip التاريخ باسم الفترة السريعة');
   await page.mouse.click(5, 400);
   // ترتيب server-side
-  await page.click('#th-log th[data-col="employee"] .th-label'); await page.waitForTimeout(500);
+  await page.click(`${LOG} [data-sort="employee"]`); await page.waitForTimeout(500);
   let gs = calls.filter(c => c.action === 'get_logs').pop().params;
   is(gs.sortBy === 'employee' && gs.sortDir === 'asc' && gs.offset === '0', 'الترتيب server-side (sortBy/sortDir) + رجوع لصفحة ١');
-  await page.click('#th-log th[data-col="order"] .th-label'); await page.waitForTimeout(400);
+  await page.click(`${LOG} [data-sort="order"]`); await page.waitForTimeout(400);
   gs = calls.filter(c => c.action === 'get_logs').pop().params;
   is(gs.sortBy === 'orderName', 'مفتاح الترتيب = مفتاح الـ Worker (orderName)');
-  await page.click('#th-log th[data-col="order"] .th-label'); await page.click('#th-log th[data-col="order"] .th-label'); await page.waitForTimeout(400);
+  await page.click(`${LOG} [data-sort="order"]`); await page.click(`${LOG} [data-sort="order"]`); await page.waitForTimeout(400);
   is(!('sortBy' in calls.filter(c => c.action === 'get_logs').pop().params), 'الضغطة التالتة = بلا ترتيب (مابيتبعتش)');
-  await page.click('[data-clearall="log"]'); await page.waitForTimeout(500);
+  await page.click(`${LOG} [data-clearall]`); await page.waitForTimeout(500);
   const gc = calls.filter(c => c.action === 'get_logs').pop().params;
   is(!('employees' in gc) && !('results' in gc) && !('orderName' in gc) && !('notes' in gc) && !('dateFrom' in gc), 'مسح كل الفلاتر → ولا باراميتر');
-  is(await page.$$eval('#th-log th.flt-on', t => t.length) === 0, 'الأعمدة رجعت من غير تلوين');
+  is(await page.$$eval(`${LOG} th.et-flt-on`, t => t.length) === 0, 'الأعمدة رجعت من غير تلوين');
   // نفس الفلاتر في التلات نداءات (مصدر واحد)
-  await page.click('#th-log th[data-col="type"] .th-flt'); await page.click('.pop .ms-item:has-text("مرفوض قبل الكتابة")'); await page.mouse.click(5, 400); await page.waitForTimeout(400);
+  await page.click(`${LOG} [data-flt="type"]`); await page.click('.et-pop .et-ms-item:has-text("مرفوض قبل الكتابة")'); await page.mouse.click(5, 400); await page.waitForTimeout(400);
   const ex = calls.filter(c => c.action === 'get_logs').pop().params, cn = calls.filter(c => c.action === 'get_logs_count').pop().params;
   is(ex.types === 'rejected' && cn.types === 'rejected', 'types بيتبعت في get_logs وget_logs_count');
   is(errs.length === 0, 'صفر خطأ كونسول', errs.join(' | '));
@@ -511,15 +518,15 @@ sec('⑬ تصدير السجل — التقصّ لازم يبان (Standards #30
   const { ctx, page, calls, ctl } = await open();
   await page.click('#tabLog'); await page.waitForTimeout(500);
   await page.click('#logExport'); await page.waitForTimeout(700);
-  is(calls.some(c => c.action === 'get_logs_export') && await page.locator('#logExportWarn').isHidden(), 'التصدير بينادي get_logs_export — وغير مقصوص = مفيش بانر');
+  is(calls.some(c => c.action === 'get_logs_export') && await page.locator(`${LOG} .export-warn`).isHidden(), 'التصدير بينادي get_logs_export — وغير مقصوص = مفيش بانر');
   is((await page.$$eval('.toast', t => t.map(x => x.textContent).join('|'))).includes('تم تصدير 3 عملية'), 'رسالة النجاح في فرع else بس');
   ctl.exportBody = { ok: true, entries: LOG_ENTRIES, total: 5000, cap: 2000, truncated: true };
   await page.click('#logExport'); await page.waitForTimeout(700);
-  const w = await page.textContent('#logExportWarn');
-  is(!(await page.locator('#logExportWarn').isHidden()) && w.includes('التصدير اتقص') && w.includes('5,000'), 'مقصوص → بانر ثابت بالرقمين (المصدَّر / الإجمالي)');
+  const w = await page.textContent(`${LOG} .export-warn`);
+  is(!(await page.locator(`${LOG} .export-warn`).isHidden()) && w.includes('التصدير اتقص') && w.includes('5,000'), 'مقصوص → بانر ثابت بالرقمين (المصدَّر / الإجمالي)');
   is(!(await page.$$eval('.toast', t => t.slice(-1).map(x => x.textContent).join('|'))).includes('تم تصدير'), 'ومفيش «تم تصدير ✓» على ملف ناقص');
-  await page.click('#th-log th[data-col="employee"] .th-flt'); await page.click('.pop .ms-item >> nth=0'); await page.waitForTimeout(500);
-  is(await page.locator('#logExportWarn').isHidden(), 'البانر بيتمسح مع أي تغيير في الفلاتر');
+  await page.click(`${LOG} [data-flt="employee"]`); await page.click('.et-pop .et-ms-item >> nth=0'); await page.waitForTimeout(500);
+  is(await page.locator(`${LOG} .export-warn`).isHidden(), 'البانر بيتمسح مع أي تغيير في الفلاتر');
   await ctx.close();
 }
 

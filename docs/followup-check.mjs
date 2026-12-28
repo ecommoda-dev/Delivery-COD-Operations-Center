@@ -14,6 +14,9 @@
 //   · «علّم متشيلك»: أوردر ملغي · بلا أوردر · بلا موبايل — بيفضلوا في الجدول بعلامة.
 //   · ⛔ مفيش تابات ولا نتيجة رد ولا «إعادة فتح» (اتشالوا v1.45.0).
 // ⛔ مش بديل عن فحص الـ Worker (في ريبو الأداة) — هنا الواجهة بس.
+// ⚠️ v2.39.0: الجدول بقى على محرّك `EcoTable` (`[data-et-id="followups"]`) — السلكتورات بقت بتاعة المحرّك بنفس البنود.
+//    اللي اتغيّر بالتصميم: Enter على نص مكتوب = توكن (Enter تاني على مربع فاضي يقفل)، مفتاح العرض `eco_table_w:…`،
+//    والسحب بيوسّع العمود (مش +80 بالظبط — المحرّك بيوزّع على الكارت)، ونص «مفيش نتايج مطابقة للفلاتر».
 // التشغيل: npm i playwright --no-save && node docs/followup-check.mjs
 // ══════════════════════════════════════════════════════════════
 import { chromium } from 'playwright';
@@ -122,10 +125,11 @@ async function newPage() {
   return { ctx, page, errs };
 }
 const recs = () => state.calls.filter(c => c.action === 'record');
-const rowTn = (page) => page.$$eval('#fuBody tr[data-tn]', els => els.map(e => e.dataset.tn));
-const tr = (page, t) => page.locator('#fuBody tr', { hasText: t });
-const openPop = (page, k) => page.click(`th[data-fk="${k}"] .th-flt`);
-async function load(page) { await page.goto(`${BASE}/${PAGE}`); await page.waitForSelector('#fuBody tr[data-tn]'); }
+const FU = '[data-et-id="followups"]', FROWS = `${FU} tbody tr:not(.et-state):not(.et-detail)`;
+const rowTn = (page) => page.$$eval(FROWS, els => els.map(e => e.querySelector('a.tracking-link')?.textContent.trim()));
+const tr = (page, t) => page.locator(`${FU} tbody tr`, { hasText: t });
+const openPop = async (page, k) => { await page.click(`${FU} [data-flt="${k}"]`); await page.waitForSelector('.et-pop'); };
+async function load(page) { await page.goto(`${BASE}/${PAGE}`); await page.waitForSelector(`${FROWS} a.tracking-link`); }
 const resetState = () => { state.rows = ROWS(); state.calls.length = 0; state.shopifyError = null; state.truncated = false; state.recordFail = false; state.loadFail = false; state.recordMode = 'ok'; };
 
 // ══════════════════════════════════════════════════════════════
@@ -139,11 +143,11 @@ sec('① التحميل والجدول والعدّ');
   is(gf.length === 1 && gf[0].host.startsWith('bosta-delivery-follow-up-worker') && gf[0].auth === 'Bearer HUB_SECRET_VALUE',
      'نداء واحد لـ Worker الأداة بسر الهب (مفيش تحديث تلقائي)', JSON.stringify(gf));
   is(!gf[0].qs.includes('days'), 'بلا باراميتر `days` (مفيش نافذة بيختارها الموظف)', gf[0].qs);
-  is((await rowTn(page)).length === 8 && (await page.textContent('#fuCount')).trim() === '8', 'الجدول فيه 8 صفوف و«النتائج: 8»');
-  const heads = await page.$$eval('#fuTbl thead th', els => els.map(e => e.querySelector('.th-in').textContent.replace(/\s+/g, ' ').trim()));
+  is((await rowTn(page)).length === 8 && (await page.textContent(`${FU} .et-results-count`)).trim() === '8', 'الجدول فيه 8 صفوف و«النتائج: 8»');
+  const heads = await page.$$eval(`${FU} thead th`, els => els.map(e => e.querySelector('.et-th-in').textContent.replace(/\s+/g, ' ').trim()));
   is(JSON.stringify(heads) === JSON.stringify(['الأوردر', 'العميل', 'رقم التتبع', 'الحالة عند بوسطة', 'آخر سبب', 'موعد التسليم المتوقع', 'عدد المحاولات', 'وقت آخر تحديث', 'مرات الإرسال', 'سجل التحديثات', 'إجراء']),
      'أعمدة الجدول بترتيبها', JSON.stringify(heads));
-  is((await page.$$('#fuTbl thead .th-flt')).length === 8, 'قمع في رأس 8 أعمدة (فلتر) — والباقي (الميعاد · السجل · الإجراء) بلا فلتر');
+  is((await page.$$(`${FU} thead [data-flt]`)).length === 8, 'قمع في رأس 8 أعمدة (فلتر) — والباقي (الميعاد · السجل · الإجراء) بلا فلتر');
   is((await page.$$('.fu-tab, .fu-card, .main-tab-btn, [data-tab]')).length === 0, '⛔ مفيش تابات ولا كروت');
   is((await page.$$('[data-res], [data-note], [data-act="reopen"], [data-act="result"]')).length === 0, '⛔ مفيش «نتيجة رد» ولا ملاحظة ولا «إعادة فتح»');
   const cache = await page.evaluate(() => JSON.parse(sessionStorage.getItem('dco_queue_followup') || 'null'));
@@ -154,11 +158,11 @@ sec('① التحميل والجدول والعدّ');
   // الأقدم/الأحدث: الترتيب الافتراضي = ترتيب الـ Worker (الأحدث فوق)
   is((await rowTn(page))[0] === 'T1', 'الترتيب الافتراضي بلا ترتيب = زي ما الـ Worker رجّعه');
   // العناوين ثابتة
-  const pos = await page.$eval('#fuTbl thead th', e => getComputedStyle(e).position);
-  const ovf = await page.$eval('.tbl-scroll', e => getComputedStyle(e).overflowY);
+  const pos = await page.$eval(`${FU} thead th`, e => getComputedStyle(e).position);
+  const ovf = await page.$eval(`${FU} .et-tbl-scroll`, e => getComputedStyle(e).overflowY);
   is(pos === 'sticky' && ovf === 'auto', 'عناوين الجدول sticky والسكرول داخلي (#49)', `${pos}/${ovf}`);
-  is((await page.$$eval('#fuBody tr[data-tn] td', tds => tds.length)) === 8 * 11, 'خلايا كل صف == عدد الأعمدة (11)');
-  const ov = await page.$eval('.tbl-scroll', e => ({ sw: e.scrollWidth, cw: e.clientWidth }));
+  is((await page.$$eval(`${FROWS} td`, tds => tds.length)) === 8 * 11, 'خلايا كل صف == عدد الأعمدة (11)');
+  const ov = await page.$eval(`${FU} .et-tbl-scroll`, e => ({ sw: e.scrollWidth, cw: e.clientWidth }));
   is(ov.sw <= ov.cw + 12, '🔴 أول قياس بيحط الـ 11 عمود في عرض الكارت — مفيش سكرول أفقي بيخبّي أعمدة الإرسال', JSON.stringify(ov));
   is(errs.length === 0, 'صفر خطأ في الكونسول', errs.join(' | '));
   await ctx.close();
@@ -174,10 +178,10 @@ sec('② محتوى الصفوف · علّم متشيلش · تواريخ غري
   const r3 = tr(page, '#6003');
   is((await r3.textContent()).includes('ملغي على شوبيفاي') && (await r3.textContent()).includes('S2'), 'الأوردر الملغي S2 بيفضل في الجدول بعلامتين (مش بيختفي)');
   const r4 = tr(page, '#6004');
-  is((await r4.textContent()).includes('مالوش أوردر على شوبيفاي') && (await r4.locator('[data-act="send"]').count()) === 0 && (await r4.locator('.fu-send-btn[disabled]').count()) === 1,
+  is((await r4.textContent()).includes('مالوش أوردر على شوبيفاي') && (await r4.locator('[data-et-act="send"]').count()) === 0 && (await r4.locator('.fu-send-btn[disabled]').count()) === 1,
      '«علّم متشيلش»: شحنة بلا أوردر بتفضل بعلامة وزرار إرسالها مقفول');
   const r5 = tr(page, '#6005');
-  is((await r5.textContent()).includes('بلا موبايل صالح') && (await r5.locator('[data-act="send"]').count()) === 0, '🚫 رقم مقطوع = «بلا موبايل صالح» وزرار مقفول');
+  is((await r5.textContent()).includes('بلا موبايل صالح') && (await r5.locator('[data-et-act="send"]').count()) === 0, '🚫 رقم مقطوع = «بلا موبايل صالح» وزرار مقفول');
   const r1 = tr(page, '#6001');
   is((await r1.textContent()).includes('2 شحنات لنفس العميل'), 'علامة «شحنتين لنفس العميل» على مجموعة التليفون');
   is((await r1.textContent()).includes('01012345678'), 'رقم الشحن معروض بصيغة 01…');
@@ -203,20 +207,20 @@ sec('③ فلاتر رأس العمود · chips · ترتيب');
   await load(page);
   // اختيار متعدد: القايمة تفضل مفتوحة بعد أول اختيار (Standards #32)
   await openPop(page, 'state');
-  const items = await page.$$eval('.pop .ms-item .ms-lbl', els => els.map(e => e.textContent));
+  const items = await page.$$eval('.et-pop .et-ms-item span:nth-child(2)', els => els.map(e => e.textContent));
   is(items.length === 2 && items.some(x => x.includes('Received at warehouse')) && items.some(x => x.includes('Out for delivery')), 'قايمة الحالات من القايمة الكاملة', JSON.stringify(items));
-  await page.click('.pop .ms-item:has-text("Received at warehouse")');
-  is(await page.isVisible('.pop'), '🔴 القايمة بتفضل مفتوحة بعد الاختيار (حارس document.contains)');
+  await page.click('.et-pop .et-ms-item:has-text("Received at warehouse")');
+  is(await page.isVisible('.et-pop'), '🔴 القايمة بتفضل مفتوحة بعد الاختيار (حارس document.contains)');
   is((await rowTn(page)).join() === 'T2', 'فلتر الحالة = Received at warehouse → T2 بس');
-  await page.click('.pop .ms-item:has-text("Out for delivery")');
+  await page.click('.et-pop .et-ms-item:has-text("Out for delivery")');
   is((await rowTn(page)).length === 8, 'اختيار تاني في نفس القايمة → الاتنين (متعدد)');
-  await page.click('.pop .ms-item:has-text("Out for delivery")');
-  is((await page.textContent('#fuChips')).includes('الحالة عند بوسطة') && (await page.textContent('#fuChips')).includes('Received at warehouse'), 'chips سطر للفلتر باسمه');
-  is((await page.textContent('#fuCount')).trim() === '1', '«النتائج» = المعروض');
-  is(await page.$eval('th[data-fk="state"]', e => e.classList.contains('flt-on')), 'القمع مولّع (!!value مش !== null)');
-  is(!(await page.$eval('[data-clearall]', e => e.classList.contains('inactive'))), 'زرار «مسح كل الفلاتر» اتفعّل');
+  await page.click('.et-pop .et-ms-item:has-text("Out for delivery")');
+  is((await page.textContent(`${FU} .et-chips-zone`)).includes('الحالة عند بوسطة') && (await page.textContent(`${FU} .et-chips-zone`)).includes('Received at warehouse'), 'chips سطر للفلتر باسمه');
+  is((await page.textContent(`${FU} .et-results-count`)).trim() === '1', '«النتائج» = المعروض');
+  is(await page.$eval(`${FU} th[data-col="state"]`, e => e.classList.contains('et-flt-on')), 'القمع مولّع (!!value مش !== null)');
+  is(!(await page.$eval(`${FU} [data-clearall]`, e => e.classList.contains('et-inactive'))), 'زرار «مسح كل الفلاتر» اتفعّل');
   await page.keyboard.press('Escape');
-  is(!(await page.isVisible('.pop').catch(() => false)), 'Escape بيقفل القايمة');
+  is(!(await page.isVisible('.et-pop').catch(() => false)), 'Escape بيقفل القايمة');
   // مربعات المحاولات: بتكتب في نفس الفلتر والعدّ من الكامل
   const chipsBefore = await page.$$eval('#fuChipsBar [data-att]', els => els.map(e => e.textContent.replace(/\s+/g, ' ').trim()));
   is(chipsBefore.length === 3 && chipsBefore[0].startsWith('3 محاولات') && chipsBefore[1].startsWith('محاولتين') && chipsBefore[2].startsWith('محاولة واحدة'), 'مربعات المحاولات: 3 قيم بترتيب تنازلي (3 · 2 · 1)', JSON.stringify(chipsBefore));
@@ -224,63 +228,65 @@ sec('③ فلاتر رأس العمود · chips · ترتيب');
   is(n1 && n1.endsWith('5'), '🔴 عدد «محاولة واحدة» من القايمة الكاملة (5) مش المفلترة', n1);
   await page.click('[data-att="2"]');
   is((await rowTn(page)).join() === 'T2', 'مربع «محاولتين» + فلتر الحالة = T2 (بيكتبوا في نفس الحالة)');
-  is(await page.$eval('th[data-fk="attempts"]', e => e.classList.contains('flt-on')), 'والقمع بتاع «عدد المحاولات» اتولّع من المربع (الاتجاه العكسي)');
+  is(await page.$eval(`${FU} th[data-col="attempts"]`, e => e.classList.contains('et-flt-on')), 'والقمع بتاع «عدد المحاولات» اتولّع من المربع (الاتجاه العكسي)');
   // مسح كل الفلاتر
-  await page.click('[data-clearall]');
-  is((await rowTn(page)).length === 8 && (await page.$eval('[data-clearall]', e => e.classList.contains('inactive'))), 'مسح كل الفلاتر → 8 صفوف وزرار المسح رجع باهت');
-  is((await page.$$('#fuChips .ms-chip')).length === 0, 'والـ chips اتمسحت');
+  await page.click(`${FU} [data-clearall]`);
+  is((await rowTn(page)).length === 8 && (await page.$eval(`${FU} [data-clearall]`, e => e.classList.contains('et-inactive'))), 'مسح كل الفلاتر → 8 صفوف وزرار المسح رجع باهت');
+  is((await page.$$(`${FU} .et-ms-chip`)).length === 0, 'والـ chips اتمسحت');
   // مربعات الإرسال
   await page.click('[data-snd="0"]');
   is((await rowTn(page)).length === 6, 'مربع «لم يُرسل» = 6 شحنات (== رقم الرئيسية)');
   await page.click('[data-snd="0"]');
   await page.click('[data-snd="2+"]');
   is((await rowTn(page)).join() === 'T6', 'مربع «مرتين فأكتر» = T6');
-  await page.click('[data-clearall]');
+  await page.click(`${FU} [data-clearall]`);
   // بحث
   await openPop(page, 'order');
-  await page.fill('.pop input[data-q="order"]', '#6003');
+  await page.fill('.et-pop input[data-q]', '#6003'); await page.waitForTimeout(100);
   is((await rowTn(page)).join() === 'T3', 'بحث برقم الأوردر (بـ#)');
-  await page.keyboard.press('Enter');
-  is(!(await page.isVisible('.pop').catch(() => false)) && (await rowTn(page)).join() === 'T3', 'Enter بيقفل القايمة والفلتر بيفضل');
-  await page.click('[data-clearall]');
+  await page.keyboard.press('Enter'); await page.waitForTimeout(100);     // المحرّك: Enter على نص = توكن
+  is((await rowTn(page)).join() === 'T3', 'Enter على الرقم = توكن والفلتر بيفضل');
+  await page.keyboard.press('Enter'); await page.waitForTimeout(100);     // Enter على مربع فاضي = قفل
+  is(!(await page.isVisible('.et-pop').catch(() => false)) && (await rowTn(page)).join() === 'T3', 'Enter بيقفل القايمة والفلتر بيفضل');
+  await page.click(`${FU} [data-clearall]`);
   await openPop(page, 'customer');
-  await page.fill('.pop input[data-q="customer"]', '01099887766');
+  await page.fill('.et-pop input[data-q]', '01099887766'); await page.waitForTimeout(100);
   is((await rowTn(page)).join() === 'T7', 'بحث العميل بالتليفون المحلي');
-  await page.fill('.pop input[data-q="customer"]', 'sara');
+  await page.fill('.et-pop input[data-q]', 'sara'); await page.waitForTimeout(100);
   is((await rowTn(page)).join() === 'T3', 'بحث العميل بالاسم');
-  await page.fill('.pop input[data-q="customer"]', 'zzz');
-  const empt = await page.textContent('#fuBody');
-  is(empt.includes('مفيش نتيجة للفلتر') && !empt.includes('مفيش شحنات تحت التوصيل'), '«مفيش نتيجة للفلتر» ≠ «القايمة فاضية» والجدول وعناوينه ظاهرين');
-  is(await page.isVisible('#fuTbl thead'), 'العناوين ظاهرة على صفر نتائج');
-  await page.click('[data-clearall]');
+  await page.fill('.et-pop input[data-q]', 'zzz'); await page.waitForTimeout(100);
+  const empt = await page.textContent(`${FU} tbody`);
+  is(empt.includes('مفيش نتايج مطابقة للفلاتر') && !empt.includes('مفيش شحنات تحت التوصيل'), '«مفيش نتايج مطابقة للفلاتر» ≠ «القايمة فاضية» والجدول وعناوينه ظاهرين');
+  is(await page.isVisible(`${FU} thead`), 'العناوين ظاهرة على صفر نتائج');
+  await page.click(`${FU} [data-clearall]`);
   // التاريخ
-  await openPop(page, 'date');
-  await page.click('.pop [data-preset="last7"]');
+  await openPop(page, 'time');
+  await page.click('.et-pop [data-preset="last7"]'); await page.waitForTimeout(100);
   is((await rowTn(page)).length === 7 && !(await rowTn(page)).includes('T8'), 'فلتر الفترة «آخر 7 أيام» بيشيل T8 (عمره 12 يوم)', (await rowTn(page)).join());
-  await page.click('.pop [data-act="dclear"]');
+  await page.click('.et-pop [data-act="clear"]'); await page.waitForTimeout(100);
   is((await rowTn(page)).length === 8, '«✕ مسح الاختيار» في الفترة بيرجّع الكل (بلا فترة افتراضية)');
   await page.keyboard.press('Escape');
   // ترتيب 3 حالات
-  await page.click('th[data-col="attempts"] .th-label');
+  await page.click(`${FU} [data-sort="attempts"]`);
   const asc = await rowTn(page);
   is(asc[0] === 'T1' || asc[0] === 'T4' || asc[0] === 'T5' || asc[0] === 'T6' || asc[0] === 'T7', 'ترتيب تصاعدي على عدد المحاولات (الأقل فوق)', asc.join());
   is(asc.slice(-1)[0] === 'T3', 'الأكتر محاولات (3) آخر الصفوف في التصاعدي', asc.join());
-  is((await page.textContent('th[data-col="attempts"] .sort-icon')).trim() === '▲', 'سهم الترتيب على العمود المرتَّب بس');
-  await page.click('th[data-col="attempts"] .th-label');
+  is((await page.textContent(`${FU} th[data-col="attempts"] .et-sort-icon`)).trim() === '▲', 'سهم الترتيب على العمود المرتَّب بس');
+  await page.click(`${FU} [data-sort="attempts"]`);
   const desc = await rowTn(page);
   is(desc[0] === 'T3' && JSON.stringify(desc.map(t => ({ T3: 3, T2: 2, T8: 2 }[t] || 1))) === JSON.stringify([...desc.map(t => ({ T3: 3, T2: 2, T8: 2 }[t] || 1))].sort((a, b) => b - a)), 'تنازلي', desc.join());
-  await page.click('th[data-col="attempts"] .th-label');
-  is((await rowTn(page))[0] === 'T1' && (await page.textContent('th[data-col="attempts"] .sort-icon')).trim() === '', 'الضغطة التالتة = رجوع للافتراضي وبلا سهم');
-  await page.click('th[data-col="attempts"] .th-label');
+  await page.click(`${FU} [data-sort="attempts"]`);
+  is((await rowTn(page))[0] === 'T1' && (await page.textContent(`${FU} th[data-col="attempts"] .et-sort-icon`)).trim() === '', 'الضغطة التالتة = رجوع للافتراضي وبلا سهم');
+  await page.click(`${FU} [data-sort="attempts"]`);
   await openPop(page, 'state');
-  await page.click('.pop .ms-item:has-text("Received at warehouse")');
+  await page.click('.et-pop .et-ms-item:has-text("Received at warehouse")');
   await page.keyboard.press('Escape');
-  await page.click('[data-clearall]');
-  is((await page.textContent('th[data-col="attempts"] .sort-icon')).trim() === '▲', '🔴 الترتيب بيفضل بعد «مسح كل الفلاتر» (مستقل عن الفلاتر)');
+  await page.click(`${FU} [data-clearall]`);
+  is((await page.textContent(`${FU} th[data-col="attempts"] .et-sort-icon`)).trim() === '▲', '🔴 الترتيب بيفضل بعد «مسح كل الفلاتر» (مستقل عن الفلاتر)');
   // القمع مابيرتّبش
-  await page.click('th[data-col="attempts"] .th-label'); await page.click('th[data-col="attempts"] .th-label');
+  await page.click(`${FU} [data-sort="attempts"]`); await page.click(`${FU} [data-sort="attempts"]`);
   await openPop(page, 'state');
-  is(await page.isVisible('.pop') && (await page.textContent('th[data-col="state"] .sort-icon')).trim() === '', 'ضغطة القمع بتفتح القايمة ومابترتّبش');
+  is(await page.isVisible('.et-pop') && (await page.textContent(`${FU} th[data-col="state"] .et-sort-icon`)).trim() === '', 'ضغطة القمع بتفتح القايمة ومابترتّبش');
   await ctx.close();
 }
 
@@ -291,19 +297,20 @@ sec('④ عرض الأعمدة بالسحب (#51)');
   resetState();
   const { page, ctx } = await newPage();
   await load(page);
-  const w = async (k) => Math.round(await page.$eval(`#fuTbl th[data-col="${k}"]`, e => e.getBoundingClientRect().width));
+  const w = async (k) => Math.round(await page.$eval(`${FU} th[data-col="${k}"]`, e => e.getBoundingClientRect().width));
   const before = await w('reason');
-  const hb = await page.$eval('#fuTbl th[data-col="reason"] .col-rz', e => { const r = e.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; });
+  const hb = await page.$eval(`${FU} th[data-col="reason"] [data-rz]`, e => { const r = e.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; });
   await page.mouse.move(hb.x, hb.y); await page.mouse.down(); await page.mouse.move(hb.x - 80, hb.y, { steps: 6 }); await page.mouse.up();
-  is((await w('reason')) - before === 80, 'السحب لليسار (RTL) +80px بالظبط', `${before} → ${await w('reason')}`);
-  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('dco_col_widths_v2_Bosta-Delivery-Follow-Up.html') || 'null'));
-  is(saved && saved.reason === before + 80 && Object.keys(saved).length === 11, 'العرض محفوظ في `dco_col_widths_v2_Bosta-Delivery-Follow-Up.html` (كل الأعمدة)');
-  await page.reload(); await page.waitForSelector('#fuBody tr[data-tn]');
-  is((await w('reason')) === before + 80, 'العرض بيفضل بعد refresh');
+  const after = await w('reason');
+  is(after > before + 20, 'السحب لليسار (RTL) وسّع العمود (المحرّك بيوزّع الباقي على الكارت)', `${before} → ${after}`);
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem(`eco_table_w:${location.pathname}:followups`) || 'null'));
+  is(saved && saved.w && Object.keys(saved.w).length === 11, 'العرض محفوظ في مفتاح المحرّك `eco_table_w:…:followups` (كل الأعمدة)');
+  await page.reload(); await page.waitForSelector(`${FROWS} a.tracking-link`); await page.waitForTimeout(150);
+  is(Math.abs((await w('reason')) - after) <= 2, 'العرض بيفضل بعد refresh', `${after} → ${await w('reason')}`);
   const keys = await page.evaluate(() => Object.keys(localStorage).sort());
-  is(keys.filter(k => k.startsWith('dco_col_widths')).length === 1, 'مفتاح عرض واحد بس');
-  await page.dblclick('#fuTbl th[data-col="reason"] .col-rz');
-  is((await w('reason')) < before + 80, 'دبل كليك = ضبط تلقائي على المحتوى (بيصغّر كمان)', String(await w('reason')));
+  is(keys.filter(k => k.startsWith('eco_table_w')).length === 1 && !keys.some(k => k.startsWith('dco_col_widths')), 'مفتاح عرض واحد بس');
+  await page.dblclick(`${FU} th[data-col="reason"] [data-rz]`); await page.waitForTimeout(100);
+  is((await w('reason')) < after, 'دبل كليك = ضبط تلقائي على المحتوى (بيصغّر كمان)', String(await w('reason')));
   await ctx.close();
 }
 
@@ -318,7 +325,7 @@ sec('⑤ التليفون والرسالة ورابط واتساب');
   is(n[0] === '201012345678' && n[1] === n[0] && n[2] === n[0] && n[3] === n[0] && n[4] === n[0], 'التطبيع: 01… · +20… · 20… · 0020… · بمسافات → 201…', JSON.stringify(n));
   is(n[5] === null && n[6] === null && n[7] === null && n[8] === null && n[9] === null, 'رقم مقطوع / null / فاضي / أرضي / بادئة 017 → null', JSON.stringify(n));
   // مجموعة T1+T2: نافذة الإرسال فيها الاتنين + رقم بديل
-  await tr(page, '#6001').locator('[data-act="send"]').click();
+  await tr(page, '#6001').locator('[data-et-act="send"]').click();
   is(await page.isVisible('#fuSendOverlay'), 'زرار «إرسال» بيفتح نافذة الإرسال');
   const body = await page.textContent('#fuSendBody');
   is(body.includes('#6001') && body.includes('#6002') && body.includes('2 شحنات لنفس العميل'), 'النافذة بتعرض شحنتين نفس العميل');
@@ -330,12 +337,12 @@ sec('⑤ التليفون والرسالة ورابط واتساب');
   await page.click('#fuSendOverlay .modal-close-x');
   is(!(await page.isVisible('#fuSendOverlay')) && recs().length === 0, 'إغلاق النافذة بلا إرسال = صفر نداء `record`');
   // صيغة التأجيل لشحنة واحدة كل سببها تأجيل
-  await tr(page, '#6007').locator('[data-act="send"]').click();
+  await tr(page, '#6007').locator('[data-et-act="send"]').click();
   const t7 = await page.inputValue('#fuMsgText');
   is(t7.includes('أهلاً Nour') && t7.includes('طلبت تأجيل') && t7.includes('أوردرك رقم #6007'), 'شحنة كل سببها تأجيل بطلب العميل = صيغة التأجيل', t7);
   await page.keyboard.press('Escape');
   // S2 + اسم أول فاضي
-  await tr(page, '#6003').locator('[data-act="send"]').click();
+  await tr(page, '#6003').locator('[data-et-act="send"]').click();
   const t3 = await page.inputValue('#fuMsgText');
   is(t3.includes('أهلاً بيك') && t3.includes('شحنة الاستبدال/الاسترجاع الخاصة بأوردرك رقم #6003'), 'اسم أول فاضي → «أهلاً بيك» · S2 → صيغة الاستبدال/الاسترجاع', t3);
   is(await page.textContent('#fuSendBody').then(x => x.includes('فيه أوردر ملغي')), 'الأوردر الملغي بيظهر تحذير في النافذة');
@@ -352,7 +359,7 @@ sec('⑥ الإرسال والتسجيل');
   resetState();
   const { page, ctx } = await newPage();
   await load(page);
-  await tr(page, '#6001').locator('[data-act="send"]').click();
+  await tr(page, '#6001').locator('[data-et-act="send"]').click();
   const txt = await page.inputValue('#fuMsgText');
   // ضغطتين سريعتين على «فتح واتساب»
   await page.locator('#fuWaBtn').dblclick();
@@ -376,9 +383,9 @@ sec('⑥ الإرسال والتسجيل');
   const cache = await page.evaluate(() => JSON.parse(sessionStorage.getItem('dco_queue_followup')).data);
   is(cache.unsent === 4 && cache.sent === 4 && cache.total === 8, 'كاش الرئيسية اتحدّث بعد التسجيل (محتاجين رسالة 4)', JSON.stringify(cache));
   is((await page.textContent('#fuChipsBar')).includes('لم يُرسل') && await page.$eval('[data-snd="0"] .att-chip-n', e => e.textContent) === '4', 'مربع «لم يُرسل» بقى 4');
-  is(!(await tr(page, '#6001').locator('[data-act="hist"]').isDisabled()), 'زرار «السجل» اتفعّل بعد أول إرسال');
+  is(!(await tr(page, '#6001').locator('[data-et-act="hist"]').isDisabled()), 'زرار «السجل» اتفعّل بعد أول إرسال');
   // إرسال تاني على نفس الشحنة = مرتين
-  await tr(page, '#6001').locator('[data-act="send"]').click();
+  await tr(page, '#6001').locator('[data-et-act="send"]').click();
   await page.locator('#fuWaBtn').click();
   await page.waitForTimeout(400);
   is(recs().length === 2 && (await tr(page, '#6001').textContent()).includes('مرتين'), 'إرسال تاني = «مرتين» (مفيش قفل بعد أول إرسال)');
@@ -389,7 +396,7 @@ sec('⑥ الإرسال والتسجيل');
   resetState(); state.recordFail = true;
   const { page, ctx } = await newPage();
   await load(page);
-  await tr(page, '#6003').locator('[data-act="send"]').click();
+  await tr(page, '#6003').locator('[data-et-act="send"]').click();
   await page.locator('#fuWaBtn').click();
   await page.waitForTimeout(600);
   const toast = await page.evaluate(() => document.querySelector('.toast-container')?.textContent || '');
@@ -403,7 +410,7 @@ sec('⑥ الإرسال والتسجيل');
   resetState(); state.recordMode = '404';
   const { page, ctx } = await newPage();
   await load(page);
-  await tr(page, '#6001').locator('[data-act="send"]').click();
+  await tr(page, '#6001').locator('[data-et-act="send"]').click();
   await page.locator('#fuWaBtn').click();
   await page.waitForTimeout(600);
   const toast = await page.evaluate(() => document.querySelector('.toast-container')?.textContent || '');
@@ -417,7 +424,7 @@ sec('⑥ الإرسال والتسجيل');
   resetState(); state.recordMode = 'dedupe';
   const { page, ctx } = await newPage();
   await load(page);
-  await tr(page, '#6003').locator('[data-act="send"]').click();
+  await tr(page, '#6003').locator('[data-et-act="send"]').click();
   await page.locator('#fuWaBtn').click();
   await page.waitForTimeout(500);
   const toast = await page.evaluate(() => document.querySelector('.toast-container')?.textContent || '');
@@ -432,9 +439,9 @@ sec('⑦ لوحة سجل الإرسال');
   resetState();
   const { page, ctx } = await newPage();
   await load(page);
-  is(await tr(page, '#6003').locator('[data-act="hist"]').isDisabled(), 'زرار «السجل» مقفول لشحنة ما اتبعتلهاش');
+  is(await tr(page, '#6003').locator('[data-et-act="hist"]').isDisabled(), 'زرار «السجل» مقفول لشحنة ما اتبعتلهاش');
   is((await tr(page, '#6006').textContent()).includes('مرتين'), 'عمود مرات الإرسال: «مرتين» للشحنة اللي اتبعتلها مرتين');
-  await tr(page, '#6006').locator('[data-act="hist"]').click();
+  await tr(page, '#6006').locator('[data-et-act="hist"]').click();
   await page.waitForSelector('#histBody .tl-item');
   const gs = state.calls.filter(c => c.action === 'get_sends');
   is(gs.length === 1 && gs[0].qs.includes('trackingNumber=T6'), '`get_sends` اتنادى برقم التتبع', JSON.stringify(gs));
@@ -447,7 +454,7 @@ sec('⑦ لوحة سجل الإرسال');
   await page.keyboard.press('Escape');
   is(!(await page.$eval('#histDrawer', e => e.classList.contains('open'))), 'Escape بيقفل اللوحة');
   // 🕘 عمود «سجل التحديثات» — أحداث بوسطة
-  await tr(page, '#6003').locator('[data-act="evlog"]').click();
+  await tr(page, '#6003').locator('[data-et-act="evlog"]').click();
   await page.waitForSelector('#histBody .tl-item');
   const ge = state.calls.filter(c => c.action === 'get_events');
   is(ge.length === 1 && ge[0].qs.includes('trackingNumber=T3'), '`get_events` اتنادى برقم التتبع (حتى لشحنة ما اتبعتلهاش)', JSON.stringify(ge));
@@ -457,7 +464,7 @@ sec('⑦ لوحة سجل الإرسال');
   is((await page.textContent('#histTitle')).includes('سجل التحديثات') && (await page.textContent('#histTitle')).includes('2 حدث'), 'عنوان اللوحة فيه «سجل التحديثات» وعدد الأحداث');
   await page.keyboard.press('Escape');
   // 💰 مفيش بيانات مالية
-  const tbl = await page.$eval('#fuTbl', e => e.textContent);
+  const tbl = await page.$eval(`${FU} table`, e => e.textContent);
   is(!tbl.includes('مدفوع') && !tbl.includes('التحصيل') && !/\d[\d,]*\s*ج(?![\u0600-\u06FF])/.test(tbl) && !tbl.includes('المحافظة'), '⛔ مفيش «مدفوع» ولا «التحصيل» ولا مبالغ ولا عمود المحافظة');
   // ➖ مرات الإرسال بلا إرسال = شرطة
   is((await tr(page, '#6003').locator('td').nth(8).textContent()).trim() === '—', 'عمود «مرات الإرسال» لشحنة ما اتبعتلهاش = — مش «لم يُرسل»');
@@ -483,10 +490,10 @@ sec('⑧ البانرات · الفشل · الخروج التلقائي');
   await page.goto(`${BASE}/${PAGE}`);
   await page.waitForTimeout(900);
   const b = await page.textContent('#fuBanners');
-  is(b.includes('تعذّر تحميل القايمة') && (await page.textContent('#fuBody')).includes('تعذّر'), '🔴 فشل التحميل = «تعذّر» مش «مفيش شغل»', b);
+  is(b.includes('تعذّر تحميل القايمة') && (await page.textContent(`${FU} tbody`)).includes('تعذّر'), '🔴 فشل التحميل = «تعذّر» مش «مفيش شغل»', b);
   state.loadFail = false;
   await page.click('#fuFreshBtn');
-  await page.waitForSelector('#fuBody tr[data-tn]');
+  await page.waitForSelector(`${FROWS} a.tracking-link`);
   is((await rowTn(page)).length === 8 && !(await page.textContent('#fuBanners')).includes('تعذّر تحميل'), 'زرار «تحديث» بيجيب القايمة وبيشيل البانر');
   await ctx.close();
 }
@@ -495,7 +502,7 @@ sec('⑧ البانرات · الفشل · الخروج التلقائي');
   const { page, ctx } = await newPage();
   await page.goto(`${BASE}/${PAGE}`);
   await page.waitForTimeout(900);
-  is((await page.textContent('#fuBody')).includes('مفيش شحنات تحت التوصيل') && (await page.textContent('#fuCount')).trim() === '0', 'قايمة فاضية = رسالة صريحة و«النتائج: 0»');
+  is((await page.textContent(`${FU} tbody`)).includes('مفيش شحنات تحت التوصيل') && (await page.textContent(`${FU} .et-results-count`)).trim() === '0', 'قايمة فاضية = رسالة صريحة و«النتائج: 0»');
   await ctx.close();
 }
 {
@@ -519,11 +526,11 @@ console.log('\n── كاش الصفوف (١٠ د) + وحدة «آخر تحدي
   is(await page.$('#fuFresh .eco-qref') !== null && await page.$('#fuFresh .eco-agebox') !== null, '🔴 زرار التحديث و«آخر تحديث منذ:» بنفس ماركب صف الرئيسية');
   is(await page.$('.last-upd') === null, '⛔ سطر «آخر تحديث hh:mm» القديم في شريط الجدول اتشال (الوحدة هي المصدر الوحيد)');
   is((await page.textContent('#fuFreshAgo')).trim() !== 'لسه ما اتحدّثش', 'الوحدة اتملّت بعد الجلب');
-  await page.reload(); await page.waitForSelector('#fuBody tr[data-tn]'); await page.waitForTimeout(500);
+  await page.reload(); await page.waitForSelector(`${FROWS} a.tracking-link`); await page.waitForTimeout(500);
   is(n() === 1, '🔴 الفتح التاني (كاش < ١٠ د) = صفر نداء جديد', String(n()));
   is((await page.textContent('#fuFreshAgo')).trim() !== 'لسه ما اتحدّثش' && (await rowTn(page)).length === 8, 'القايمة والوحدة اتملّوا من الكاش بختمه الحقيقي');
   await page.evaluate(() => { const k = ECO_CACHE_FOLLOWUP_ROWS; const c = JSON.parse(sessionStorage.getItem(k)); c.at = new Date(Date.now() - 11 * 60000).toISOString(); sessionStorage.setItem(k, JSON.stringify(c)); });
-  await page.reload(); await page.waitForSelector('#fuBody tr[data-tn]'); await page.waitForTimeout(500);
+  await page.reload(); await page.waitForSelector(`${FROWS} a.tracking-link`); await page.waitForTimeout(500);
   is(n() === 2, 'كاش أقدم من ١٠ دقايق = جلب جديد', String(n()));
   await page.click('#fuFreshBtn'); await page.waitForTimeout(700);
   is(n() === 3, 'زرار «تحديث» = جلب', String(n()));

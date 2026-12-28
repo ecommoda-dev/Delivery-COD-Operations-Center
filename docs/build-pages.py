@@ -636,10 +636,10 @@ function audStart() {
   // 🔴 **ممنوع جرد قبل أول جلب ناجح** — نطاق من طابور ما اتجابش معناه
   //    «كل حاجة مفقودة» على شاشة الموظف، وهي مش مفقودة: إحنا اللي
   //    ماجبناهاش.
-  if (!qState.at) { showToast('الطابور لسه ما اتجابش — استنى أول تحديث ناجح', 'warn'); return; }
+  if (!qState.at) { showToast('الطابور لسه ما اتجابش — استنى أول تحديث ناجح', 'warning'); return; }
   // 🔴 **من فلاتر التاب دي** — مش من اللي معروض في تاب «الأوردرات».
   const scope = audVisible();
-  if (!scope.length) { showToast('مفيش أوردرات في الفلتر ده — عدّل اختيارك الأول', 'warn'); return; }
+  if (!scope.length) { showToast('مفيش أوردرات في الفلتر ده — عدّل اختيارك الأول', 'warning'); return; }
   audState.phase      = 'running';
   audState.startedAt  = new Date().toISOString();
   audState.endedAt    = null;
@@ -706,7 +706,7 @@ function audScan() {
   el.value  = '';                   // ✅ والتفضية هنا
   audFocus();
   if (!raw) return;
-  if (audState.phase !== 'running') { showToast('ابدأ الجرد الأول', 'warn'); return; }
+  if (audState.phase !== 'running') { showToast('ابدأ الجرد الأول', 'warning'); return; }
 
   // حارس المعقولية — قراءة مقطوعة مش سكانة
   if (raw.replace(/\D/g, '').length < AUD_MIN_LEN) {
@@ -1038,7 +1038,7 @@ async function audLookup({ auto = false } = {}) {
       s.lookup = { found: !!r.found, order: r.order || null };
       hits++;
     }
-    if (data.truncated) showToast('القايمة أطول من سقف الاستعلام — الباقي ما اتستعلمش', 'warn', 6000);
+    if (data.truncated) showToast('القايمة أطول من سقف الاستعلام — الباقي ما اتستعلمش', 'warning', 6000);
     audPersist(); audRender();
     // ⚠️ الرسالة بتفرّق: التلقائي بيقول **إن الحالة الحقيقية بقت على
     //    الشاشة** (عشان الموظف مايدوّرش على زرار مابقاش ظاهر)، واليدوي
@@ -1634,7 +1634,7 @@ PAGES = [
     # ⚠️ `apiPost` **بس للصفحة اللي بتناديه** — دالة بلا مستهلك = كود ميت،
     #    وصفحة المشحون مالهاش أي endpoint بـ POST.
     apiFns='apiGet, apiPost',
-    skills='html-builder v8.5.0 · worker-builder v3.7.0 · constants v3.1.0 · order-lifecycle v1.11.1 — 02-12-2026',
+    skills='html-builder v10.7.0 (ماعدا محرّك الجدول EcoTable للطابور — مانع: الطوابير التلاتة بتتنقل مع بعض) · worker-builder v3.7.0 · constants v3.1.0 · order-lifecycle v1.11.1 — 28-12-2026',
     clItems=CL_V224_READY + CL_V138, clV133=CL_READY, clPrev=CL_READY_PREV,
     aboutWhat='''الأوردرات اللي حالتها <code>Ready</code> — يعني اتأكدت وجاهزة تخرج،
              ولسه ما اتسجّلش عليها شحن.''',
@@ -1683,7 +1683,7 @@ PAGES = [
     #    مالوش معنى (الشرح كامل فوق عند الكتل).
     auditCss='', auditTabs='', auditLib='', auditView='', auditJs='', auditAbout='',
     apiFns='apiGet',
-    skills='html-builder v8.5.0 · worker-builder v3.7.0 · constants v3.1.0 · order-lifecycle v1.11.1 — 24-11-2026',
+    skills='html-builder v10.7.0 (ماعدا محرّك الجدول EcoTable للطابور — مانع: الطوابير التلاتة بتتنقل مع بعض) · worker-builder v3.7.0 · constants v3.1.0 · order-lifecycle v1.11.1 — 28-12-2026',
     clItems=CL_V2111 + CL_V2111_SHIPPED + CL_V2110_SHIPPED + CL_V161_SHIPPED + CL_V158_SHIPPED + CL_V138, clV133=CL_SHIPPED, clPrev=CL_SHIPPED_PREV,
     aboutWhat='''الأوردرات اللي حالتها <code>Shipped</code> — خرجت من المخزن
              و<b>محدش سجّل لها نتيجة نهائية</b> لسه. ⚠️ <code>In-Return</code>
@@ -1727,7 +1727,7 @@ PAGES = [
     # ⚠️ html-builder v8.5.0 مش v8.6.0 عن قصد: جدول الطابور المشترك اتراجع على v8.5.0 (فلاتر رأس العمود · عناوين ثابتة · سحب العرض)،
     #    وبنود v8.6.0 (فلتر نص بتوكنز · نافذة أرقام · قايمة تاريخ بأقسام · فلتر وقت · عرض أعمدة متماثل) 🟡 مُستحسن **ما اتطبّقتش** — بتتطبّق على الثلاث
     #    صفحات مع بعض (درس R1)، مش على الصفحة الجديدة لوحدها.
-    skills='html-builder v8.5.0 (جدول الطابور المشترك) · worker-builder v3.10.0 · constants v4.4.0 · order-lifecycle v1.11.1 — 22-11-2026',
+    skills='html-builder v10.7.0 (ماعدا محرّك الجدول EcoTable للطابور — مانع: الطوابير التلاتة بتتنقل مع بعض) · worker-builder v3.10.0 · constants v4.4.0 · order-lifecycle v1.11.1 — 28-12-2026',
     clSingle=True, clItems=CL_V2111 + CL_V2101_INRETURN + CL_V290_INRETURN + CL_V280_INRETURN + CL_V165_INRETURN, clV133='', clPrev='',
     aboutWhat='''الأوردرات اللي حالتها <code>In-Return</code> — مرتجعة وفي طريقها
              للمخزن و<b>محدش سجّل لها <code>Returned</code></b> لسه. 🔴 <b>مفيهاش

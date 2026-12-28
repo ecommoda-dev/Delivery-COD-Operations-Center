@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<!-- skills: html-builder v8.5.0 · constants v4.4.0 · order-lifecycle v1.9.0 — 26-10-2026 -->
+<!-- skills: html-builder v10.7.0 · constants v4.4.0 · order-lifecycle v1.9.0 — 28-12-2026 -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>تحويل الشحنة إلى بوسطة — مركز عمليات الشحن والتحصيل</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
@@ -78,18 +78,7 @@
 .rb-cnt.warn{border-color:var(--amber-border);background:var(--amber-light)}
 .rb-cnt.neutral{background:var(--surface-2)}
 
-/* ── القسم الموحّد (data-table-standard.md § 1) — كارت واحد بدون overflow:hidden ── */
-.unified-section{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);margin-bottom:16px}
-.section-divider{border-top:1px solid var(--border)}
-.tbl-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;background:var(--surface-2);border-radius:var(--radius) var(--radius) 0 0;cursor:pointer;user-select:none;flex-wrap:wrap}
-.tbl-bar:hover{background:var(--surface-hover)}
-.tbl-bar-right,.tbl-bar-left{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.tbl-toggle{font-size:13px;color:var(--text-muted);transition:transform .25s}
-.tbl-toggle.open{transform:rotate(180deg)}
-.results-wrap{display:flex;align-items:center;gap:8px}
-.results-label{font-size:14px;font-weight:800;color:var(--text-primary);white-space:nowrap}
-.results-count{display:inline-flex;align-items:center;justify-content:center;min-width:44px;height:34px;padding:0 10px;font-family:var(--font-mono);font-size:17px;font-weight:800;color:var(--purple);background:var(--purple-light);border:1.5px solid var(--purple-border);border-radius:var(--radius-sm)}
-.upd{font-size:12px;font-weight:600;color:var(--text-mid)}
+/* ── الجدولين على محرّك EcoTable (shared/table.css) — هنا CSS خلايا الصفحة وأزرار الشريط بس ── */
 .rb-why{font-size:12px;font-weight:700;color:var(--amber-dark)}
 .act-btn{display:inline-flex;align-items:center;gap:5px;height:34px;padding:0 12px;border-radius:var(--radius-sm);border:1px solid var(--border-strong);background:var(--surface);font-family:inherit;font-size:12px;font-weight:700;color:var(--text-mid);cursor:pointer;white-space:nowrap;transition:all .15s}
 .act-btn:hover:not(:disabled){border-color:var(--accent);color:var(--accent);background:var(--accent-light)}
@@ -97,51 +86,13 @@
 .act-go{height:38px;padding:0 18px;font-size:13.5px;background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 .act-go:hover:not(:disabled){background:var(--accent-dark);border-color:var(--accent-dark);color:var(--on-accent)}
 .act-go:disabled{background:var(--border-strong);border-color:var(--border-strong);color:var(--text-secondary);opacity:1}
-.clear-btn{display:flex;align-items:center;gap:5px;padding:6px 12px;border-radius:var(--radius-sm);font-size:12px;font-weight:700;cursor:pointer;transition:all .15s;white-space:nowrap;height:34px;border:1px solid var(--red-border);color:var(--red);background:var(--red-light);font-family:inherit}
-.clear-btn:hover{background:var(--red);color:var(--on-accent);border-color:var(--red)}
-.clear-btn.inactive{border-color:var(--border);color:var(--text-muted);background:var(--surface-2);cursor:not-allowed;opacity:.6}
-.clear-btn.inactive:hover{background:var(--surface-2);color:var(--text-muted);border-color:var(--border)}
 .rb-prog{padding:10px 16px;border-top:1px solid var(--border);font-size:12.5px;font-weight:700;color:var(--text-mid)}
 .rb-prog[hidden]{display:none}
 .rb-prog-track{height:8px;border-radius:99px;background:var(--surface-2);border:1px solid var(--border);overflow:hidden;margin-top:6px}
 .rb-prog-fill{height:100%;width:0;background:var(--accent);transition:width .25s ease}
 .export-warn{margin:0;padding:10px 16px;border-top:1px solid var(--amber-border);background:var(--amber-light);color:var(--amber-dark);font-size:13px;font-weight:600;line-height:1.7}
-
-/* ── Chips (§ 6) ── */
-.chips-zone{display:flex;flex-direction:column;gap:6px}
-.chips-zone.pad{padding:10px 16px;border-top:1px solid var(--border)}
-.chips-zone:empty{display:none}
-.ms-chips-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.chips-label{font-size:11.5px;font-weight:700;color:var(--text-mid);white-space:nowrap}
-.ms-chip{display:inline-flex;align-items:center;gap:5px;background:var(--accent-light);border:1px solid var(--accent-border);color:var(--accent-dark);border-radius:20px;padding:2px 4px 2px 10px;font-size:12px;font-weight:700}
-.ms-chip button{border:none;background:var(--accent-border);color:var(--accent-dark);width:18px;height:18px;border-radius:50%;cursor:pointer;font-size:10px;line-height:1}
-.ms-chip button:hover{background:var(--accent);color:var(--on-accent)}
-
-/* ── الجدول (§ 7 + § 9ب) ── */
-.tbl-scroll{max-height:68vh;overflow:auto}
-.tbl-body-wrap{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:1fr;transition:grid-template-rows .3s ease}
-.tbl-body-wrap>*{min-height:0}
-.tbl-body-wrap.collapsed{grid-template-rows:0fr;overflow:hidden}
-.tbl-body-wrap.collapsed>*{overflow:hidden}
-.data-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:var(--td-size)}
-.data-table.auto{table-layout:auto}
-.data-table thead th{position:sticky;top:0;z-index:20;background:var(--surface-2);color:var(--th-color);font-weight:var(--th-weight);font-size:var(--th-size);padding:10px 6px;text-align:center;white-space:normal;box-shadow:inset 0 -2px 0 var(--border-strong)}
-.data-table tbody td{text-align:center;padding:9px 6px;border-bottom:1px solid var(--border);white-space:normal;overflow-wrap:anywhere;font-size:var(--td-size);font-weight:var(--td-weight);vertical-align:middle}
-.data-table thead th,.data-table tbody td{border-inline-start:1px solid var(--border)}
-.data-table thead th:first-child,.data-table tbody td:first-child{border-inline-start:none}
-.data-table tbody tr:hover{background:var(--surface-2)}
-.data-table tbody tr.flash{animation:rbFlash 1.3s ease}
 @keyframes rbFlash{0%,60%{background:var(--amber-light)}100%{background:transparent}}
 .col-num{font-family:var(--font-mono);direction:ltr;white-space:nowrap}
-.th-in{display:inline-flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:5px;max-width:100%}
-.th-label{cursor:pointer;user-select:none;padding:2px 4px;border-radius:5px;transition:background .12s,color .12s}
-.th-label:hover,th.sorted .th-label{background:var(--accent-light);color:var(--accent-dark)}
-.sort-icon{display:inline-block;font-size:10px;color:var(--accent);font-weight:900}
-.sort-icon.active{margin-inline-start:4px}
-.th-flt{min-width:22px;height:22px;padding:0 3px;border:1px solid transparent;border-radius:6px;background:transparent;color:var(--text-muted);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:2px;font-size:10px;font-weight:800}
-.th-flt svg{width:14px;height:14px}
-.th-flt:hover{background:var(--accent-light);color:var(--accent)}
-th.flt-on .th-flt{background:var(--accent-light);border-color:var(--accent-border);color:var(--accent)}
 .rb-cb{width:17px;height:17px;cursor:pointer;accent-color:var(--accent)}
 .rb-cb:disabled{cursor:not-allowed;opacity:.45}
 .rb-ordercell{white-space:nowrap}
@@ -162,58 +113,9 @@ th.flt-on .th-flt{background:var(--accent-light);border-color:var(--accent-borde
 .rb-reasons .bad{color:var(--red-dark)}
 .rb-reasons .warnx{color:var(--amber-dark)}
 .rb-retry{margin-top:4px;border:1px solid var(--accent-border);background:var(--accent-light);color:var(--accent-dark);border-radius:6px;font-size:11.5px;font-weight:700;padding:2px 10px;cursor:pointer;font-family:inherit}
-.empty{padding:40px;text-align:center;color:var(--text-mid);font-weight:700}
-.pagination-row{display:flex;align-items:center;justify-content:center;gap:8px;padding:14px;border-top:1px solid var(--border)}
-.pagination-row[hidden]{display:none}
-.page-info{font-size:13px;color:var(--text-secondary);font-family:var(--font-mono);padding:0 8px}
-.page-btn{padding:6px 14px;border-radius:7px;border:1px solid var(--border);background:var(--surface);font-size:13px;font-weight:600;cursor:pointer;font-family:var(--font-body);color:var(--text-primary);transition:background .15s,border-color .15s}
-.page-btn:hover:not(:disabled){background:var(--accent-light);border-color:var(--accent-border);color:var(--accent)}
-.page-btn:disabled{opacity:.4;cursor:not-allowed}
-
-/* ── القوايم العائمة — position:fixed على body (§ 2.2) ── */
-.pop{position:fixed;z-index:200;width:268px;background:var(--surface);border:1px solid var(--border-strong);border-radius:var(--radius-sm);box-shadow:0 8px 24px rgba(0,0,0,.16);max-height:72vh;display:flex;flex-direction:column}
-.pop.wide{width:340px}
-.pop-hd{padding:9px 12px;font-weight:800;font-size:12.5px;border-bottom:1px solid var(--border);background:var(--surface-2);border-radius:var(--radius-sm) var(--radius-sm) 0 0}
-.pop-body{padding:10px 12px;display:flex;flex-direction:column;gap:9px}
-.pop-srch{padding:8px 10px 0}
-.ms-ftr-top{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 10px;border-bottom:1px solid var(--border)}
-.lnk{border:none;background:none;font-size:12px;font-weight:700;cursor:pointer;color:var(--accent);font-family:inherit}
-.lnk:hover{text-decoration:underline}
-.ms-list{overflow:auto;padding:4px}
-.ms-item{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:6px;cursor:pointer;font-size:12.5px;font-weight:600;user-select:none}
-.ms-item:hover{background:var(--surface-hover)}
-.ms-item .cb{width:16px;height:16px;border:1.5px solid var(--border-strong);border-radius:4px;display:inline-flex;align-items:center;justify-content:center;font-size:11px;color:var(--on-accent);flex-shrink:0}
-.ms-item.on .cb{background:var(--accent);border-color:var(--accent)}
-.ms-item.on .cb::after{content:'✓'}
-.ms-cnt{margin-inline-start:auto;font-family:var(--font-mono);font-size:11px;font-weight:700;color:var(--text-mid);background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:0 7px}
-.inp{width:100%;height:36px;border:1.5px solid var(--border-strong);border-radius:var(--radius-sm);padding:0 11px;font-size:13px;font-weight:600;font-family:inherit;color:var(--text-primary);background:var(--surface);outline:none;transition:border-color .15s,background .15s}
-.inp:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(37,99,235,.08)}
-.inp.has-value{border-color:var(--accent);background:var(--accent-light)}
-.search-wrap{position:relative}
-.search-wrap .inp{padding-left:34px}
-.search-icon{position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:14px;color:var(--text-muted);pointer-events:none}
-.rng{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.rng>div{min-width:0}
-.pop-body label{font-size:11.5px;font-weight:700;color:var(--text-mid);display:block;margin-bottom:3px}
-.inp[type=date]{min-width:0;padding:0 8px;font-size:12.5px}
-.preset-list{display:flex;flex-direction:column;gap:2px}
-.preset-list button:not(.clear-btn){text-align:right;padding:7px 9px;border:none;background:none;border-radius:6px;font-size:12.5px;font-weight:600;cursor:pointer;color:var(--text-primary);font-family:inherit}
-.preset-list button:not(.clear-btn):hover{background:var(--surface-hover)}
-.preset-list button.on:not(.clear-btn){background:var(--accent-light);color:var(--accent-dark);font-weight:800}
-.pop .clear-btn{height:30px;padding:4px 10px;font-size:12px}
-.pop .pop-body>.clear-btn{align-self:flex-start}
-.pop .preset-list>.clear-btn{margin:6px 8px;align-self:flex-start}
-.tip{position:fixed;z-index:210;max-width:300px;background:var(--neutral-dark);color:var(--on-accent);font-size:12px;font-weight:600;line-height:1.7;padding:6px 10px;border-radius:6px;box-shadow:0 4px 12px rgba(0,0,0,.2);pointer-events:none;word-break:break-word}
-
-/* ── عرض الأعمدة بالسحب (§ 9ب) ── */
-.data-table.measuring th,.data-table.measuring td{white-space:nowrap}
-.data-table.measuring .th-in{flex-wrap:nowrap;max-width:none}
-.col-rz{position:absolute;top:0;bottom:0;inset-inline-end:0;width:10px;cursor:col-resize;touch-action:none;z-index:3}
-.col-rz::after{content:'';position:absolute;top:24%;bottom:24%;inset-inline-end:3px;width:2px;border-radius:2px;background:var(--border-strong);transition:background .12s,top .12s,bottom .12s}
-.col-rz:hover::after,.col-rz.active::after{background:var(--accent);top:8%;bottom:8%}
-body.col-resizing,body.col-resizing *{cursor:col-resize!important;user-select:none!important}
-col.hl{background:var(--accent-light)}
-.w-badge{position:fixed;z-index:220;bottom:14px;left:50%;transform:translateX(-50%);background:var(--neutral-dark);color:var(--on-accent);font-size:12.5px;font-weight:700;padding:6px 14px;border-radius:20px;pointer-events:none;box-shadow:0 4px 12px rgba(0,0,0,.25)}
+.et-data-table tbody tr.flash{animation:rbFlash 1.3s ease}
+.rb-selall{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:var(--text-mid);cursor:pointer;user-select:none}
+.rb-prog-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:10px}
 
 /* ── التوست «مكرر» (Standards #53 — مش في core.css) ── */
 .toast-dup{background:var(--amber)}
@@ -227,6 +129,8 @@ col.hl{background:var(--accent-light)}
 .confirm-lines li.good{background:var(--green-light);color:var(--green-dark);font-weight:700}
 .confirm-actions{display:flex;gap:10px;margin-top:16px;justify-content:flex-start}
 </style>
+  <link rel="stylesheet" href="shared/table.css?v=1.0.0">
+  <script src="shared/table.js?v=1.0.0"></script>
 </head>
 <body>
 
@@ -261,53 +165,16 @@ col.hl{background:var(--accent-light)}
 
     <div class="rb-counters" id="rbCounters"></div>
 
-    <div class="unified-section">
-      <div class="tbl-bar" data-tbar="scan">
-        <div class="tbl-bar-right">
-          <span class="tbl-toggle open" id="tog-scan">▲</span>
-          <div class="results-wrap"><span class="results-label">النتائج:</span><span class="results-count" id="cnt-scan">—</span></div>
-          <span class="rb-why" id="rbWhy"></span>
-        </div>
-        <div class="tbl-bar-left">
-          <button class="act-btn act-go" id="rbGo" type="button" disabled>🚚 تحويل المحدد لبوسطة</button>
-          <button class="act-btn" id="rbClearList" type="button" disabled>🗑 مسح القايمة</button>
-          <button class="clear-btn inactive" data-clearall="scan" type="button">✕ مسح كل الفلاتر</button>
-        </div>
-      </div>
-      <div class="rb-prog" id="rbProg" hidden><span id="rbProgTxt"></span><div class="rb-prog-track"><div class="rb-prog-fill" id="rbProgFill"></div></div></div>
-      <div class="chips-zone pad" id="chips-scan"></div>
-      <div class="tbl-body-wrap" id="wrap-scan"><div><div class="tbl-scroll">
-        <table class="data-table auto measuring" id="tbl-scan"><colgroup id="cg-scan"></colgroup><thead id="th-scan"></thead><tbody id="tb-scan"></tbody></table>
-      </div></div></div>
-    </div>
+    <div class="rb-prog rb-prog-card" id="rbProg" hidden><span id="rbProgTxt"></span><div class="rb-prog-track"><div class="rb-prog-fill" id="rbProgFill"></div></div></div>
+
+    <!-- جدول الفحص — EcoTable (client) · أزرار الشريط في actionsHtml -->
+    <div id="scanTableMount"></div>
   </div>
 
   <!-- ══════════════ §LOG — تاب سجل العمليات ══════════════ -->
   <div class="tab-panel" id="panelLog">
-    <div class="unified-section">
-      <div class="tbl-bar" data-tbar="log">
-        <div class="tbl-bar-right">
-          <span class="tbl-toggle open" id="tog-log">▲</span>
-          <div class="results-wrap"><span class="results-label">النتائج:</span><span class="results-count" id="cnt-log">—</span></div>
-          <span class="upd" id="logUpd"></span>
-        </div>
-        <div class="tbl-bar-left">
-          <button class="act-btn" id="logReload" type="button">↺ تحديث</button>
-          <button class="act-btn" id="logExport" type="button">⬇ تصدير XLSX</button>
-          <button class="clear-btn inactive" data-clearall="log" type="button">✕ مسح كل الفلاتر</button>
-        </div>
-      </div>
-      <div class="chips-zone pad" id="chips-log"></div>
-      <div class="export-warn" id="logExportWarn" hidden></div>
-      <div class="tbl-body-wrap" id="wrap-log"><div><div class="tbl-scroll">
-        <table class="data-table auto measuring" id="tbl-log"><colgroup id="cg-log"></colgroup><thead id="th-log"></thead><tbody id="tb-log"></tbody></table>
-      </div></div></div>
-      <div class="pagination-row" id="paginationRow" hidden>
-        <button class="page-btn" id="btnPrevPage" type="button">→ السابق</button>
-        <span class="page-info" id="pageInfo"></span>
-        <button class="page-btn" id="btnNextPage" type="button">التالي ←</button>
-      </div>
-    </div>
+    <!-- سجل العمليات — EcoTable (server: فلترة وعدّ وترتيب وصفحات من الـ Worker) -->
+    <div id="logTableMount"></div>
   </div>
 </div>
 
@@ -321,7 +188,17 @@ col.hl{background:var(--accent-light)}
     <div class="eco-modal-body">
       <div class="cl-version-block">
         <div class="cl-version-row">
-          <span class="cl-ver-badge" id="clLatestVerBadge">v1.57.0</span>
+          <span class="cl-ver-badge" id="clLatestVerBadge">v2.39.0</span>
+          <span class="cl-ver-date">28-12-2026</span>
+        </div>
+        <ul class="cl-items">
+          <li class="cl-item"><span class="cl-tag change">تغيير</span><span>جدول الفحص وجدول السجل على محرّك الجداول الموحّد: نفس الأعمدة والفلاتر والترتيب (والسجل لسه بيتفلتر ويتعدّ ويتصفّح من السيرفر). قايمة فلتر التاريخ فيها كل الفترات الموحّدة.</span></li>
+          <li class="cl-item"><span class="cl-tag change">تغيير</span><span>«تحديد الكل» بقى مربع في شريط جدول الفحص جنب زرار التحويل — وبيحدد الأوردرات المؤهلة <b>الظاهرة بعد الفلاتر</b> بس زي الأول.</span></li>
+        </ul>
+      </div>
+      <div class="cl-version-block">
+        <div class="cl-version-row">
+          <span class="cl-ver-badge old">v1.57.0</span>
           <span class="cl-ver-date">26-10-2026</span>
         </div>
         <ul class="cl-items">
@@ -413,8 +290,8 @@ col.hl{background:var(--accent-light)}
             <li><code>§SCAN</code> — تصنيف الكود بالطول · الإضافة بـ Enter · اللصق المتعدد · الصندوق الأحمر · منع التكرار.</li>
             <li><code>§LOOKUP</code> — طابور فحص (٢ في نفس الوقت) · <code>get_order</code> · رسم الحكم من رد الـ Worker.</li>
             <li><code>§CONVERT</code> — تأكيد بالأرقام · لقطة + قفل · تحويل متتابع · قراءة تحقق بعد الفشل · نافذة الملخّص.</li>
-            <li><code>§TBL</code> — محرك الجدول الموحّد (فلاتر رأس العمود · ترتيب · chips · عرض الأعمدة) — نسخة واحدة لجدولين.</li>
-            <li><code>§LOG-JS</code> — السجل (فلترة وترتيب وصفحات server-side) · التصدير.</li>
+            <li><code>§TBL</code> — الجدولين على محرّك <code>shared/table.js</code> (<code>EcoTable</code>): جدول الفحص client (<code>scanT</code> — التحديد بتاع الصفحة و«تحديد الكل» في الشريط على الصفوف الظاهرة بس) · السجل server (<code>logT</code>). ⛔ المحرّك مابيتعدّلش من هنا.</li>
+            <li><code>§LOG-JS</code> — السجل (فلترة وعدّ وترتيب وصفحات server-side — نفس <code>logT.params()</code> للتصدير) · التصدير ببانر القصّ.</li>
             <li><code>§SHELL-JS</code> — التابات · Freeze on Scroll · chip التاب الحالي.</li>
           </ul>
           <h4>KEY VARIABLES</h4>
@@ -535,7 +412,7 @@ function rbBeep(t) { const n = Date.now(); if (n - rbLastBeep < 120) return; rbL
 const rbToast = (msg, type = 'neutral') => showToast(msg, type, CFG.TOAST_MS[type] || 3200);
 function rbSafeExtra(e) { try { return e && e.extra ? (typeof e.extra === 'string' ? JSON.parse(e.extra) : e.extra) : {}; } catch { return {}; } }
 let rbRaf = null;
-function rbScheduleRender() { if (rbRaf) return; rbRaf = requestAnimationFrame(() => { rbRaf = null; tbRender(TB.scan); rbRenderAux(); }); }
+function rbScheduleRender() { if (rbRaf) return; rbRaf = requestAnimationFrame(() => { rbRaf = null; scanT.setRows(RB.rows); rbRenderAux(); }); }
 
 // ══════════════════════════════════════════════════════
 // §SCAN — تصنيف الكود · الإضافة بـ Enter فقط · اللصق المتعدد · الصندوق الأحمر
@@ -737,26 +614,6 @@ function rbVerdictCell(r) {
   return `<span class="status-badge ${s.cls}">${s.ico} ${esc(s.t)}${extra}</span>`;
 }
 
-function rbRowHtml(r) {
-  const o = r.order;
-  const sel = `<input type="checkbox" class="rb-cb" data-sel="${r.id}" ${r.selected ? 'checked' : ''} ${rbSelectable(r) && !RB.busy ? '' : 'disabled'} aria-label="تحديد ${esc(r.display)}">`;
-  const ord = `${o ? orderLink(o.orderNumber, o.orderId) : `<span class="order-num">${esc(r.display)}</span>`}<button type="button" class="rb-x" data-del="${r.id}" ${RB.busy ? 'disabled' : ''} aria-label="شيل ${esc(r.display)} من القايمة">✕</button>`;
-  const lines = rbReasonLines(r);
-  const retry = r.verdict === 'lookup_error' && !r.exec ? `<button type="button" class="rb-retry" data-retry="${r.id}">🔄 إعادة الفحص</button>` : '';
-  return `<tr class="${r.flash ? 'flash' : ''}" data-rid="${r.id}">
-    <td>${sel}</td>
-    <td class="rb-ordercell">${ord}</td>
-    <td class="col-num">${esc(formatTimeOnly(r.addedAt))}</td>
-    <td>${esc(rbDash(o && o.customer))}</td>
-    <td>${esc(rbDash(o && o.zone))}</td>
-    <td>${esc(rbDash(o && o.courier))}</td>
-    <td>${esc(rbDash(o && o.s1))}</td>
-    <td>${esc(rbDash(o && o.s2))}</td>
-    <td>${rbVerdictCell(r)}</td>
-    <td>${lines.length ? `<ul class="rb-reasons">${lines.join('')}</ul>` : '—'}${retry}</td>
-  </tr>`;
-}
-
 const rbOrderNo = (r) => r.order ? r.order.orderNumber : r.display;
 const rbOrderNum = (r) => { const n = parseInt(String(rbOrderNo(r)).replace(/\D/g, ''), 10); return isNaN(n) ? 0 : n; };
 
@@ -785,7 +642,7 @@ function rbRenderCounters() {
 }
 
 // تحديد الكل بيشتغل على الصفوف المعروضة (بعد الفلاتر) — اللي مخفي مابيتلمسش
-function rbVisibleSelectable() { return RB.rows.filter(r => rbSelectable(r) && tbPass(TB.scan, r)); }
+function rbVisibleSelectable() { return scanT.rows().filter(r => rbSelectable(r)); }
 function rbSelected() { return RB.rows.filter(r => r.selected && rbSelectable(r)); }
 
 function rbRenderAux() {
@@ -931,6 +788,38 @@ function closeConfirm(result) {
   if (rbConfirmResolve) { rbConfirmResolve(result); rbConfirmResolve = null; }
 }
 
+// ── جدول الفحص (EcoTable) — قبل ربط أزرار الشريط: الأزرار جوّه شريط المحرّك ──
+// 🔴 التحديد في جدول الفحص بتاع الصفحة (r.selected — الأوردر المؤهل بيتحدد لوحده بعد الفحص)، مش `select` المحرّك
+//    (المحرّك مالوش تحديد من بره). «تحديد الكل» في الشريط وبيشتغل على **الصفوف الظاهرة بعد الفلاتر** بس (scanT.rows()).
+const scanT = EcoTable({
+  mount: '#scanTableMount', id: 'scan', rowKey: r => r.id,
+  emptyText: 'لسه ما اتعملش سكان لأي أوردر',
+  rowClass: r => r.flash ? 'flash' : '',
+  actionsHtml: '<span class="rb-why" id="rbWhy"></span>'
+    + '<label class="rb-selall"><input type="checkbox" class="rb-cb" id="rbSelAll" aria-label="تحديد كل الأوردرات المؤهلة الظاهرة"> تحديد الكل</label>'
+    + '<button class="act-btn act-go" id="rbGo" type="button" disabled>🚚 تحويل المحدد لبوسطة</button>'
+    + '<button class="act-btn" id="rbClearList" type="button" disabled>🗑 مسح القايمة</button>',
+  onRender: () => rbRenderAux(),
+  columns: [
+    { key: 'sel', label: 'تحديد', html: r => `<input type="checkbox" class="rb-cb" data-sel="${r.id}" ${r.selected ? 'checked' : ''} ${rbSelectable(r) && !RB.busy ? '' : 'disabled'} aria-label="تحديد ${esc(r.display)}">` },
+    { key: 'order', label: 'الأوردر', type: 'text', digits: true, value: rbOrderNo, sortValue: rbOrderNum, cls: 'rb-ordercell',
+      html: r => `${r.order ? orderLink(r.order.orderNumber, r.order.orderId) : `<span class="order-num">${esc(r.display)}</span>`}<button type="button" class="rb-x" data-del="${r.id}" ${RB.busy ? 'disabled' : ''} aria-label="شيل ${esc(r.display)} من القايمة">✕</button>` },
+    { key: 'time', label: 'وقت السكان', sortValue: r => Date.parse(r.addedAt), cls: 'col-num', html: r => esc(formatTimeOnly(r.addedAt)) },
+    { key: 'customer', label: 'العميل', type: 'text', value: r => r.order ? (r.order.customer || '') : '' },
+    { key: 'zone', label: 'الزون', type: 'list', value: r => rbDash(r.order && r.order.zone) },
+    { key: 'courier', label: 'المندوب', type: 'list', value: r => rbDash(r.order && r.order.courier) },
+    { key: 's1', label: 'الحالة S1', type: 'list', value: r => rbDash(r.order && r.order.s1) },
+    { key: 's2', label: 'الحالة S2', type: 'list', value: r => rbDash(r.order && r.order.s2) },
+    { key: 'verdict', label: 'الحكم', type: 'list', value: r => rbStatusOf(r).t, html: rbVerdictCell },
+    { key: 'reason', label: 'السبب / النتيجة', type: 'text', value: rbReasonText, cls: 'et-start',
+      html: r => {
+        const lines = rbReasonLines(r);
+        const retry = r.verdict === 'lookup_error' && !r.exec ? `<button type="button" class="rb-retry" data-retry="${r.id}">🔄 إعادة الفحص</button>` : '';
+        return `${lines.length ? `<ul class="rb-reasons">${lines.join('')}</ul>` : '—'}${retry}`;
+      } },
+  ],
+});
+
 // ── أزرار جدول الفحص (تفويض) ──
 document.getElementById('rbGo').addEventListener('click', (e) => { e.stopPropagation(); rbConvert(); });
 document.getElementById('rbClearList').addEventListener('click', async (e) => {
@@ -943,7 +832,7 @@ document.getElementById('rbClearList').addEventListener('click', async (e) => {
     if (!ok) return;
   }
   RB.rows = []; RB.q = []; RB.fails = [];
-  rbRenderFails(); tbRender(TB.scan); rbRenderAux(); RB_INPUT.focus();
+  rbRenderFails(); scanT.setRows(RB.rows); rbRenderAux(); RB_INPUT.focus();
 });
 document.addEventListener('change', (e) => {
   const t = e.target;
@@ -966,462 +855,98 @@ document.addEventListener('click', (e) => {
 });
 
 // ══════════════════════════════════════════════════════
-// §TBL — محرك الجدول الموحّد (data-table-standard.md) — نسخة واحدة لجدولين
-//   scan = client-side على الصفوف اللي في الذاكرة · log = server-side (فلترة وترتيب وصفحات من الـ Worker)
+// §TBL — الجدولين على محرّك EcoTable (shared/table.js · table-engine.md)
+//   scan = client على الصفوف اللي في الذاكرة · log = server (فلترة وعدّ وترتيب وصفحات من الـ Worker)
+//   ⛔ المحرّك مابيتعدّلش من هنا — الصفحة بتكتب الأعمدة ومصدر البيانات بس.
 // ══════════════════════════════════════════════════════
-const TB = {};
-const TB_FUNNEL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M3 4h18l-7 8.5V19l-4 2v-8.5z"/></svg>';
-const TB_PRESETS = { today: 'اليوم', yesterday: 'أمس', last7: 'آخر 7 أيام', month: 'الشهر الحالي' };
-const TB_MIN_W = 64, TB_MAX_W = 700, TB_INIT_CAP = 160;
-
-function tbInit(c) {
-  c.st = { ms: {}, q: {}, date: { preset: '', from: '', to: '' }, sort: { key: null, dir: null } };
-  c.cols.forEach(k => { if (k.flt === 'ms') c.st.ms[k.k] = new Set(); if (k.flt === 'text') c.st.q[k.k] = ''; });
-  c.W = {}; c.drag = null; c.wInited = false;
-  TB[c.id] = c;
-  c.cols.forEach(k => { if (k.flt === 'date') c.dateCol = k; });
-  document.getElementById(`cg-${c.id}`).innerHTML = c.cols.map(k => `<col data-c="${k.k}">`).join('');
-  document.getElementById(`th-${c.id}`).innerHTML = '<tr>' + c.cols.map(k =>
-    `<th data-col="${k.k}" ${k.flt ? `data-fk="${k.k}"` : ''}><div class="th-in">` +
-    (k.type === 'sel' ? '<input type="checkbox" class="rb-cb" id="rbSelAll" aria-label="تحديد كل الأوردرات المؤهلة">'
-      : k.sort ? `<span class="th-label" data-t="${c.id}" data-sort="${k.k}">${k.l}<span class="sort-icon"></span></span>` : `<span>${k.l}</span>`) +
-    (k.flt ? `<button type="button" class="th-flt" data-t="${c.id}" data-flt="${k.k}" aria-label="فلتر ${esc(k.l)}">${TB_FUNNEL}<b class="th-cnt"></b></button>` : '') +
-    `</div><span class="col-rz" data-t="${c.id}" data-rz="${k.k}"></span></th>`).join('') + '</tr>';
-}
-
-// ⚠️ باج المعيار القاتل: !!value مش !== null
-function tbActiveCount(c, k) {
-  const col = c.cols.find(x => x.k === k); if (!col) return 0;
-  if (col.flt === 'ms') return c.st.ms[k].size;
-  if (col.flt === 'text') return c.st.q[k].trim() ? 1 : 0;
-  if (col.flt === 'date') return (c.st.date.from || c.st.date.to) ? 1 : 0;
-  return 0;
-}
-function tbAnyActive(c) {
-  return c.cols.some(k => tbActiveCount(c, k.k) > 0);
-}
-function tbPass(c, r) {
-  for (const k of c.cols) {
-    if (k.flt === 'ms') { const s = c.st.ms[k.k]; if (s.size && !s.has(k.val(r))) return false; }
-    else if (k.flt === 'text') { const q = c.st.q[k.k].trim().toLowerCase(); if (q && !String(k.val(r)).toLowerCase().includes(q)) return false; }
-    else if (k.flt === 'date') { const d = k.val(r); if (c.st.date.from && d < c.st.date.from) return false; if (c.st.date.to && d > c.st.date.to) return false; }
-  }
-  return true;
-}
-function tbSortRows(c, rows) {
-  const key = c.st.sort.key; if (!key) return rows;
-  const col = c.cols.find(k => k.k === key), d = c.st.sort.dir === 'asc' ? 1 : -1;
-  return [...rows].sort((a, b) => {                                  // نسخة جديدة — ممنوع تعديل المصفوفة الأصلية
-    const x = col.sv(a), y = col.sv(b);
-    return (typeof x === 'string' ? x.localeCompare(y, 'ar') : x - y) * d;
-  });
-}
-function tbFmtD(v) { if (!v) return '—'; const p = String(v).split('-'); return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : v; }
-
-// الرسم المشترك: chips + حالات الأيقونات + العدّاد
-function tbDecorate(c, count) {
-  const zone = document.getElementById(`chips-${c.id}`), rows = [];
-  const chip = (t, rm) => `<span class="ms-chip">${esc(t)}<button type="button" data-t="${c.id}" data-rm="${esc(rm)}" aria-label="شيل الفلتر">✕</button></span>`;
-  const row = (label, chips) => `<div class="ms-chips-row"><span class="chips-label">${esc(label)}:</span>${chips.join('')}</div>`;
-  c.cols.forEach(k => {
-    if (k.flt === 'ms' && c.st.ms[k.k].size) rows.push(row(k.l, [...c.st.ms[k.k]].map(v => chip(tbLabelOf(c, k, v), `${c.id}:ms:${k.k}:${v}`))));
-    if (k.flt === 'text' && c.st.q[k.k].trim()) rows.push(row(k.l, [chip(c.st.q[k.k].trim(), `${c.id}:q:${k.k}:`)]));
-    if (k.flt === 'date' && (c.st.date.from || c.st.date.to))
-      rows.push(row(k.l, [chip(c.st.date.preset ? TB_PRESETS[c.st.date.preset] : `من 📅 ${tbFmtD(c.st.date.from)} إلى 📅 ${tbFmtD(c.st.date.to)}`, `${c.id}:date::`)]));
-  });
-  zone.innerHTML = rows.join('');
-  const on = tbAnyActive(c);
-  document.querySelectorAll(`[data-clearall="${c.id}"]`).forEach(b => b.classList.toggle('inactive', !on));
-  const head = document.getElementById(`th-${c.id}`);
-  head.querySelectorAll('th[data-fk]').forEach(th => {
-    const n = tbActiveCount(c, th.dataset.fk);
-    th.classList.toggle('flt-on', n > 0);
-    const b = th.querySelector('.th-cnt'); if (b) b.textContent = n > 1 ? n : (n ? '●' : '');
-  });
-  head.querySelectorAll('th[data-col]').forEach(th => {
-    const act = c.st.sort.key === th.dataset.col;
-    th.classList.toggle('sorted', act);
-    const si = th.querySelector('.sort-icon');
-    if (si) { si.textContent = act ? (c.st.sort.dir === 'asc' ? '▲' : '▼') : ''; si.classList.toggle('active', act); }
-  });
-  if (count !== undefined) document.getElementById(`cnt-${c.id}`).textContent = count === null ? '—' : count.toLocaleString('en-US');
-}
-function tbLabelOf(c, k, v) {
-  if (c.mode === 'server' && k.options) { const o = k.options().find(x => x.v === v); if (o) return o.label || o.v; }
-  return v === '' ? '— فاضي —' : v;
-}
-
-// client: يفلتر ويرتّب ويرسم · server: بيطلب من الـ Worker
-function tbRender(c) {
-  if (c.mode === 'server') { tbDecorate(c); return; }
-  tbHideTip();
-  const all = c.getRows(), f = all.filter(r => tbPass(c, r)), s = tbSortRows(c, f);
-  document.getElementById(`tb-${c.id}`).innerHTML = s.length ? s.map(c.rowHtml).join('')
-    : `<tr><td colspan="${c.cols.length}" class="empty">${all.length ? 'مفيش نتايج مطابقة للفلاتر' : c.emptyMsg}</td></tr>`;
-  tbDecorate(c, f.length);
-  if (c.afterRender) c.afterRender();
-}
-function tbChanged(c) { if (c.mode === 'server') { tbDecorate(c); c.onState(); } else tbRender(c); }
-
-function tbToggleSort(c, key) {
-  const s = c.st.sort;
-  if (s.key !== key) c.st.sort = { key, dir: 'asc' };
-  else if (s.dir === 'asc') s.dir = 'desc';
-  else c.st.sort = { key: null, dir: null };                          // الضغطة التالتة = بلا ترتيب
-  tbChanged(c);
-}
-function tbClearAll(c) {
-  c.cols.forEach(k => { if (k.flt === 'ms') c.st.ms[k.k].clear(); if (k.flt === 'text') c.st.q[k.k] = ''; });
-  c.st.date = { preset: '', from: '', to: '' };
-  tbClosePop(); tbChanged(c);
-}
-
-// ── القائمة العائمة ──
-let tbPop = null, tbPopC = null, tbPopK = null, tbPopAnchor = null, tbPopQ = '';
-function tbClosePop() { if (tbPop) tbPop.remove(); tbPop = null; tbPopC = null; tbPopK = null; tbPopAnchor = null; tbPopQ = ''; }
-function tbOpenPop(c, k, anchor) {
-  tbHideTip();
-  if (tbPopK === k && tbPopAnchor === anchor) { tbClosePop(); return; }
-  tbClosePop(); tbPopC = c; tbPopK = k; tbPopAnchor = anchor;
-  tbPop = document.createElement('div'); tbPop.className = 'pop'; document.body.appendChild(tbPop);
-  tbBuildPop(); tbPlace();
-  const f = tbPop.querySelector('[data-autofocus]'); if (f) f.focus();
-}
-function tbPlace() {
-  if (!tbPop || !tbPopAnchor) return;
-  if (!document.contains(tbPopAnchor)) { tbClosePop(); return; }
-  const r = tbPopAnchor.getBoundingClientRect(), w = tbPop.offsetWidth, h = tbPop.offsetHeight;
-  const left = Math.max(8, Math.min(r.right - w, innerWidth - w - 8));
-  let top = r.bottom + 6; if (top + h > innerHeight - 8) top = Math.max(8, r.top - h - 6);
-  tbPop.style.left = left + 'px'; tbPop.style.top = top + 'px';
-}
-function tbMsItems(c, k) {
-  if (c.mode === 'server') return (k.options ? k.options() : []).map(o => ({ v: o.v, label: o.label || o.v, c: o.c }));
-  const m = new Map();
-  c.getRows().forEach(r => { const v = k.val(r); m.set(v, (m.get(v) || 0) + 1); });
-  return [...m.entries()].map(([v, n]) => ({ v, label: v === '' ? '— فاضي —' : v, c: n })).sort((a, b) => String(a.label).localeCompare(String(b.label), 'ar'));
-}
-function tbListHtml(c, k) {
-  const q = tbPopQ.trim().toLowerCase(), sel = c.st.ms[k.k];
-  const its = tbMsItems(c, k).filter(i => !q || String(i.label).toLowerCase().includes(q));
-  return its.map(i => `<div class="ms-item ${sel.has(i.v) ? 'on' : ''}" data-ms="${esc(i.v)}"><span class="cb"></span><span>${esc(i.label)}</span>${i.c !== undefined ? `<span class="ms-cnt">${i.c}</span>` : ''}</div>`).join('')
-    || '<div class="empty" style="padding:14px">لا نتائج</div>';
-}
-function tbBuildPop() {
-  const c = tbPopC, k = c.cols.find(x => x.k === tbPopK); let h = '';
-  if (k.flt === 'ms') {
-    h = `<div class="pop-hd">${esc(k.l)}</div><div class="ms-ftr-top"><button type="button" class="clear-btn" data-act="clear">✕ مسح الاختيار</button><button type="button" class="lnk" data-act="all">تحديد الكل</button></div>`
-      + (tbMsItems(c, k).length > 8 ? '<div class="pop-srch"><input class="inp" data-msq autocomplete="off" aria-label="بحث في القايمة" data-autofocus></div>' : '')
-      + `<div class="ms-list">${tbListHtml(c, k)}</div>`;
-  } else if (k.flt === 'text') {
-    h = `<div class="pop-hd">${esc(k.l)}</div><div class="pop-body"><div class="search-wrap"><input class="inp ${c.st.q[k.k] ? 'has-value' : ''}" data-q="${k.k}" autocomplete="off" aria-label="بحث في ${esc(k.l)}" value="${esc(c.st.q[k.k])}" data-autofocus><span class="search-icon">🔍</span></div><button type="button" class="clear-btn" data-act="qclear">✕ مسح الاختيار</button></div>`;
-  } else if (k.flt === 'date') {
-    const d = c.st.date;
-    h = `<div class="pop-hd">${esc(k.l)}</div><div class="pop-body"><div class="preset-list"><button type="button" class="clear-btn" data-act="dclear">✕ مسح الاختيار</button>`
-      + Object.keys(TB_PRESETS).map(p => `<button type="button" class="${d.preset === p ? 'on' : ''}" data-preset="${p}">${TB_PRESETS[p]}</button>`).join('')
-      + `</div><div class="rng"><div><label>من تاريخ</label><input type="date" class="inp" data-d="from" value="${esc(d.from)}" onclick="this.showPicker&&this.showPicker()"></div><div><label>إلى تاريخ</label><input type="date" class="inp" data-d="to" value="${esc(d.to)}" onclick="this.showPicker&&this.showPicker()"></div></div></div>`;
-  }
-  tbPop.innerHTML = h; tbPop.classList.toggle('wide', k.flt === 'date');
-}
-function tbRenderList() { const l = tbPop && tbPop.querySelector('.ms-list'); if (l) l.innerHTML = tbListHtml(tbPopC, tbPopC.cols.find(x => x.k === tbPopK)); }
-function tbSetPreset(c, p) {
-  const today = cairoDayStr(new Date());
-  c.st.date.preset = p;
-  if (p === 'today') c.st.date.from = c.st.date.to = today;
-  else if (p === 'yesterday') c.st.date.from = c.st.date.to = ecoAddDays(today, -1);
-  else if (p === 'last7') { c.st.date.from = ecoAddDays(today, -6); c.st.date.to = today; }
-  else if (p === 'month') { c.st.date.from = today.slice(0, 8) + '01'; c.st.date.to = today; }
-}
-function tbPopAction(t) {
-  const c = tbPopC, k = c.cols.find(x => x.k === tbPopK);
-  const it = t.closest('.ms-item');
-  if (it) { const s = c.st.ms[k.k], v = it.dataset.ms; s.has(v) ? s.delete(v) : s.add(v); tbRenderList(); tbChanged(c); return; }
-  const pr = t.closest('[data-preset]');
-  if (pr) { tbSetPreset(c, pr.dataset.preset); tbChanged(c); tbBuildPop(); return; }
-  const a = t.closest('[data-act]'); if (!a) return;
-  const act = a.dataset.act;
-  if (act === 'clear') { c.st.ms[k.k].clear(); tbBuildPop(); tbChanged(c); }
-  else if (act === 'all') { const s = c.st.ms[k.k], q = tbPopQ.trim().toLowerCase(); tbMsItems(c, k).filter(i => !q || String(i.label).toLowerCase().includes(q)).forEach(i => s.add(i.v)); tbRenderList(); tbChanged(c); }
-  else if (act === 'qclear') { c.st.q[k.k] = ''; tbBuildPop(); tbChanged(c); }
-  else if (act === 'dclear') { c.st.date = { preset: '', from: '', to: '' }; tbBuildPop(); tbChanged(c); }
-}
-
-// ── الأحداث: listener واحد على document + حارس المعيار #32 ──
-document.addEventListener('click', (e) => {
-  const t = e.target;
-  if (!document.contains(t)) return;                                  // الهدف اتشال بسبب re-render → مفيش قرار قفل
-  const trg = t.closest('[data-flt]');
-  if (trg) { e.stopPropagation(); tbOpenPop(TB[trg.dataset.t], trg.dataset.flt, trg); return; }
-  if (tbPop && tbPop.contains(t)) { tbPopAction(t); return; }
-  if (tbPop) tbClosePop();
-  const rm = t.closest('[data-rm]');
-  if (rm) {
-    const [tid, type, key, ...rest] = rm.dataset.rm.split(':'), v = rest.join(':'), c = TB[tid];
-    if (type === 'ms') c.st.ms[key].delete(v); else if (type === 'q') c.st.q[key] = ''; else if (type === 'date') c.st.date = { preset: '', from: '', to: '' };
-    tbChanged(c); return;
-  }
-  const ca = t.closest('[data-clearall]');
-  if (ca) { e.stopPropagation(); const c = TB[ca.dataset.clearall]; if (tbAnyActive(c)) tbClearAll(c); return; }
-  const so = t.closest('[data-sort]');
-  if (so) { tbToggleSort(TB[so.dataset.t], so.dataset.sort); return; }
-  const bar = t.closest('[data-tbar]');
-  if (bar && !t.closest('button,input,a')) { const id = bar.dataset.tbar; document.getElementById(`wrap-${id}`).classList.toggle('collapsed'); document.getElementById(`tog-${id}`).classList.toggle('open'); }
-});
-document.addEventListener('input', (e) => {
-  const t = e.target;
-  if (!tbPopC) return;
-  const c = tbPopC;
-  if (t.dataset.q !== undefined) { c.st.q[t.dataset.q] = t.value; t.classList.toggle('has-value', !!t.value.trim()); clearTimeout(c.qT); c.qT = setTimeout(() => tbChanged(c), c.mode === 'server' ? 400 : 0); }
-  else if (t.dataset.d) { c.st.date[t.dataset.d] = t.value; c.st.date.preset = ''; tbChanged(c); tbPop.querySelectorAll('[data-preset]').forEach(b => b.classList.remove('on')); }
-  else if (t.dataset.msq !== undefined) { tbPopQ = t.value; tbRenderList(); }
-});
-document.addEventListener('scroll', tbPlace, true);
-window.addEventListener('resize', tbPlace);
-// Enter داخل أي حقل في قائمة الفلتر = اقفل القائمة والفلتر يفضل
-document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') { tbClosePop(); return; }
-  if (e.key === 'Enter' && tbPop && tbPop.contains(e.target) && e.target.matches('input[data-q],input[data-d]')) { e.preventDefault(); e.target.blur(); tbClosePop(); }
-});
-
-// ── تولتيب بقيم الفلتر المحددة — مفيش حاجة محددة = مفيش تولتيب ──
-let tbTipEl = null;
-function tbTipText(c, k) {
-  if (!tbActiveCount(c, k)) return '';
-  const col = c.cols.find(x => x.k === k);
-  if (col.flt === 'ms') return [...c.st.ms[k]].map(v => tbLabelOf(c, col, v)).join('، ');
-  if (col.flt === 'text') return c.st.q[k].trim();
-  const r = `من 📅 ${tbFmtD(c.st.date.from)} إلى 📅 ${tbFmtD(c.st.date.to)}`;
-  return c.st.date.preset ? `${TB_PRESETS[c.st.date.preset]}: ${r}` : r;
-}
-function tbHideTip() { if (tbTipEl) tbTipEl.remove(); tbTipEl = null; }
-document.addEventListener('mouseover', (e) => {
-  const b = e.target.closest && e.target.closest('.th-flt');
-  if (!b) { if (tbTipEl) tbHideTip(); return; }
-  tbHideTip();
-  const c = TB[b.dataset.t], t = tbTipText(c, b.dataset.flt);
-  if (!t || tbPopAnchor === b) return;
-  tbTipEl = document.createElement('div'); tbTipEl.className = 'tip'; tbTipEl.textContent = t; document.body.appendChild(tbTipEl);
-  const r = b.getBoundingClientRect(), w = tbTipEl.offsetWidth, h = tbTipEl.offsetHeight;
-  tbTipEl.style.left = Math.max(8, Math.min(r.left + r.width / 2 - w / 2, innerWidth - w - 8)) + 'px';
-  let top = r.bottom + 6; if (top + h > innerHeight - 8) top = Math.max(8, r.top - h - 6);
-  tbTipEl.style.top = top + 'px';
-});
-document.addEventListener('mouseout', (e) => { if (!e.relatedTarget) tbHideTip(); });
-document.addEventListener('scroll', tbHideTip, true);
-
-// ── عرض الأعمدة بالسحب (§ 9ب) — تفضيل شاشة في localStorage بمفتاح لكل جدول ──
-const tbLsKey = (c) => `re_assign_bosta_col_widths_v1_${c.id}`;
-function tbSaveW(c) { try { localStorage.setItem(tbLsKey(c), JSON.stringify(c.W)); } catch (e) {} }
-function tbLoadW(c) { try { const s = JSON.parse(localStorage.getItem(tbLsKey(c)) || 'null'); return s && c.cols.every(k => s[k.k] >= TB_MIN_W) ? s : null; } catch (e) { return null; } }
-const tbLastK = (c) => c.cols[c.cols.length - 1].k;
-const tbScrollEl = (c) => document.getElementById(`tbl-${c.id}`).closest('.tbl-scroll');
-function tbSlack(c) { let sum = 0; c.cols.forEach(k => sum += c.W[k.k] || 0); return Math.max(0, tbScrollEl(c).clientWidth - sum); }
-function tbApplyW(c) {
-  // آخر عمود بيمتص الفراغ وقت العرض بس — الجدول دايمًا بيملا عرض الكارت، والمحفوظ مايتغيّرش
-  const slack = tbSlack(c), last = tbLastK(c); let sum = 0;
-  document.querySelectorAll(`#cg-${c.id} col`).forEach(col => { const k = col.dataset.c, w = c.W[k] + (k === last ? slack : 0); col.style.width = w + 'px'; sum += w; });
-  document.getElementById(`tbl-${c.id}`).style.width = sum + 'px';
-}
-function tbFreezeW(c) { document.getElementById(`tbl-${c.id}`).classList.remove('auto', 'measuring'); tbApplyW(c); }
-function tbInitW(c) {
-  const t = document.getElementById(`tbl-${c.id}`), sc = tbScrollEl(c);
-  if (!sc.clientWidth) return;                                         // تاب مخفي — القياس بيتأجّل لحد ما يظهر
-  c.wInited = true;
-  const saved = tbLoadW(c);
-  if (saved) { Object.assign(c.W, saved); tbFreezeW(c); return; }
-  // أول فتح: عروض افتراضية مدروسة (dw) — القياس على جدول فاضي كان بيدّي أعمدة ضيّقة. وبعدها المستخدم يسحب ويتحفظ.
-  c.cols.forEach(k => { c.W[k.k] = Math.max(TB_MIN_W, Math.min(TB_MAX_W, k.dw || TB_INIT_CAP)); });
-  tbFreezeW(c);
-}
-let tbWBadge = null;
-function tbShowWBadge(w) { if (!tbWBadge) { tbWBadge = document.createElement('div'); tbWBadge.className = 'w-badge'; document.body.appendChild(tbWBadge); } tbWBadge.textContent = w + ' px'; }
-function tbHideWBadge() { if (tbWBadge) tbWBadge.remove(); tbWBadge = null; }
-document.addEventListener('pointerdown', (e) => {
-  const h = e.target.closest && e.target.closest('[data-rz]'); if (!h) return;
-  if (e.button !== undefined && e.button !== 0) return;
-  e.preventDefault(); e.stopPropagation(); tbClosePop(); tbHideTip();
-  const c = TB[h.dataset.t], k = h.dataset.rz;
-  if (!c.wInited) return;
-  if (k === tbLastK(c)) c.W[k] += tbSlack(c);                          // آخر عمود: ابدأ من العرض المعروض فعلًا
-  c.drag = { k, x: e.clientX, w: c.W[k], sign: getComputedStyle(document.getElementById(`tbl-${c.id}`)).direction === 'rtl' ? -1 : 1, h };
-  try { h.setPointerCapture(e.pointerId); } catch (_) {}
-  h.classList.add('active'); document.body.classList.add('col-resizing');
-  const col = document.querySelector(`#cg-${c.id} col[data-c="${k}"]`); if (col) col.classList.add('hl');
-  tbShowWBadge(c.W[k]);
-});
-document.addEventListener('pointermove', (e) => {
-  const c = Object.values(TB).find(x => x.drag); if (!c) return;
-  const d = c.drag;
-  c.W[d.k] = Math.max(TB_MIN_W, Math.min(TB_MAX_W, Math.round(d.w + d.sign * (e.clientX - d.x))));   // RTL: السحب لليسار = توسيع
-  tbApplyW(c); tbShowWBadge(c.W[d.k]);
-});
-function tbEndDrag() {
-  const c = Object.values(TB).find(x => x.drag); if (!c) return;
-  c.drag.h.classList.remove('active'); document.body.classList.remove('col-resizing');
-  document.querySelectorAll(`#cg-${c.id} col.hl`).forEach(x => x.classList.remove('hl'));
-  c.drag = null; tbHideWBadge(); tbSaveW(c);
-}
-document.addEventListener('pointerup', tbEndDrag);
-document.addEventListener('pointercancel', tbEndDrag);
-// دبل كليك على المقبض = ضبط على أطول محتوى (القياس بـ Range على المحتوى مش على الخلية)
-document.addEventListener('dblclick', (e) => {
-  const h = e.target.closest && e.target.closest('[data-rz]'); if (!h) return;
-  const c = TB[h.dataset.t], k = h.dataset.rz; if (!c.wInited) return;
-  const t = document.getElementById(`tbl-${c.id}`), i = c.cols.findIndex(x => x.k === k);
-  t.classList.add('measuring');
-  let w = t.querySelectorAll('thead th')[i].querySelector('.th-in').getBoundingClientRect().width + 16;
-  t.querySelectorAll('tbody tr').forEach(tr => { const td = tr.children[i]; if (!td || td.classList.contains('empty')) return; const rg = document.createRange(); rg.selectNodeContents(td); w = Math.max(w, rg.getBoundingClientRect().width + 16); });
-  t.classList.remove('measuring');
-  c.W[k] = Math.max(TB_MIN_W, Math.min(TB_MAX_W, Math.ceil(w))); tbApplyW(c); tbSaveW(c);
-});
-window.addEventListener('resize', () => { Object.values(TB).forEach(c => { if (c.wInited) tbApplyW(c); }); });
-
-// ── جدول الفحص (scan) ──
-tbInit({
-  id: 'scan', mode: 'client', emptyMsg: 'لسه ما اتعملش سكان لأي أوردر',
-  getRows: () => RB.rows, rowHtml: rbRowHtml,
-  afterRender: () => { /* العدّادات بتتحدّث من rbRenderAux */ },
-  cols: [
-    { k: 'sel', l: '', type: 'sel', dw: 64 },
-    { k: 'order', l: 'الأوردر', flt: 'text', sort: true, val: rbOrderNo, sv: rbOrderNum, dw: 130 },
-    { k: 'time', l: 'وقت السكان', sort: true, sv: r => Date.parse(r.addedAt), dw: 120 },
-    { k: 'customer', l: 'العميل', flt: 'text', sort: true, dw: 120, val: r => r.order ? (r.order.customer || '') : '', sv: r => r.order ? (r.order.customer || '') : '' },
-    { k: 'zone', l: 'الزون', flt: 'ms', sort: true, dw: 110, val: r => rbDash(r.order && r.order.zone), sv: r => rbDash(r.order && r.order.zone) },
-    { k: 'courier', l: 'المندوب', flt: 'ms', sort: true, dw: 110, val: r => rbDash(r.order && r.order.courier), sv: r => rbDash(r.order && r.order.courier) },
-    { k: 's1', l: 'الحالة S1', flt: 'ms', sort: true, dw: 110, val: r => rbDash(r.order && r.order.s1), sv: r => rbDash(r.order && r.order.s1) },
-    { k: 's2', l: 'الحالة S2', flt: 'ms', sort: true, dw: 110, val: r => rbDash(r.order && r.order.s2), sv: r => rbDash(r.order && r.order.s2) },
-    { k: 'verdict', l: 'الحكم', flt: 'ms', sort: true, dw: 150, val: r => rbStatusOf(r).t, sv: r => rbStatusOf(r).t },
-    { k: 'reason', l: 'السبب / النتيجة', flt: 'text', val: rbReasonText, dw: 300 },
+// ══════════════════════════════════════════════════════
+// §LOG-JS — سجل العمليات: فلترة وعدّ وترتيب وصفحات server-side (Step 6 · templates/23_log-tab.html)
+// ══════════════════════════════════════════════════════
+// `param` = باراميتر get_logs في الـ Worker (logParamsFrom) · `sort` = مفتاح LOG_SORT_COLUMNS حرفيًا.
+// عمود «ملاحظة النتيجة» (extra.error) مالوش فلتر ولا ترتيب في الـ Worker → عرض بس.
+let rbLogLoaded = false, rbLogStale = false;
+const logT = EcoTable({
+  mount: '#logTableMount', id: 'log', mode: 'server', pageSize: CFG.LOG_PAGE, rowKey: e => e.id,
+  emptyText: 'لسه مفيش عمليات',
+  actionsHtml: '<button class="act-btn" id="logReload" type="button" data-et-act="reload">↺ تحديث</button>'
+    + '<button class="act-btn" id="logExport" type="button" data-et-act="export">⬇ تصدير XLSX</button>',
+  onAction: (a) => { if (a === 'reload') logT.reload(); if (a === 'export') rbExportLog(); },
+  onFilterChange: () => logT.banner(''),                          // تحذير تصدير قديم مايفضلش على فلتر جديد
+  columns: [
+    { key: 'date', label: 'التاريخ', type: 'date', param: ['dateFrom', 'dateTo'], sort: 'date', value: e => e.timestamp, cls: 'col-num', html: e => esc(formatDate(e.timestamp)) },
+    { key: 'time', label: 'الوقت', sort: 'time', cls: 'col-num', html: e => esc(formatTimeOnly(e.timestamp)) },
+    { key: 'employee', label: 'الموظف', type: 'list', param: 'employees', sort: 'employee', value: e => e.employee || '' },
+    { key: 'order', label: 'الأوردر', type: 'text', param: 'orderName', sort: 'orderName',
+      html: e => e.order_name || e.order_id ? orderLink(e.order_name || e.order_id, e.order_id) : '—' },
+    { key: 'type', label: 'نوع العملية', type: 'list', param: 'types', sort: 'type', labels: RB_TYPE_LABELS,
+      items: Object.entries(RB_TYPE_LABELS).map(([value, label]) => ({ value, label })) },
+    { key: 'result', label: 'النتيجة', type: 'list', param: 'results', sort: 'result', labels: RB_RESULT_LABELS,
+      items: Object.entries(RB_RESULT_LABELS).map(([value, label]) => ({ value, label })), value: e => rbSafeExtra(e).result || '',
+      html: e => { const x = rbSafeExtra(e); return x.result ? `<span class="status-badge ${RB_RESULT_CLS[x.result] || 'neutral'}">${esc(rbResultLabel(x.result))}</span>` : '—'; } },
+    { key: 'machine', label: 'الماكينة', sort: 'machine', html: e => { const x = rbSafeExtra(e); return x.machine ? esc(String(x.machine).toUpperCase()) : '—'; } },
+    { key: 'notes', label: 'التفاصيل', type: 'text', param: 'notes', cls: 'et-start', value: e => e.notes || '' },
+    { key: 'resNote', label: 'ملاحظة النتيجة', cls: 'et-start', html: e => esc(rbSafeExtra(e).error || '—') },
   ],
-});
-
-// ══════════════════════════════════════════════════════
-// §LOG-JS — سجل العمليات: فلترة وترتيب وصفحات server-side (Step 6)
-// ══════════════════════════════════════════════════════
-let rbLogPage = 1, rbLogTotal = 0, rbLogLoaded = false, rbLogStale = false, rbLogSeq = 0;
-let rbLogEmployees = [];
-
-tbInit({
-  id: 'log', mode: 'server', onState: () => { rbLogPage = 1; rbClearExportWarn(); rbFetchLog(); },
-  cols: [
-    { k: 'date', l: 'التاريخ', flt: 'date', sort: true, sortKey: 'date', dw: 140 },
-    { k: 'time', l: 'الوقت', sort: true, sortKey: 'time', dw: 120 },
-    { k: 'employee', l: 'الموظف', flt: 'ms', sort: true, sortKey: 'employee', dw: 150, options: () => rbLogEmployees },
-    { k: 'order', l: 'الأوردر', flt: 'text', sort: true, sortKey: 'orderName', dw: 120 },
-    { k: 'type', l: 'نوع العملية', flt: 'ms', sort: true, sortKey: 'type', dw: 160, options: () => Object.entries(RB_TYPE_LABELS).map(([v, label]) => ({ v, label })) },
-    { k: 'result', l: 'النتيجة', flt: 'ms', sort: true, sortKey: 'result', dw: 130, options: () => Object.entries(RB_RESULT_LABELS).map(([v, label]) => ({ v, label })) },
-    { k: 'machine', l: 'الماكينة', sort: true, sortKey: 'machine', dw: 100 },
-    { k: 'notes', l: 'التفاصيل', flt: 'text', dw: 320 },
-    { k: 'resNote', l: 'ملاحظة النتيجة' },
-  ],
-});
-
-// مصدر واحد للفلاتر — بتستخدمه التلات نداءات (get_logs · get_logs_count · get_logs_export)
-function rbLogParams() {
-  const c = TB.log, st = c.st, p = {};
-  if (st.ms.employee.size) p.employees = [...st.ms.employee].join(',');
-  if (st.ms.type.size)     p.types     = [...st.ms.type].join(',');
-  if (st.ms.result.size)   p.results   = [...st.ms.result].join(',');
-  if (st.q.order.trim())   p.orderName = st.q.order.trim().replace(/^#/, '');
-  if (st.q.notes.trim())   p.notes     = st.q.notes.trim();
-  if (st.date.from) p.dateFrom = st.date.from;
-  if (st.date.to)   p.dateTo   = st.date.to;
-  return p;
-}
-function rbClearExportWarn() { const w = document.getElementById('logExportWarn'); w.hidden = true; w.innerHTML = ''; }
-
-function rbLogRowHtml(e) {
-  const x = rbSafeExtra(e), cls = RB_RESULT_CLS[x.result] || 'neutral';
-  return `<tr>
-    <td class="col-num">${esc(formatDate(e.timestamp))}</td>
-    <td class="col-num">${esc(formatTimeOnly(e.timestamp))}</td>
-    <td>${esc(e.employee || '—')}</td>
-    <td>${e.order_name || e.order_id ? orderLink(e.order_name || e.order_id, e.order_id) : '—'}</td>
-    <td>${esc(RB_TYPE_LABELS[e.type] || e.type || '—')}</td>
-    <td>${x.result ? `<span class="status-badge ${cls}">${esc(rbResultLabel(x.result))}</span>` : '—'}</td>
-    <td>${x.machine ? esc(String(x.machine).toUpperCase()) : '—'}</td>
-    <td>${esc(e.notes || '—')}</td>
-    <td>${esc(x.error || '—')}</td>
-  </tr>`;
-}
-
-async function rbFetchLog() {
-  const c = TB.log, seq = ++rbLogSeq, base = rbLogParams();
-  const s = c.st.sort;
-  const sortP = s.key ? { sortBy: c.cols.find(k => k.k === s.key).sortKey, sortDir: s.dir } : {};
-  document.getElementById('logReload').disabled = true;
-  try {
+  async fetch({ params, sort, limit, offset, signal }) {
+    const base = rbCleanLogParams(params);
     // نفس الفلاتر بالظبط في النداءين — صفحة + عدّ
     const [pageData, countData] = await Promise.all([
-      apiGet('get_logs', { ...base, ...sortP, limit: CFG.LOG_PAGE, offset: (rbLogPage - 1) * CFG.LOG_PAGE }),
-      apiGet('get_logs_count', base),
+      apiGet('get_logs', { ...base, ...sort, limit, offset }, signal),
+      apiGet('get_logs_count', base, signal),
     ]);
-    if (seq !== rbLogSeq) return;                                       // رد قديم — طلب أحدث ماشي
-    rbLogTotal = countData.total || 0;
-    const entries = pageData.entries || [];
-    document.getElementById('tb-log').innerHTML = entries.length ? entries.map(rbLogRowHtml).join('')
-      : `<tr><td colspan="${c.cols.length}" class="empty">${tbAnyActive(c) ? 'مفيش نتايج مطابقة للفلاتر' : 'لسه مفيش عمليات'}</td></tr>`;
-    tbDecorate(c, rbLogTotal);                                          // «النتائج» = العدّ من السيرفر مش طول الصفحة
-    rbRenderPagination();
     rbLogLoaded = true; rbLogStale = false;
-    document.getElementById('logUpd').textContent = `آخر تحديث ${formatTimeOnly(new Date().toISOString()).replace('🕐 ', '')}`;
-    if (!c.wInited) tbInitW(c); else tbApplyW(c);
-  } catch (e) {
-    if (seq !== rbLogSeq) return;
-    tbDecorate(c, null);
-    document.getElementById('tb-log').innerHTML = `<tr><td colspan="${c.cols.length}" class="empty">تعذّر تحميل السجل: ${esc(e.message)}</td></tr>`;
-    showToast(`تعذّر تحميل السجل: ${e.message}`, 'error', CFG.TOAST_MS.error);
-  } finally { document.getElementById('logReload').disabled = false; }
-}
-function rbRenderPagination() {
-  const pages = Math.max(1, Math.ceil(rbLogTotal / CFG.LOG_PAGE));
-  document.getElementById('paginationRow').hidden = pages <= 1;
-  document.getElementById('pageInfo').textContent = `صفحة ${rbLogPage} من ${pages}`;
-  document.getElementById('btnPrevPage').disabled = rbLogPage <= 1;
-  document.getElementById('btnNextPage').disabled = rbLogPage >= pages;
-}
-document.getElementById('btnPrevPage').addEventListener('click', () => { if (rbLogPage > 1) { rbLogPage--; rbFetchLog(); } });
-document.getElementById('btnNextPage').addEventListener('click', () => { if (rbLogPage < Math.ceil(rbLogTotal / CFG.LOG_PAGE)) { rbLogPage++; rbFetchLog(); } });
-document.getElementById('logReload').addEventListener('click', (e) => { e.stopPropagation(); rbFetchLog(); });
+    logT.setUpdated(`آخر تحديث ${formatTimeOnly(new Date().toISOString()).replace('🕐 ', '')}`);
+    return { rows: pageData.entries || [], total: countData.total || 0 };
+  },
+  onError: (e) => showToast(`تعذّر تحميل السجل: ${e.message}`, 'error', CFG.TOAST_MS.error),
+});
+// رقم الأوردر بيتبعت من غير «#» (الـ Worker بيدوّر بـ LIKE على order_name)
+function rbCleanLogParams(p) { const o = { ...p }; if (o.orderName) o.orderName = o.orderName.replace(/^#/, ''); return o; }
+// مصدر واحد للفلاتر — نفس فلاتر الشاشة بالظبط للتصدير
+const rbLogParams = () => rbCleanLogParams(logT.params());
+
 async function rbLoadLogOptions() {
-  try { rbLogEmployees = ((await apiGet('get_log_options')).employees || []).map(x => ({ v: x.value, label: x.value, c: x.count })); }
+  try { logT.setItems('employee', ((await apiGet('get_log_options')).employees || []).map(x => ({ value: x.value, label: x.value }))); }
   catch { /* فلتر الموظف بيفضل فاضي — مش بيوقف السجل */ }
 }
 
 // ── التصدير: get_logs_export مش get_logs + بانر ثابت لو الملف اتقص (Standards #30) ──
-document.getElementById('logExport').addEventListener('click', async (e) => {
-  e.stopPropagation(); rbClearExportWarn();
+async function rbExportLog() {
+  logT.banner('');
   if (typeof ExcelJS === 'undefined') { showToast('مكتبة التصدير ما اتحمّلتش — تأكد إن CDN مش محجوب', 'error', 7000); return; }
-  let data;
-  try { data = await apiGet('get_logs_export', rbLogParams()); }
-  catch (err) { showToast(`تعذّر التصدير: ${err.message}`, 'error', CFG.TOAST_MS.error); return; }
-  const entries = data.entries || [];
-  const wb = new ExcelJS.Workbook(), ws = wb.addWorksheet('السجل');
-  ws.views = [{ rightToLeft: true }];
-  ws.columns = [
-    { header: 'التاريخ', key: 'date', width: 13 }, { header: 'الوقت', key: 'time', width: 12 }, { header: 'الموظف', key: 'employee', width: 18 },
-    { header: 'الأوردر', key: 'order', width: 12 }, { header: 'نوع العملية', key: 'type', width: 18 }, { header: 'النتيجة', key: 'result', width: 16 },
-    { header: 'الماكينة', key: 'machine', width: 10 }, { header: 'التفاصيل', key: 'notes', width: 60 }, { header: 'ملاحظة النتيجة', key: 'resNote', width: 40 },
-  ];
-  entries.forEach(en => {
-    const x = rbSafeExtra(en);
-    ws.addRow({ date: formatDateForExport(en.timestamp), time: formatTimeForExport(en.timestamp), employee: en.employee || '', order: en.order_name || en.order_id || '',
-      type: RB_TYPE_LABELS[en.type] || en.type || '', result: x.result ? rbResultLabel(x.result) : '', machine: x.machine ? String(x.machine).toUpperCase() : '',
-      notes: en.notes || '', resNote: x.error || '' });
-  });
-  const buf = await wb.xlsx.writeBuffer();
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([buf], { type: 'application/octet-stream' }));
-  a.download = `re-assign-bosta-log-${cairoDayStr(new Date())}.xlsx`;
-  a.click();
-  const truncated = data.truncated === true || (data.cap && entries.length >= data.cap);
-  if (truncated) {
-    const w = document.getElementById('logExportWarn');
-    w.innerHTML = `⚠️ <b>التصدير اتقص</b> — الملف فيه ${entries.length.toLocaleString('en-US')} صف` + (data.total != null ? ` من أصل <b>${data.total.toLocaleString('en-US')}</b> مطابقين للفلاتر` : '') + '. ضيّق الفترة أو الفلاتر وصدّر على دفعات.';
-    w.hidden = false;
-    showToast(`⚠️ التصدير اتقص عند ${entries.length.toLocaleString('en-US')} صف — الملف مش كامل`, 'error', 7000);
-  } else showToast(`تم تصدير ${entries.length.toLocaleString('en-US')} عملية ✓`, 'success');
-});
+  const btn = document.getElementById('logExport'); btn.disabled = true;
+  try {
+    let data;
+    try { data = await apiGet('get_logs_export', rbLogParams()); }
+    catch (err) { showToast(`تعذّر التصدير: ${err.message}`, 'error', CFG.TOAST_MS.error); return; }
+    const entries = data.entries || [];
+    if (!entries.length) { showToast('مفيش صفوف مطابقة للفلاتر', 'warning'); return; }
+    const wb = new ExcelJS.Workbook(), ws = wb.addWorksheet('السجل');
+    ws.views = [{ rightToLeft: true }];
+    ws.columns = [
+      { header: 'التاريخ', key: 'date', width: 13 }, { header: 'الوقت', key: 'time', width: 12 }, { header: 'الموظف', key: 'employee', width: 18 },
+      { header: 'الأوردر', key: 'order', width: 12 }, { header: 'نوع العملية', key: 'type', width: 18 }, { header: 'النتيجة', key: 'result', width: 16 },
+      { header: 'الماكينة', key: 'machine', width: 10 }, { header: 'التفاصيل', key: 'notes', width: 60 }, { header: 'ملاحظة النتيجة', key: 'resNote', width: 40 },
+    ];
+    ws.getRow(1).font = { bold: true };
+    entries.forEach(en => {
+      const x = rbSafeExtra(en);
+      ws.addRow({ date: formatDateForExport(en.timestamp), time: formatTimeForExport(en.timestamp), employee: en.employee || '', order: en.order_name || en.order_id || '',
+        type: RB_TYPE_LABELS[en.type] || en.type || '', result: x.result ? rbResultLabel(x.result) : '', machine: x.machine ? String(x.machine).toUpperCase() : '',
+        notes: en.notes || '', resNote: x.error || '' });
+    });
+    const buf = await wb.xlsx.writeBuffer();
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+    a.download = `re-assign-bosta-log-${cairoDayStr(new Date())}.xlsx`;
+    a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    const n = entries.length.toLocaleString('en-US');
+    if (data.truncated === true || (data.cap && entries.length >= data.cap)) {   // الحقيقة من الـ Worker — ممنوع السقف يتكتب هنا
+      logT.banner(`<div class="export-warn">⚠️ <b>التصدير اتقص</b> — الملف فيه ${n} صف${data.total != null ? ` من أصل <b>${Number(data.total).toLocaleString('en-US')}</b> مطابقين للفلاتر` : ''}. ضيّق الفترة أو الفلاتر وصدّر على دفعات.</div>`);
+      showToast(`⚠️ التصدير اتقص عند ${n} صف — الملف مش كامل`, 'error', 7000);
+    } else showToast(`تم تصدير ${n} عملية ✓`, 'success');
+  } finally { btn.disabled = false; }
+}
 
 // ══════════════════════════════════════════════════════
 // §SHELL-JS — التابات · Freeze on Scroll · chip التاب الحالي (tabs-and-modals.md § 1b)
@@ -1435,10 +960,8 @@ function switchMainTab(tab) {
   document.getElementById('tabLog').classList.toggle('active', tab === 'log');
   document.getElementById('panelMain').classList.toggle('active', tab === 'main');
   document.getElementById('panelLog').classList.toggle('active', tab === 'log');
-  tbClosePop(); tbHideTip();
-  if (tab === 'log' && (!rbLogLoaded || rbLogStale)) { if (!rbLogLoaded) rbLoadLogOptions(); rbFetchLog(); }   // lazy load
-  if (tab === 'log' && !TB.log.wInited) tbInitW(TB.log);
-  if (tab === 'main' && TB.scan.wInited) tbApplyW(TB.scan);
+  EcoTable.closeAll();
+  if (tab === 'log' && (!rbLogLoaded || rbLogStale)) { if (!rbLogLoaded) rbLoadLogOptions(); logT.reload(); }   // lazy load
   updateTabChip(); closeTabChipMenu();
   if (tab === 'main') RB_INPUT.focus();
 }
@@ -1523,14 +1046,12 @@ document.getElementById('headerMount').innerHTML = ecoHeader({
 });
 
 renderVersionUI();
-tbRender(TB.scan);
+scanT.setRows(RB.rows);
 rbRenderFails();
 rbRenderAux();
 buildTabChipMenu();
 updateTabChip();
 measureSticky();
-// القياس محتاج الخط محمّل — مش initW() مباشرة
-(document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(() => tbInitW(TB.scan));
 
 // ⚠️ حارس النسخة بياخد مفاتيح الـ Workers اللي الصفحة بتناديها — رسالة «الـ Worker نسخة قديمة» من غير اسم الأداة بتخلّي الموظف يدوّر.
 checkWorkerVersion(PAGE_WORKERS);

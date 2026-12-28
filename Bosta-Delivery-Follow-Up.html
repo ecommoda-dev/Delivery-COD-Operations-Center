@@ -16,15 +16,12 @@
    🔴 **الصفحة دي مش متولّدة بسكربت** — النسخة الوحيدة. الريبو `Bosta-Delivery-Follow-Up`
       Worker وبس (نفس نمط Courier-Names / Partial-Delivery).
    🔴 **مفيش كتلة توكنز هنا ولا --container-max** — 12 عمود = Tier L (1400) وهو الافتراضي في shared/core.css.
-   ⚠️ v1.45.0: الجدول (فلاتر رأس العمود · عناوين ثابتة · سحب عرض الأعمدة) نسخة من نمط
-      `Bosta-Webhook-Status-Receiver.html` — **الفكرة مش الأعمدة**. أي تعديل في نمط الجدول
-      هناك لازم يتقاس هنا (درس R1: نسختين بيفترقوا).
+   🔴 v2.39.0: الجدول على محرّك `EcoTable` (`shared/table.js` / `shared/table.css` · Standards #60) —
+      الفلاتر والترتيب وعرض الأعمدة جوّه المحرّك، ⛔ ممنوع جدول مكتوب بالإيد هنا ولا تعديل المحرّك.
    ══════════════════════════════════════════════════════ */
 .hbtn .ico { display: inline-block; }
 .hbtn.refreshing .ico { animation: fu-spin .7s linear infinite; }
 @keyframes fu-spin { to { transform: rotate(360deg); } }
-.bg-spin { display: none; font-size: 15px; color: var(--accent); line-height: 1; }
-.bg-spin.on { display: inline-block; animation: fu-spin .8s linear infinite; }
 
 .fu-warn { padding: 10px 14px; border-radius: var(--radius-sm); font-size: 13px; font-weight: 700; margin-bottom: 12px;
   background: var(--amber-light); border: 1px solid var(--amber); color: var(--amber-dark); }
@@ -48,64 +45,7 @@
 .tl-meta { font-size:12px; color:var(--text-secondary); margin-top:2px; display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
 .fu-pre { background:var(--surface-2); border:1px solid var(--border); border-radius:var(--radius-sm); padding:10px; font-family:var(--font-body); font-size:12.5px; line-height:1.8; white-space:pre-wrap; word-break:break-word; margin:6px 0 0; }
 
-/* ─── §TOOL::unifiedTable — data-table-standard.md (فلاتر في رأس العمود، v8.1.0) ─── */
-.unified-section{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);margin-bottom:16px;}
-.clear-btn{display:flex;align-items:center;gap:5px;padding:6px 12px;border-radius:var(--radius-sm);
-  font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;transition:all .15s;
-  white-space:nowrap;height:34px;
-  border:1px solid var(--red-border);color:var(--red);background:var(--red-light);}
-.clear-btn:hover{background:var(--red);color:var(--on-accent);border-color:var(--red);}
-.clear-btn.inactive{border-color:var(--border);color:var(--text-muted);background:var(--surface-2);cursor:not-allowed;opacity:.6;}
-.clear-btn.inactive:hover{background:var(--surface-2);color:var(--text-muted);border-color:var(--border);}
-
-/* مدخلات القوائم */
-.inp{width:100%;height:36px;border:1.5px solid var(--border-strong);border-radius:var(--radius-sm);padding:0 11px;font-family:inherit;font-size:13px;font-weight:600;color:var(--text-primary);background:var(--surface);outline:none;transition:border-color .15s,background .15s}
-.inp:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(37,99,235,.08)}
-.inp.has-value{border-color:var(--accent);background:var(--accent-light)}
-.search-wrap{position:relative}
-.search-wrap .inp{padding-left:34px}
-.search-icon{position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:14px;color:var(--text-muted);pointer-events:none}
-/* قائمة الفلتر العائمة — position:fixed على body فمش بيقصها سكرول الجدول */
-.pop{position:fixed;z-index:200;width:268px;background:var(--surface);border:1px solid var(--border-strong);border-radius:var(--radius-sm);box-shadow:0 8px 24px rgba(0,0,0,.16);max-height:72vh;display:flex;flex-direction:column}
-.pop.wide{width:340px}
-.pop-hd{padding:9px 12px;font-weight:800;font-size:12.5px;border-bottom:1px solid var(--border);background:var(--surface-2);border-radius:var(--radius-sm) var(--radius-sm) 0 0}
-.pop-body{padding:10px 12px;display:flex;flex-direction:column;gap:9px}
-.pop-srch{padding:8px 10px 0}
-.ms-ftr-top{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 10px;border-bottom:1px solid var(--border)}
-.lnk{border:none;background:none;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;color:var(--accent)}
-.lnk:hover{text-decoration:underline}
-.ms-list{overflow:auto;padding:4px}
-.ms-item{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:6px;cursor:pointer;font-size:12.5px;font-weight:600;user-select:none}
-.ms-item:hover{background:var(--surface-hover)}
-.ms-item .cb{width:16px;height:16px;border:1.5px solid var(--border-strong);border-radius:4px;display:inline-flex;align-items:center;justify-content:center;font-size:11px;color:var(--on-accent);flex-shrink:0}
-.ms-item.on .cb{background:var(--accent);border-color:var(--accent)}
-.ms-item.on .cb::after{content:'✓'}
-.ms-lbl{min-width:0;overflow-wrap:anywhere;line-height:1.5}
-.ms-cnt{margin-inline-start:auto;font-family:var(--font-mono);font-size:11px;font-weight:700;color:var(--text-mid);background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:0 7px;flex-shrink:0}
-.rng{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.rng>div{min-width:0}
-.rng label,.pop-body label{font-size:11.5px;font-weight:700;color:var(--text-mid);display:block;margin-bottom:3px}
-.inp[type=date]{min-width:0;padding:0 8px;font-size:12.5px}
-.preset-list{display:flex;flex-direction:column;gap:2px}
-.preset-list button:not(.clear-btn){text-align:right;padding:7px 9px;border:none;background:none;border-radius:6px;font-family:inherit;font-size:12.5px;font-weight:600;cursor:pointer;color:var(--text-primary)}
-.preset-list button:not(.clear-btn):hover{background:var(--surface-hover)}
-.preset-list button.on:not(.clear-btn){background:var(--accent-light);color:var(--accent-dark);font-weight:800}
-/* زرار «مسح الاختيار» جوه القوائم = نفس .clear-btn — تخطيط بس */
-.pop .clear-btn{height:30px;padding:4px 10px;font-size:12px}
-.pop .pop-body>.clear-btn{align-self:flex-start}
-.pop .preset-list>.clear-btn{margin:6px 8px;align-self:flex-start}
-/* تولتيب قيم الفلتر المفعّل */
-.tip{position:fixed;z-index:210;max-width:300px;background:var(--neutral-dark);color:var(--on-accent);font-size:12px;font-weight:600;line-height:1.7;padding:6px 10px;border-radius:6px;box-shadow:0 4px 12px rgba(0,0,0,.2);pointer-events:none;word-break:break-word}
-
-/* Chips — سطر لكل فلتر، اسم الفلتر مرة واحدة */
-.chips-zone{display:flex;flex-direction:column;gap:6px}
-.chips-zone.pad{padding:10px 16px;border-top:1px solid var(--border)}
-.chips-zone:empty{display:none}
-.ms-chips-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;}
-.chips-label{font-size:11.5px;font-weight:700;color:var(--text-mid);white-space:nowrap;}
-.ms-chip{display:inline-flex;align-items:center;gap:5px;background:var(--accent-light);border:1px solid var(--accent-border);color:var(--accent-dark);border-radius:20px;padding:2px 4px 2px 10px;font-size:12px;font-weight:700}
-.ms-chip button{border:none;background:var(--accent-border);color:var(--accent-dark);width:18px;height:18px;border-radius:50%;cursor:pointer;font-size:10px;line-height:1}
-.ms-chip button:hover{background:var(--accent);color:var(--on-accent)}
+/* ─── الجدول نفسه على محرّك EcoTable (shared/table.css · Standards #60) — ⛔ مفيش CSS جدول هنا ─── */
 /* مربعات (عدد المحاولات · مرات الإرسال) — مربوطة بنفس الفلاتر مش حالة تانية جنبها */
 .att-chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:12px 16px;margin-bottom:16px;}
 .att-chips-label{font-size:12.5px;font-weight:700;color:var(--text-secondary);margin-inline-end:4px;}
@@ -123,55 +63,6 @@
 .att-chip.static{padding:3px 12px;cursor:default;pointer-events:none;font-size:13px;}
 .att-chip.static:hover{filter:none;}
 .state-code{display:inline-block;min-width:26px;padding:1px 6px;margin-inline-end:6px;border-radius:5px;background:var(--surface-2);border:1px solid var(--border);font-family:var(--font-mono);font-size:12px;font-weight:700;direction:ltr;text-align:center;}
-
-/* صف النتائج + طي الجدول (grid 1fr/0fr — مفيش سقف ارتفاع ثابت، Standards #46) */
-.tbl-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;
-  background:var(--surface-2);cursor:pointer;user-select:none;transition:background .12s;flex-wrap:wrap;border-radius:var(--radius) var(--radius) 0 0;}
-.tbl-bar:hover{background:var(--surface-hover);}
-.tbl-bar-right,.tbl-bar-left{display:flex;align-items:center;gap:8px;}
-.tbl-toggle{font-size:13px;color:var(--text-muted);transition:transform .25s;}
-.tbl-toggle.open{transform:rotate(180deg);}
-.results-wrap{display:flex;align-items:center;gap:8px;}
-.results-label{font-size:14px;font-weight:800;color:var(--text-primary);white-space:nowrap;}
-.results-count{display:inline-flex;align-items:center;justify-content:center;
-  min-width:44px;height:34px;padding:0 10px;
-  font-family:var(--font-mono);font-size:17px;font-weight:800;
-  color:var(--purple);background:var(--purple-light);
-  border:1.5px solid var(--purple-border);border-radius:var(--radius-sm);}
-/* تثبيت العناوين — سكرول داخلي: العناوين sticky جوه .tbl-scroll */
-.tbl-scroll{max-height:68vh;overflow:auto;border-radius:0 0 var(--radius) var(--radius);}
-.tbl-body-wrap{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:1fr;transition:grid-template-rows .3s ease;}
-.tbl-body-wrap>*{min-height:0;}
-.tbl-body-wrap.collapsed{grid-template-rows:0fr;overflow:hidden;}
-.tbl-body-wrap.collapsed>*{overflow:hidden;}
-
-/* الجدول */
-.data-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:var(--td-size);}
-.data-table.auto{table-layout:auto;}
-.data-table thead th{position:sticky;top:0;z-index:20;background:var(--surface-2);color:var(--th-color);font-weight:var(--th-weight);font-size:var(--th-size);letter-spacing:.3px;padding:10px 6px;text-align:center;white-space:normal;box-shadow:inset 0 -2px 0 var(--border-strong);}
-.data-table tbody td{text-align:center;padding:9px 6px;border-bottom:1px solid var(--border);white-space:normal;overflow-wrap:anywhere;font-size:var(--td-size);font-weight:var(--td-weight);}
-.data-table thead th,.data-table tbody td{border-inline-start:1px solid var(--border);}
-.data-table thead th:first-child,.data-table tbody td:first-child{border-inline-start:none;}
-.data-table tbody tr:hover{background:var(--surface-2);}
-.data-table td.empty{padding:40px;color:var(--text-mid);font-weight:700;white-space:normal;}
-.th-in{display:inline-flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:5px;}
-/* التحكم اللايف في عرض الأعمدة — v8.2.0 (Standards #51) */
-.data-table.measuring th,.data-table.measuring td{white-space:nowrap;}
-.data-table.measuring .th-in{flex-wrap:nowrap;max-width:none;}
-.col-rz{position:absolute;top:0;bottom:0;inset-inline-end:0;width:10px;cursor:col-resize;touch-action:none;z-index:3;}
-.col-rz::after{content:'';position:absolute;top:24%;bottom:24%;inset-inline-end:3px;width:2px;border-radius:2px;background:var(--border-strong);transition:background .12s,top .12s,bottom .12s;}
-.col-rz:hover::after,.col-rz.active::after{background:var(--accent);top:8%;bottom:8%;}
-body.col-resizing,body.col-resizing *{cursor:col-resize!important;user-select:none!important;}
-col.hl{background:var(--accent-light);}
-.w-badge{position:fixed;z-index:220;bottom:14px;left:50%;transform:translateX(-50%);background:var(--neutral-dark);color:var(--on-accent);font-size:12.5px;font-weight:700;padding:6px 14px;border-radius:20px;pointer-events:none;box-shadow:0 4px 12px rgba(0,0,0,.25);}
-.th-label{cursor:pointer;user-select:none;padding:2px 4px;border-radius:5px;transition:background .12s,color .12s;}
-.th-label:hover,th.sorted .th-label{background:var(--accent-light);color:var(--accent-dark);}
-.sort-icon{display:inline-block;font-size:10px;color:var(--accent);font-weight:900;}
-.sort-icon.active{margin-inline-start:4px;}
-.th-flt{min-width:22px;height:22px;padding:0 3px;border:1px solid transparent;border-radius:6px;background:transparent;color:var(--text-muted);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:2px;font-size:10px;font-weight:800;}
-.th-flt svg{width:14px;height:14px;}
-.th-flt:hover{background:var(--accent-light);color:var(--accent);}
-th.flt-on .th-flt{background:var(--accent-light);border-color:var(--accent-border);color:var(--accent);}
 
 /* ─── خلايا الأداة ─── */
 .tracking-link{font-family:var(--font-mono);font-weight:600;color:var(--accent);text-decoration:none;direction:ltr;}
@@ -209,6 +100,8 @@ th.flt-on .th-flt{background:var(--accent-light);border-color:var(--accent-borde
 .fu-foot { font-size: 12px; color: var(--text-secondary); margin-top: 8px; line-height: 1.7; }
 .q-empty { text-align: center; padding: 28px; color: var(--text-secondary); }
 </style>
+  <link rel="stylesheet" href="shared/table.css?v=1.0.0">
+  <script src="shared/table.js?v=1.0.0"></script>
 </head>
 <body>
 
@@ -256,7 +149,19 @@ th.flt-on .th-flt{background:var(--accent-light);border-color:var(--accent-borde
     <div class="eco-modal-body">
       <div class="cl-version-block">
         <div class="cl-version-row">
-          <span class="cl-ver-badge" id="clLatestVerBadge">v1.46.0</span>
+          <span class="cl-ver-badge" id="clLatestVerBadge">v2.39.0</span>
+          <span class="cl-ver-date">28-12-2026</span>
+        </div>
+        <ul class="cl-items">
+          <li class="cl-item"><span class="cl-tag change">تغيير</span><span>📋 <b>الجدول على المحرّك الموحّد</b> (نفس جدول «رفع بوسطة»): فلاتر رأس العمود والترتيب وعرض الأعمدة والطي زي ما هم، وفلتر «وقت آخر تحديث» بقى تاريخ + وقت بقايمة الفترات الكاملة. البحث في «العميل» لسه بالاسم أو التليفون.</span></li>
+          <li class="cl-item"><span class="cl-tag change">تغيير</span><span>🔢 مربعات «عدد المحاولات» و«مرات الإرسال» فوق الجدول بتكتب في نفس فلتر العمود — اختيار من المربع بيبان في قمع العمود والعكس.</span></li>
+          <li class="cl-item"><span class="cl-tag fix">إصلاح</span><span>⏳ قبل أول تحميل الجدول بيقول «جاري تحميل القايمة» والعدّاد «—»، ولو أول تحميل فشل بيقول «تعذّر» — مش «مفيش شحنات».</span></li>
+          <li class="cl-item"><span class="cl-tag change">تغيير</span><span>⚠️ عرض الأعمدة اللي كان محفوظ بيرجع للافتراضي مرة واحدة (المحرّك ليه مفتاح حفظ بتاعه).</span></li>
+        </ul>
+      </div>
+      <div class="cl-version-block">
+        <div class="cl-version-row">
+          <span class="cl-ver-badge old">v1.46.0</span>
           <span class="cl-ver-date">15-10-2026</span>
         </div>
         <ul class="cl-items">
@@ -331,7 +236,7 @@ th.flt-on .th-flt{background:var(--accent-light);border-color:var(--accent-borde
           <ul>
             <li>§CONFIG — <code>ECO_WORKERS.deliveryFollowUp</code> (<code>shared/hub-config.js</code>) · الجلسة والسر من الـ shell.</li>
             <li>§MESSAGE — <code>FU_TPL_POSTPONED</code> · <code>FU_TPL_ATTEMPT</code> (ثوابت سهلة التعديل) · <code>fuBuildMessage</code> · <code>fuMaskName</code> · <code>fuNormPhone</code> · <code>fuWaUrl</code>.</li>
-            <li>§TABLE — <code>FU_COLS</code> · فلاتر رأس العمود (<code>fuOpenPop</code>) · ترتيب 3 حالات · عرض الأعمدة بالسحب (<code>dco_col_widths_v1_Bosta-Delivery-Follow-Up.html</code>) — نمط <code>Bosta-Webhook-Status-Receiver.html</code>.</li>
+            <li>§TABLE — <code>FU_TBL</code> → <code>EcoTable</code> (<code>shared/table.js</code> · وضع client): الأعمدة والخلايا بس — الفلاتر والترتيب وعرض الأعمدة والطي جوّه المحرّك (⛔ مابيتعدّلش من هنا). مربعات المحاولات/الإرسال بتكتب في نفس الفلتر (<code>fuToggleChip</code> → <code>setFilter</code>).</li>
             <li>§COMPOSE — نافذة الإرسال · <code>record</code> بـ <code>items[]</code> لمجموعة التليفون الواحد · <code>get_sends</code> للسجل.</li>
             <li>§CACHE — بتكتب <code>dco_queue_followup</code> (نفس شكل <code>queue_summary</code>: <code>total · unsent · sent</code>) فالرئيسية بتاخد رقمها ببلاش.</li>
           </ul>
@@ -474,21 +379,8 @@ function fuParsePromise(s) {
   return { iso: `${m[3]}-${m[2]}-${m[1]}`, text: `${m[1]}/${m[2]}/${m[3]}` };
 }
 
-// ─── تواريخ (القاهرة · Intl من الـ shell) — بوسطة مش بتضمن صيغة ISO نضيفة لكل حقل ───
-function fuValidDate(v) {
-  if (!v) return null;
-  const d = new Date(v);
-  return isNaN(d.getTime()) ? null : d;
-}
-function fuCairoDayOf(iso) { const d = fuValidDate(iso); if (!d) return ''; const p = cairoParts(d); return p ? `${p.year}-${p.month}-${p.day}` : ''; }
+// ─── «النهارده» بتوقيت القاهرة (Intl من الـ shell) — لعلامة «فات» على موعد التسليم. فلتر التاريخ نفسه جوّه المحرّك. ───
 function fuTodayStr() { const p = cairoParts(new Date()); return p ? `${p.year}-${p.month}-${p.day}` : ''; }
-function fuAddDays(dateStr, n) {
-  const d = new Date(`${dateStr}T00:00:00Z`);
-  d.setUTCDate(d.getUTCDate() + n);
-  const pad = x => String(x).padStart(2, '0');
-  return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
-}
-function fuFmtD(v) { if (!v) return '—'; const p = String(v).split('-'); return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : v; }
 
 // ─── أسباب بوسطة المعروفة (كود ← عربي). أي سبب مش في القايمة بيتعرض حرفيًا. ───
 // ⚠️ نسخة من `REASON_AR_BY_EN` في Bosta-Webhook-Status-Receiver.html — تعديل هناك لازم ينزل هنا (درس R1).
@@ -525,31 +417,21 @@ let fuLastOkAt = 0;
 let fuMeta = { shopifyError: null, loadError: null, truncated: false, cap: 0, windowDays: 60, minAttempts: 1 };
 let fuGroupMap = new Map();      // trackingNumber → كل شحنات نفس التليفون (من القايمة الكاملة)
 
-const FU_MS_KEYS = ['state', 'reason', 'attempts', 'sends'];
-const FU_FL = { order: 'رقم الأوردر', customer: 'العميل', tracking: 'رقم التتبع', state: 'الحالة عند بوسطة',
-  reason: 'آخر سبب', attempts: 'عدد المحاولات', date: 'وقت آخر تحديث', sends: 'مرات الإرسال' };
-const FU_PRESETS = { today: 'اليوم', yesterday: 'أمس', last7: 'آخر 7 أيام', last30: 'آخر 30 يوم', thisMonth: 'الشهر الحالي', lastMonth: 'الشهر السابق' };
-
-function fuNewState() {
-  const ms = {}; FU_MS_KEYS.forEach(k => ms[k] = new Set());
-  return { ms, q: { order: '', customer: '', tracking: '' }, date: { preset: '', from: '', to: '' }, sort: { key: null, dir: null } };
-}
-const fuFilter = fuNewState();
-
 const fuSendsOf = (r) => r.sends?.count || 0;
 const fuSendsBucket = (r) => { const n = fuSendsOf(r); return n === 0 ? '0' : n === 1 ? '1' : '2+'; };
-const FU_VAL = {
-  state:    r => `${r.state} · ${r.stateDesc || '—'}`,
-  reason:   r => fuReasonOf(r),
-  attempts: r => r.attempts == null ? 'null' : String(r.attempts),
-  sends:    r => fuSendsBucket(r),
-};
-function fuLabelOf(k, v) {
-  if (k === 'attempts') return v === 'null' ? '— (بدون)' : fuAttemptLabel(v);
-  if (k === 'sends') return v === '0' ? 'لم يُرسل' : v === '1' ? 'مرة واحدة' : 'مرتين فأكتر';
-  if (k === 'reason' && v === '—') return '— (بدون سبب)';
-  return v;
+// قيم فلتر «عدد المحاولات» و«مرات الإرسال» — نفس القيم في رأس العمود وفي المربعات فوق الجدول (`fuRenderChipsBar`)
+const fuAttemptsVal = (r) => r.attempts == null ? '' : String(r.attempts);
+const FU_SENDS_LABELS = { '0': 'لم يُرسل', '1': 'مرة واحدة', '2+': 'مرتين فأكتر' };
+function fuAttemptLabel(k) {
+  if (k === '' || k == null) return '— بدون';
+  const n = Number(k);
+  if (n === 0) return '0 محاولات';
+  if (n === 1) return 'محاولة واحدة';
+  if (n === 2) return 'محاولتين';
+  return n <= 10 ? `${n} محاولات` : `${n} محاولة`;
 }
+const FU_ATT_LABELS = { '': fuAttemptLabel('') };
+for (let i = 0; i <= 99; i++) FU_ATT_LABELS[String(i)] = fuAttemptLabel(String(i));
 
 // 🔴 §CACHE-ROWS (طلب أحمد 25-10-2026): رد `get_followups` خام في `sessionStorage` (`ECO_CACHE_FOLLOWUP_ROWS`) —
 //    الفتح بيرسم منه لو أحدث من `ECO_CACHE_TTL_MS` (١٠ دقايق) بصفر نداء، والجلب بزرار «تحديث» بس.
@@ -561,8 +443,8 @@ function fuApply(d, atMs) {
              windowDays: d.windowDays || 60, minAttempts: d.minAttempts || 1 };
   fuLoaded = true;
   fuLastOkAt = atMs;
+  FU_TBL.emptyText = FU_EMPTY_TEXT;
   fuBuildGroups();
-  fuPruneFilters();
   fuRender();
   fuSetLastUpdated(false);
 }
@@ -591,20 +473,17 @@ async function fuLoad(useCache) {
     fuWriteCache();
     cacheSet(ECO_CACHE_FOLLOWUP_ROWS, d);
   } catch (e) {
-    // الفشل ≠ «مفيش شغل»: لو فيه قايمة قديمة بتفضل، ولو لأ بنقول تعذّر
+    // الفشل ≠ «مفيش شغل»: لو فيه قايمة قديمة بتفضل، ولو لأ بنقول تعذّر (والعدّاد «—» مش 0)
     fuMeta.loadError = e.message;
     fuRenderBanners();
-    if (!fuLoaded) fuEl('fuBody').innerHTML = `<tr><td colspan="${FU_COLS.length}" class="empty">تعذّر تحميل القايمة — اضغط «تحديث».</td></tr>`;
+    if (!fuLoaded) { FU_TBL.emptyText = 'تعذّر تحميل القايمة — اضغط «تحديث».'; fuTable.reset(); }
     fuSetLastUpdated(true);
   } finally {
     fuLoading = false;
     fuSetRefreshing(false);
   }
 }
-function fuSetRefreshing(on) {
-  ecoFreshUnitLoading('fuFresh', on);
-  document.querySelectorAll('.bg-spin').forEach(el => el.classList.toggle('on', on));
-}
+function fuSetRefreshing(on) { ecoFreshUnitLoading('fuFresh', on); }
 // الوحدة بتتحدّث بآخر نجاح (`fuLastOkAt`) — فشل التحديث بيبان في البانر (`fuRenderBanners`) والرقم القديم بيفضل بعمره الحقيقي.
 function fuSetLastUpdated() { ecoFreshUnitSet('fuFresh', fuLastOkAt ? new Date(fuLastOkAt) : null); }
 
@@ -625,251 +504,108 @@ function fuBuildGroups() {
 }
 const fuGroupRows = (r) => fuGroupMap.get(r.trackingNumber) || [r];
 
-// ══════════════════════════════════════════════════════
-// §FILTERS — البنود بتتبني من القايمة الكاملة (مش المفلترة)
-// ══════════════════════════════════════════════════════
-function fuValsOf(k, r) { return [FU_VAL[k](r)]; }
-function fuItemsFor(k) {
-  const m = new Map();
-  fuRows.forEach(r => fuValsOf(k, r).forEach(v => m.set(v, (m.get(v) || 0) + 1)));
-  const a = [...m.entries()].map(([v, c]) => ({ v, c, label: fuLabelOf(k, v) }));
-  const num = x => x === 'null' ? Infinity : Number(x);
-  if (k === 'attempts') a.sort((x, y) => num(x.v) - num(y.v));
-  else if (k === 'state') a.sort((x, y) => Number(x.v.split(' · ')[0]) - Number(y.v.split(' · ')[0]));
-  else if (k === 'sends') a.sort((x, y) => ['0', '1', '2+'].indexOf(x.v) - ['0', '1', '2+'].indexOf(y.v));
-  else a.sort((x, y) => x.label.localeCompare(y.label, 'ar'));
-  return a;
-}
-// الاختيار القديم بيتشال لو قيمته اختفت — فلتر على قيمة مختفية = جدول فاضي بلا سبب ظاهر
-function fuPruneFilters() {
-  FU_MS_KEYS.forEach(k => {
-    const have = new Set(fuItemsFor(k).map(i => i.v));
-    [...fuFilter.ms[k]].forEach(v => { if (!have.has(v)) fuFilter.ms[k].delete(v); });
-  });
-}
-
-function fuPass(r) {
-  const s = fuFilter;
-  for (const k of FU_MS_KEYS) { const set = s.ms[k]; if (set.size && !fuValsOf(k, r).some(v => set.has(v))) return false; }
-  const o = s.q.order.trim().replace(/^#/, '').toLowerCase();
-  if (o && !String(r.order || '').toLowerCase().replace(/^#/, '').includes(o)) return false;
-  const tn = s.q.tracking.trim().toLowerCase();
-  if (tn && !String(r.trackingNumber || '').toLowerCase().includes(tn)) return false;
-  const cq = s.q.customer.trim().toLowerCase();
-  if (cq) {
-    const hay = [r.customer?.fullName, r.customer?.firstName, ...fuPhones(r).flatMap(p => [p, fuLocalPhone(p)])].filter(Boolean).join(' ').toLowerCase();
-    if (!hay.includes(cq.replace(/\s+/g, ' '))) return false;
-  }
-  if (s.date.from || s.date.to) {
-    const d = fuCairoDayOf(r.lastEventAt);
-    if (!d) return false;
-    if (s.date.from && d < s.date.from) return false;
-    if (s.date.to && d > s.date.to) return false;
-  }
-  return true;
-}
-function fuActiveCount(k) {
-  const s = fuFilter;
-  if (FU_MS_KEYS.includes(k)) return s.ms[k].size;
-  if (k === 'order' || k === 'customer' || k === 'tracking') return s.q[k].trim() ? 1 : 0;
-  if (k === 'date') return (s.date.from || s.date.to) ? 1 : 0;
-  return 0;
-}
-// ⚠️ باج المعيار القاتل: !!value مش !== null (data-table-standard.md §3)
-function fuAnyFilterActive() {
-  const s = fuFilter;
-  return FU_MS_KEYS.some(k => s.ms[k].size > 0) || !!s.q.order.trim() || !!s.q.customer.trim() || !!s.q.tracking.trim() || !!s.date.from || !!s.date.to;
-}
-function fuResetDate() { fuFilter.date = { preset: '', from: '', to: '' }; }
-function fuClearAll() {
-  const s = fuFilter;
-  FU_MS_KEYS.forEach(k => s.ms[k].clear());
-  s.q = { order: '', customer: '', tracking: '' }; fuResetDate();
-  fuClosePop(); fuRender();
-}
-
-// مربعات (عدد المحاولات · مرات الإرسال) — بتكتب في نفس فلاتر الأعمدة، والعدّ من القايمة الكاملة مش المفلترة
-function fuAttemptClass(v) { const n = Number(v); return Number.isFinite(n) ? 'att-' + Math.min(n, 3) : 'att-0'; }
-function fuAttemptLabel(k) {
-  if (k === 'null') return '— بدون';
-  const n = Number(k);
-  if (n === 0) return '0 محاولات';
-  if (n === 1) return 'محاولة واحدة';
-  if (n === 2) return 'محاولتين';
-  return n <= 10 ? `${n} محاولات` : `${n} محاولة`;
-}
+// مربعات (عدد المحاولات · مرات الإرسال) فوق الجدول — بتكتب في **نفس** فلتر العمود (`fuTable.setFilter`)،
+// مش حالة تانية جنبه. والعدّ من القايمة الكاملة مش المفلترة.
+function fuAttemptClass(v) { const n = Number(v); return v !== '' && Number.isFinite(n) ? 'att-' + Math.min(n, 3) : 'att-0'; }
 function fuRenderChipsBar() {
   const box = fuEl('fuChipsBar');
   if (!fuRows.length) { box.style.display = 'none'; return; }
   const att = new Map(), snd = new Map();
-  fuRows.forEach(r => { const a = FU_VAL.attempts(r), s = FU_VAL.sends(r); att.set(a, (att.get(a) || 0) + 1); snd.set(s, (snd.get(s) || 0) + 1); });
-  const aKeys = [...att.keys()].sort((a, b) => (a === 'null') - (b === 'null') || Number(b) - Number(a));   // تنازلي: 3 ← 2 ← 1 (RTL = من اليمين)
+  fuRows.forEach(r => { const a = fuAttemptsVal(r), s = fuSendsBucket(r); att.set(a, (att.get(a) || 0) + 1); snd.set(s, (snd.get(s) || 0) + 1); });
+  const aKeys = [...att.keys()].sort((a, b) => (a === '') - (b === '') || Number(b) - Number(a));   // تنازلي: 3 ← 2 ← 1 (RTL = من اليمين)
   const sKeys = ['0', '1', '2+'].filter(k => snd.has(k));
   const sCls = { '0': 'att-1', '1': 'att-0', '2+': 'att-0' };   // «لم يُرسل» كهرماني (شغل لسه) · اتبعت أخضر
+  const aSel = new Set(fuTable.getFilter('attempts')), sSel = new Set(fuTable.getFilter('sends'));
   box.style.display = '';
   box.innerHTML = `<span class="att-chips-label">عدد المحاولات:</span>` + aKeys.map(k => {
-    const on = fuFilter.ms.attempts.has(k);
-    return `<button type="button" class="att-chip ${k === 'null' ? 'att-null' : fuAttemptClass(k)} ${on ? 'on' : ''}" data-att="${esc(k)}" aria-pressed="${on}"><span>${fuAttemptLabel(k)}</span><span class="att-chip-n">${att.get(k)}</span></button>`;
+    const on = aSel.has(k);
+    return `<button type="button" class="att-chip ${k === '' ? 'att-null' : fuAttemptClass(k)} ${on ? 'on' : ''}" data-att="${esc(k)}" aria-pressed="${on}"><span>${esc(fuAttemptLabel(k))}</span><span class="att-chip-n">${att.get(k)}</span></button>`;
   }).join('') + `<span class="att-chips-sep" aria-hidden="true"></span><span class="att-chips-label">مرات الإرسال:</span>` + sKeys.map(k => {
-    const on = fuFilter.ms.sends.has(k);
-    return `<button type="button" class="att-chip ${sCls[k]} ${on ? 'on' : ''}" data-snd="${esc(k)}" aria-pressed="${on}"><span>${fuLabelOf('sends', k)}</span><span class="att-chip-n">${snd.get(k)}</span></button>`;
+    const on = sSel.has(k);
+    return `<button type="button" class="att-chip ${sCls[k]} ${on ? 'on' : ''}" data-snd="${esc(k)}" aria-pressed="${on}"><span>${esc(FU_SENDS_LABELS[k])}</span><span class="att-chip-n">${snd.get(k)}</span></button>`;
   }).join('');
 }
-
-// ══════════════════════════════════════════════════════
-// §TABLE — أعمدة + رأس + صف
-// ══════════════════════════════════════════════════════
-const FU_FUNNEL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M3 4h18l-7 8.5V19l-4 2v-8.5z"/></svg>';
-// 🔴 `k` هو مفتاح الترتيب (`FU_SORTV`) ومفتاح عرض العمود المحفوظ — ارفع `_v2` في `FU_LS_COLS` لو الأعمدة اتغيّرت.
-const FU_COLS = [
-  { k: 'order',    l: 'الأوردر',               flt: 'order' },
-  { k: 'customer', l: 'العميل',                flt: 'customer' },
-  { k: 'tracking', l: 'رقم التتبع',            flt: 'tracking' },
-  { k: 'state',    l: 'الحالة عند بوسطة',      flt: 'state' },
-  { k: 'reason',   l: 'آخر سبب',               flt: 'reason' },
-  { k: 'promise',  l: 'موعد التسليم المتوقع' },
-  { k: 'attempts', l: 'عدد المحاولات',         flt: 'attempts' },
-  { k: 'time',     l: 'وقت آخر تحديث',         flt: 'date' },
-  { k: 'sends',    l: 'مرات الإرسال',          flt: 'sends' },
-  { k: 'evlog',    l: 'سجل التحديثات',         nosort: true },
-  { k: 'act',      l: 'إجراء',                 nosort: true },
-];
-function fuBuildThead() {
-  return '<tr>' + FU_COLS.map(c => `<th data-col="${c.k}" ${c.flt ? `data-fk="${c.flt}"` : ''}><div class="th-in">` +
-    (c.nosort ? `<span>${c.l}</span>` : `<span class="th-label" data-sort="${c.k}">${c.l}<span class="sort-icon"></span></span>`) +
-    (c.flt ? `<button type="button" class="th-flt" data-flt="${c.flt}" aria-label="فلتر ${esc(c.l)}">${FU_FUNNEL}<b class="th-cnt"></b></button>` : '') +
-    `</div><span class="col-rz" data-rz="${c.k}"></span></th>`).join('') + '</tr>';
-}
-function fuBuildPanelHtml() {
-  return `
-  <div class="unified-section">
-    <div class="tbl-bar" data-tblbar>
-      <div class="tbl-bar-right">
-        <span class="tbl-toggle open" id="fuToggleIcon">▲</span>
-        <div class="results-wrap">
-          <span class="results-label">النتائج:</span>
-          <span class="results-count" id="fuCount">—</span>
-          <span class="bg-spin" aria-label="جاري التحديث">⟳</span>
-        </div>
-      </div>
-      <div class="tbl-bar-left"><button type="button" class="clear-btn inactive" data-clearall>✕ مسح كل الفلاتر</button></div>
-    </div>
-    <div class="chips-zone pad" id="fuChips"></div>
-    <div class="tbl-body-wrap" id="fuBodyWrap">
-      <div><div class="tbl-scroll">
-        <table class="data-table auto measuring" id="fuTbl">
-          <colgroup id="fuCg">${FU_COLS.map(c => `<col data-c="${c.k}">`).join('')}</colgroup>
-          <thead>${fuBuildThead()}</thead>
-          <tbody id="fuBody"><tr><td colspan="${FU_COLS.length}" class="empty">⏳ جاري تحميل القايمة...</td></tr></tbody>
-        </table>
-      </div></div>
-    </div>
-  </div>`;
+function fuToggleChip(key, v) {
+  const sel = new Set(fuTable.getFilter(key));
+  sel.has(v) ? sel.delete(v) : sel.add(v);
+  fuTable.setFilter(key, [...sel]);          // `onFilterChange` بيعيد رسم المربعات
 }
 
+// ══════════════════════════════════════════════════════
+// §TABLE — محرّك `EcoTable` (shared/table.js · html-builder v10.5.0+ · Standards #60)
+// ══════════════════════════════════════════════════════
+// ⛔ المحرّك مابيتعدّلش من هنا — الفلاتر · الترتيب · الـ chips · عرض الأعمدة · الطي كلهم جوّاه. الصفحة بتكتب الأعمدة بس.
+// 🔴 وضع client: كل الصفوف محمّلة من `get_followups` (سقف الـ Worker معلن في البانر لو اتقصّت).
 const fuBostaUrl = (tn) => `https://business.bosta.co/orders/${encodeURIComponent(tn)}`;
-function fuRowHtml(r) {
-  const c = r.customer;
-  const grp = fuGroupRows(r);
-  const phone = fuPhones(r)[0];
-  // الأوردر
+function fuOrderCell(r) {
   const orderTxt = r.orderId ? `<a class="order-link" href="${esc(shopifyOrderUrl(r.orderId))}" target="_blank" rel="noopener">${esc(fuOrderTag(r.order))}</a>` : `<b>${esc(fuOrderTag(r.order))}</b>`;
   const ob = [];
   if (fuIsS2(r)) ob.push('<span class="fu-badge">استبدال/استرجاع (S2)</span>');
   if (r.cancelled) ob.push('<span class="fu-badge red">ملغي على شوبيفاي</span>');
   if (!r.hasOrder) ob.push('<span class="fu-badge red">مالوش أوردر على شوبيفاي</span>');
-  // العميل
-  let cust;
-  if (!c) cust = '<span class="fu-sub">— بيانات العميل غايبة —</span>';
-  else {
-    cust = `<span class="fu-name">${esc(c.fullName || '—')}</span>` +
-      (phone ? `<span class="fu-phone">${esc(fuLocalPhone(phone))}</span>` : '<span class="fu-badge red">🚫 بلا موبايل صالح</span>');
-    if (grp.length > 1) cust += `<span class="fu-badge amber">${grp.length} شحنات لنفس العميل</span>`;
-  }
-  // الميعاد
+  return orderTxt + (ob.length ? '<br>' + ob.join(' ') : '');
+}
+function fuCustCell(r) {
+  const c = r.customer, grp = fuGroupRows(r), phone = fuPhones(r)[0];
+  if (!c) return '<span class="fu-sub">— بيانات العميل غايبة —</span>';
+  let cust = `<span class="fu-name">${esc(c.fullName || '—')}</span>` +
+    (phone ? `<span class="fu-phone">${esc(fuLocalPhone(phone))}</span>` : '<span class="fu-badge red">🚫 بلا موبايل صالح</span>');
+  if (grp.length > 1) cust += `<span class="fu-badge amber">${grp.length} شحنات لنفس العميل</span>`;
+  return cust;
+}
+function fuPromiseCell(r) {
   const prom = fuParsePromise(r.promiseDate), today = fuTodayStr();
-  const promTxt = prom ? (today && prom.iso < today ? `<span class="fu-late">${esc(prom.text)}</span><span class="fu-sub">فات</span>` : esc(prom.text)) : '—';
-  // الإرسال
+  return prom ? (today && prom.iso < today ? `<span class="fu-late">${esc(prom.text)}</span><span class="fu-sub">فات</span>` : esc(prom.text)) : '—';
+}
+function fuSendsCell(r) {
   const n = fuSendsOf(r);
-  const sendsCell = n === 0
+  return n === 0
     ? '—'
     : `<span class="fu-badge green">${n === 1 ? 'مرة واحدة' : n === 2 ? 'مرتين' : n + ' مرات'}</span>` +
       `<span class="fu-sub">آخر: ${esc(r.sends.lastBy || '—')}</span><span class="fu-sub">${esc(formatDateTime(r.sends.lastAt))}</span>`;
-  const canSend = !!c && !!phone;
-  const sendBtn = canSend
-    ? `<button type="button" class="fu-send-btn" data-act="send" data-tn="${esc(r.trackingNumber)}">📲 إرسال</button>`
+}
+function fuActCell(r) {
+  const c = r.customer, phone = fuPhones(r)[0], n = fuSendsOf(r);
+  const sendBtn = c && phone
+    ? '<button type="button" class="fu-send-btn" data-et-act="send">📲 إرسال</button>'
     : `<button type="button" class="fu-send-btn" disabled title="${c ? 'مفيش موبايل صالح — اتصل من بوسطة أو شوبيفاي' : 'بيانات العميل غايبة'}">🚫 ${c ? 'بلا موبايل' : 'بلا بيانات'}</button>`;
-  const histBtn = `<button type="button" class="hist-btn" data-act="hist" data-tn="${esc(r.trackingNumber)}" ${n ? '' : 'disabled'}>🕘 السجل${n ? ` · ${n}` : ''}</button>`;
-  return `
-    <tr data-tn="${esc(r.trackingNumber)}">
-      <td>${orderTxt}${ob.length ? '<br>' + ob.join(' ') : ''}</td>
-      <td>${cust}</td>
-      <td class="col-num"><a href="${esc(fuBostaUrl(r.trackingNumber))}" target="_blank" rel="noopener" class="tracking-link">${esc(r.trackingNumber)}</a></td>
-      <td><span class="state-code">${esc(r.state ?? '—')}</span> ${esc(r.stateDesc || '—')}</td>
-      <td>${esc(fuReasonOf(r))}</td>
-      <td>${promTxt}</td>
-      <td>${r.attempts == null ? '—' : `<span class="att-chip static ${fuAttemptClass(r.attempts)}">${esc(r.attempts)}</span>`}</td>
-      <td>${esc(formatDateTime(r.lastEventAt))}</td>
-      <td>${sendsCell}</td>
-      <td><button type="button" class="hist-btn" data-act="evlog" data-tn="${esc(r.trackingNumber)}">🕘 عرض السجل</button></td>
-      <td><div class="fu-row-btns">${sendBtn}${histBtn}</div></td>
-    </tr>`;
+  const histBtn = `<button type="button" class="hist-btn" data-et-act="hist" ${n ? '' : 'disabled'}>🕘 السجل${n ? ` · ${n}` : ''}</button>`;
+  return `<div class="fu-row-btns">${sendBtn}${histBtn}</div>`;
 }
 
-// ─── chips — سطر لكل فلتر، اسم الفلتر مرة واحدة (data-table-standard.md §6) ───
-function fuChipRow(label, chips) { return `<div class="ms-chips-row"><span class="chips-label">${label}:</span>${chips.join('')}</div>`; }
-const fuChip = (t, rm) => `<span class="ms-chip">${esc(t)}<button type="button" data-rm="${esc(rm)}">✕</button></span>`;
-function fuRenderFilterChips() {
-  const z = fuEl('fuChips'); if (!z) return;
-  const s = fuFilter, rows = [];
-  ['order', 'customer', 'tracking'].forEach(k => { if (s.q[k].trim()) rows.push(fuChipRow(FU_FL[k], [fuChip(s.q[k].trim(), `q:${k}:`)])); });
-  FU_MS_KEYS.forEach(k => { if (s.ms[k].size) rows.push(fuChipRow(FU_FL[k], [...s.ms[k]].map(v => fuChip(fuLabelOf(k, v), `ms:${k}:${v}`)))); });
-  if (s.date.from || s.date.to) rows.push(fuChipRow(FU_FL.date, [fuChip(s.date.preset ? FU_PRESETS[s.date.preset] : `من 📅 ${fuFmtD(s.date.from)} إلى 📅 ${fuFmtD(s.date.to)}`, 'date::')]));
-  z.innerHTML = rows.join('');
-}
-function fuUpdateStates() {
-  const root = fuEl('fuTableRoot'); if (!root) return;
-  const s = fuFilter, on = fuAnyFilterActive();
-  root.querySelectorAll('[data-clearall]').forEach(b => b.classList.toggle('inactive', !on));
-  root.querySelectorAll('th[data-fk]').forEach(th => {
-    const n = fuActiveCount(th.dataset.fk);
-    th.classList.toggle('flt-on', n > 0);
-    const c = th.querySelector('.th-cnt'); if (c) c.textContent = n > 1 ? n : (n ? '●' : '');
-  });
-  root.querySelectorAll('th[data-col]').forEach(th => {
-    const act = s.sort.key === th.dataset.col;
-    th.classList.toggle('sorted', act);
-    const si = th.querySelector('.sort-icon');
-    if (si) { si.textContent = act ? (s.sort.dir === 'asc' ? '▲' : '▼') : ''; si.classList.toggle('active', act); }
-  });
-}
-
-// ─── §TABLE::sort — 3 حالات، مستقل عن الفلاتر (data-table-standard.md §8) ───
-const FU_SORTV = {
-  order: r => r.order, customer: r => r.customer?.fullName || null, tracking: r => r.trackingNumber,
-  state: r => Number(r.state), reason: r => { const x = fuReasonOf(r); return x === '—' ? '' : x; },
-  promise: r => fuParsePromise(r.promiseDate)?.iso || null, attempts: r => r.attempts,
-  time: r => { const d = fuValidDate(r.lastEventAt); return d ? d.getTime() : null; },
-  sends: r => fuSendsOf(r),
+const FU_EMPTY_TEXT = 'مفيش شحنات تحت التوصيل عليها محاولة توصيل دلوقتي ✅';
+// ⚠️ `emptyText` بيتقري وقت الرسم: «⏳ جاري التحميل» قبل أول رد، و«تعذّر» لو أول تحميل فشل — مش «مفيش شحنات».
+const FU_TBL = {
+  mount: '#fuTableRoot', id: 'followups', rowKey: r => r.trackingNumber,
+  emptyText: '⏳ جاري تحميل القايمة...',
+  columns: [
+    { key: 'order',    label: 'الأوردر',              type: 'text', digits: true, value: r => fuOrderTag(r.order), html: fuOrderCell },
+    { key: 'customer', label: 'العميل',               type: 'text', filterLabel: 'العميل (الاسم أو التليفون)',
+      value: r => [r.customer?.fullName, r.customer?.firstName, ...fuPhones(r).flatMap(p => [p, fuLocalPhone(p)])].filter(Boolean).join(' '),
+      sortValue: r => r.customer?.fullName || null, html: fuCustCell },
+    { key: 'tracking', label: 'رقم التتبع',           type: 'text', value: r => r.trackingNumber, cls: 'col-num',
+      html: r => `<a href="${esc(fuBostaUrl(r.trackingNumber))}" target="_blank" rel="noopener" class="tracking-link">${esc(r.trackingNumber)}</a>` },
+    { key: 'state',    label: 'الحالة عند بوسطة',     type: 'list', value: r => `${r.state} · ${r.stateDesc || '—'}`, sortValue: r => Number(r.state),
+      html: r => `<span class="state-code">${esc(r.state ?? '—')}</span> ${esc(r.stateDesc || '—')}` },
+    { key: 'reason',   label: 'آخر سبب',              type: 'list', value: r => fuReasonOf(r), labels: { '—': '— (بدون سبب)' },
+      sortValue: r => { const x = fuReasonOf(r); return x === '—' ? null : x; }, html: r => esc(fuReasonOf(r)) },
+    { key: 'promise',  label: 'موعد التسليم المتوقع', sortValue: r => fuParsePromise(r.promiseDate)?.iso || null, html: fuPromiseCell },
+    { key: 'attempts', label: 'عدد المحاولات',        type: 'list', value: fuAttemptsVal, labels: FU_ATT_LABELS, sortValue: r => r.attempts,
+      html: r => r.attempts == null ? '—' : `<span class="att-chip static ${fuAttemptClass(fuAttemptsVal(r))}">${esc(r.attempts)}</span>` },
+    { key: 'time',     label: 'وقت آخر تحديث',        type: 'datetime', value: r => r.lastEventAt, html: r => esc(formatDateTime(r.lastEventAt)) },
+    { key: 'sends',    label: 'مرات الإرسال',         type: 'list', value: fuSendsBucket, labels: FU_SENDS_LABELS, sortValue: fuSendsOf, html: fuSendsCell },
+    { key: 'evlog',    label: 'سجل التحديثات',        html: () => '<button type="button" class="hist-btn" data-et-act="evlog">🕘 عرض السجل</button>' },
+    { key: 'act',      label: 'إجراء',                html: fuActCell },
+  ],
+  onAction: (name, r) => {
+    if (!r) return;
+    if (name === 'send') fuOpenCompose(r.trackingNumber);
+    else if (name === 'hist') fuOpenHistory(r.trackingNumber);
+    else if (name === 'evlog') fuOpenEvents(r.trackingNumber);
+  },
+  onFilterChange: () => fuRenderChipsBar(),
 };
-function fuToggleSort(k) {
-  const s = fuFilter;
-  if (s.sort.key !== k) s.sort = { key: k, dir: 'asc' };
-  else if (s.sort.dir === 'asc') s.sort.dir = 'desc';
-  else s.sort = { key: null, dir: null };
-  fuRender();
-}
-function fuSortRows(rows) {
-  const s = fuFilter;
-  if (!s.sort.key) return rows;
-  const g = FU_SORTV[s.sort.key], d = s.sort.dir === 'asc' ? 1 : -1;
-  return [...rows].sort((a, b) => {
-    const x = g(a), y = g(b);
-    if (x == null && y == null) return 0;
-    if (x == null) return 1; if (y == null) return -1;   // الفاضي دايمًا في الآخر
-    return (typeof x === 'string' ? String(x).localeCompare(String(y), 'ar', { numeric: true }) : x - y) * d;
-  });
-}
+const fuTable = EcoTable(FU_TBL);
 
 // ══════════════════════════════════════════════════════
 // §RENDER
@@ -891,208 +627,13 @@ function fuRenderBanners() {
   fuEl('fuBanners').innerHTML = out.join('');
 }
 
+// `setRows` بيمسح كاش الخلايا ويشيل أي اختيار فلتر قيمته اختفت من القايمة (نفس `fuPruneFilters` القديمة).
 function fuRender() {
   fuRenderBanners();
   if (!fuLoaded) return;
-  fuHideTip();
-  const f = fuRows.filter(fuPass);
-  const sorted = fuSortRows(f);
-  fuEl('fuCount').textContent = f.length.toLocaleString('en-US');
-  // «مفيش نتيجة للفلتر» ≠ «القايمة فاضية»
-  fuEl('fuBody').innerHTML = sorted.length ? sorted.map(fuRowHtml).join('')
-    : `<tr><td colspan="${FU_COLS.length}" class="empty">${fuRows.length ? 'مفيش نتيجة للفلتر — امسح الفلتر أو غيّره.' : 'مفيش شحنات تحت التوصيل عليها محاولة توصيل دلوقتي ✅'}</td></tr>`;
-  fuRenderChipsBar(); fuRenderFilterChips(); fuUpdateStates();
-  fuEnsureWidths();
+  fuTable.setRows(fuRows);
+  fuRenderChipsBar();
 }
-
-// ══════════════════════════════════════════════════════
-// §TABLE::colWidths — التحكم اللايف في عرض الأعمدة (v8.2.0 · Standards #51)
-// ══════════════════════════════════════════════════════
-// بيتحفظ في localStorage (تفضيل شاشة مش هوية، مايتمسحش مع الخروج). مفيش زرار إعادة ضبط.
-const FU_LS_COLS = 'dco_col_widths_v2_Bosta-Delivery-Follow-Up.html';   // ارفع _v2 → _v3 لو الأعمدة اتغيّرت
-const FU_MIN_W = 64, FU_MAX_W = 700, FU_INIT_CAP = 260;
-const fuW = {}; let fuWReady = false, fuDrag = null, fuWBadge = null;
-const fuTbl = () => fuEl('fuTbl');
-function fuSaveW() { try { localStorage.setItem(FU_LS_COLS, JSON.stringify(fuW)); } catch (e) {} }
-function fuLoadW() {
-  try { const s = JSON.parse(localStorage.getItem(FU_LS_COLS) || 'null'); return s && FU_COLS.every(c => s[c.k] >= FU_MIN_W) ? s : null; } catch (e) { return null; }
-}
-function fuApplyW() {
-  const t = fuTbl(); if (!t) return;
-  const sum = FU_COLS.reduce((a, c) => a + (fuW[c.k] || 0), 0);
-  t.querySelectorAll('colgroup col').forEach(col => { col.style.width = fuW[col.dataset.c] + 'px'; });
-  t.style.width = sum + 'px';
-}
-function fuFreezeW() { const t = fuTbl(); t.classList.remove('auto', 'measuring'); fuApplyW(); fuWReady = true; }
-// بيتنادى من fuRender: بيقيس على الجدول لما يبقى فيه صفوف حقيقية ومعروض (الجدول المطوي عرضه صفر)
-function fuEnsureWidths() {
-  if (fuWReady) return;
-  const saved = fuLoadW();
-  if (saved) { Object.assign(fuW, saved); fuFreezeW(); return; }
-  const t = fuTbl();
-  if (!t || !t.offsetParent || !t.querySelector('tbody td:not(.empty)')) return;
-  t.classList.add('auto', 'measuring'); t.style.width = '';
-  t.querySelectorAll('colgroup col').forEach(c => { c.style.width = ''; });
-  let sum = 0;
-  t.querySelectorAll('thead th').forEach(th => {
-    const w = Math.min(FU_INIT_CAP, Math.max(FU_MIN_W, Math.round(th.getBoundingClientRect().width)));
-    fuW[th.dataset.col] = w; sum += w;
-  });
-  const avail = t.closest('.tbl-scroll').clientWidth;
-  // أول مرة: يملا عرض الكارت لو أصغر منه، ويتضغط ليه لو أكبر (12 عمود — سكرول أفقي من أول شاشة بيخبّي أعمدة الإرسال).
-  // ⚠️ الضغط بيحصل في القياس الأول بس؛ العرض اللي الموظف ظبطه بإيده بيفضل زي ما هو (ممكن يعدّي الشاشة = سكرول أفقي).
-  if (sum !== avail) { const f = avail / sum; FU_COLS.forEach(c => { fuW[c.k] = Math.max(FU_MIN_W, Math.floor(fuW[c.k] * f)); }); }
-  fuFreezeW();
-}
-function fuShowWBadge(w) {
-  if (!fuWBadge) { fuWBadge = document.createElement('div'); fuWBadge.className = 'w-badge'; document.body.appendChild(fuWBadge); }
-  fuWBadge.textContent = w + ' px';
-}
-function fuHideWBadge() { if (fuWBadge) fuWBadge.remove(); fuWBadge = null; }
-document.addEventListener('pointerdown', e => {
-  const h = e.target.closest && e.target.closest('[data-rz]'); if (!h) return;
-  if (e.button !== undefined && e.button !== 0) return;
-  if (!fuWReady) fuEnsureWidths(); if (!fuWReady) return;
-  e.preventDefault(); e.stopPropagation(); fuClosePop(); fuHideTip();
-  const k = h.dataset.rz, t = h.closest('table');
-  fuDrag = { k, x: e.clientX, w: fuW[k], sign: getComputedStyle(t).direction === 'rtl' ? -1 : 1, h };   // RTL: السحب لليسار = توسيع
-  try { h.setPointerCapture(e.pointerId); } catch (_) {}
-  h.classList.add('active'); document.body.classList.add('col-resizing');
-  const c = t.querySelector(`colgroup col[data-c="${k}"]`); if (c) c.classList.add('hl');
-  fuShowWBadge(fuW[k]);
-});
-document.addEventListener('pointermove', e => {
-  if (!fuDrag) return;
-  fuW[fuDrag.k] = Math.max(FU_MIN_W, Math.min(FU_MAX_W, Math.round(fuDrag.w + fuDrag.sign * (e.clientX - fuDrag.x))));
-  fuApplyW(); fuShowWBadge(fuW[fuDrag.k]);
-});
-function fuEndDrag() {
-  if (!fuDrag) return;
-  fuDrag.h.classList.remove('active'); document.body.classList.remove('col-resizing');
-  document.querySelectorAll('colgroup col.hl').forEach(c => c.classList.remove('hl'));
-  fuDrag = null; fuHideWBadge(); fuSaveW();
-}
-document.addEventListener('pointerup', fuEndDrag);
-document.addEventListener('pointercancel', fuEndDrag);
-// دبل كليك على المقبض = ضبط تلقائي على أطول محتوى (بيقيس المحتوى بـ Range مش الخلية — الخلية بتدّي العرض الحالي)
-function fuFitCol(k, t) {
-  const i = FU_COLS.findIndex(c => c.k === k); if (i < 0) return;
-  t.classList.add('measuring');
-  let w = t.querySelectorAll('thead th')[i].querySelector('.th-in').getBoundingClientRect().width + 16;
-  t.querySelectorAll('tbody tr').forEach(tr => {
-    const td = tr.children[i]; if (!td || td.classList.contains('empty')) return;
-    const rg = document.createRange(); rg.selectNodeContents(td);
-    w = Math.max(w, rg.getBoundingClientRect().width + 16);
-  });
-  t.classList.remove('measuring');
-  fuW[k] = Math.max(FU_MIN_W, Math.min(FU_MAX_W, Math.ceil(w))); fuApplyW(); fuSaveW();
-}
-document.addEventListener('dblclick', e => { const h = e.target.closest && e.target.closest('[data-rz]'); if (h && fuWReady) fuFitCol(h.dataset.rz, h.closest('table')); });
-
-// ══════════════════════════════════════════════════════
-// §TABLE::filterPop — القائمة العائمة (position:fixed على body، z 200)
-// ══════════════════════════════════════════════════════
-let fuPop = null, fuPopKey = null, fuPopAnchor = null, fuPopQ = '';
-function fuClosePop() { if (fuPop) fuPop.remove(); fuPop = null; fuPopKey = null; fuPopAnchor = null; fuPopQ = ''; }
-function fuOpenPop(k, anchor) {
-  fuHideTip();
-  if (fuPopKey === k && fuPopAnchor === anchor) { fuClosePop(); return; }
-  fuClosePop(); fuPopKey = k; fuPopAnchor = anchor;
-  fuPop = document.createElement('div'); fuPop.className = 'pop'; document.body.appendChild(fuPop);
-  fuBuildPop(); fuPlace();
-  const f = fuPop.querySelector('[data-autofocus]'); if (f) f.focus();
-}
-function fuPlace() {
-  if (!fuPop || !fuPopAnchor) return;
-  if (!document.contains(fuPopAnchor)) { fuClosePop(); return; }
-  const r = fuPopAnchor.getBoundingClientRect(), w = fuPop.offsetWidth, h = fuPop.offsetHeight;
-  const left = Math.max(8, Math.min(r.right - w, innerWidth - w - 8));
-  let top = r.bottom + 6; if (top + h > innerHeight - 8) top = Math.max(8, r.top - h - 6);
-  fuPop.style.left = left + 'px'; fuPop.style.top = top + 'px';
-}
-function fuListHtml(k) {
-  const q = fuPopQ.trim().toLowerCase(), sel = fuFilter.ms[k];
-  const its = fuItemsFor(k).filter(i => !q || i.label.toLowerCase().includes(q));
-  return its.map(i => `<div class="ms-item ${sel.has(i.v) ? 'on' : ''}" data-ms="${esc(i.v)}"><span class="cb"></span><span class="ms-lbl">${esc(i.label)}</span><span class="ms-cnt">${i.c}</span></div>`).join('')
-    || '<div class="empty" style="padding:14px">لا نتائج</div>';
-}
-function fuPresetsHtml(s) {
-  return `<div class="preset-list"><button type="button" class="clear-btn" data-act="dclear">✕ مسح الاختيار</button>` +
-    Object.keys(FU_PRESETS).map(p => `<button type="button" class="${s.date.preset === p ? 'on' : ''}" data-preset="${p}">${FU_PRESETS[p]}</button>`).join('') + '</div>';
-}
-function fuBuildPop() {
-  const k = fuPopKey, s = fuFilter; let h = '';
-  if (FU_MS_KEYS.includes(k)) {
-    h = `<div class="pop-hd">${FU_FL[k]}</div><div class="ms-ftr-top"><button type="button" class="clear-btn" data-act="clear">✕ مسح الاختيار</button><button type="button" class="lnk" data-act="all">تحديد الكل</button></div>` +
-      (fuItemsFor(k).length > 8 ? '<div class="pop-srch"><input class="inp" data-msq placeholder="بحث..." data-autofocus></div>' : '') + `<div class="ms-list">${fuListHtml(k)}</div>`;
-  } else if (k === 'order' || k === 'tracking' || k === 'customer') {
-    h = `<div class="pop-hd">${FU_FL[k]}</div><div class="pop-body"><div class="search-wrap"><input class="inp ${s.q[k] ? 'has-value' : ''}" data-q="${k}" value="${esc(s.q[k])}" data-autofocus><span class="search-icon">🔍</span></div><button type="button" class="clear-btn" data-act="qclear">✕ مسح الاختيار</button></div>`;
-  } else if (k === 'date') {
-    h = `<div class="pop-hd">${FU_FL.date}</div><div class="pop-body">${fuPresetsHtml(s)}<div class="rng"><div><label>من تاريخ</label><input type="date" class="inp" data-d="from" value="${s.date.from}" onclick="this.showPicker&&this.showPicker()"></div><div><label>إلى تاريخ</label><input type="date" class="inp" data-d="to" value="${s.date.to}" onclick="this.showPicker&&this.showPicker()"></div></div></div>`;
-  }
-  fuPop.innerHTML = h; fuPop.classList.toggle('wide', k === 'date' || k === 'reason' || k === 'state');
-}
-function fuRenderList() { const l = fuPop && fuPop.querySelector('.ms-list'); if (l) l.innerHTML = fuListHtml(fuPopKey); }
-function fuComputePresetRange(preset) {
-  const today = fuTodayStr();
-  switch (preset) {
-    case 'today':     return { from: today, to: today };
-    case 'yesterday': { const y = fuAddDays(today, -1); return { from: y, to: y }; }
-    case 'last7':     return { from: fuAddDays(today, -6), to: today };
-    case 'last30':    return { from: fuAddDays(today, -29), to: today };
-    case 'thisMonth': { const p = cairoParts(new Date()); return { from: `${p.year}-${p.month}-01`, to: today }; }
-    case 'lastMonth': {
-      const p = cairoParts(new Date());
-      const firstThis = new Date(Date.UTC(+p.year, +p.month - 1, 1));
-      const lastPrev = new Date(firstThis); lastPrev.setUTCDate(0);
-      const pad = n => String(n).padStart(2, '0');
-      return { from: `${lastPrev.getUTCFullYear()}-${pad(lastPrev.getUTCMonth() + 1)}-01`,
-               to:   `${lastPrev.getUTCFullYear()}-${pad(lastPrev.getUTCMonth() + 1)}-${pad(lastPrev.getUTCDate())}` };
-    }
-    default: return null;
-  }
-}
-function fuPopAction(t) {
-  const k = fuPopKey, s = fuFilter;
-  const it = t.closest('.ms-item');
-  if (it) { const set = s.ms[k], v = it.dataset.ms; set.has(v) ? set.delete(v) : set.add(v); fuRenderList(); fuRender(); return; }
-  const pr = t.closest('[data-preset]');
-  if (pr) { const r = fuComputePresetRange(pr.dataset.preset); if (r) { s.date = { preset: pr.dataset.preset, from: r.from, to: r.to }; } fuRender(); fuBuildPop(); fuPlace(); return; }
-  const a = t.closest('[data-act]'); if (!a) return;
-  const act = a.dataset.act;
-  if (act === 'clear') { s.ms[k].clear(); fuBuildPop(); fuRender(); }
-  else if (act === 'all') {
-    const q = fuPopQ.trim().toLowerCase();
-    fuItemsFor(k).filter(i => !q || i.label.toLowerCase().includes(q)).forEach(i => s.ms[k].add(i.v));
-    fuRenderList(); fuRender();
-  } else if (act === 'qclear') { s.q[k] = ''; fuBuildPop(); fuRender(); }
-  else if (act === 'dclear') { fuResetDate(); fuRender(); fuBuildPop(); }
-}
-
-// تولتيب بقيم الفلتر المحددة — مفيش حاجة محددة = مفيش تولتيب (§2.5)
-function fuTipText(k) {
-  if (!fuActiveCount(k)) return '';
-  const s = fuFilter;
-  if (FU_MS_KEYS.includes(k)) return [...s.ms[k]].map(v => fuLabelOf(k, v)).join('، ');
-  if (k === 'order' || k === 'tracking' || k === 'customer') return s.q[k].trim();
-  if (k === 'date') { const r = `من 📅 ${fuFmtD(s.date.from)} إلى 📅 ${fuFmtD(s.date.to)}`; return s.date.preset ? `${FU_PRESETS[s.date.preset]}: ${r}` : r; }
-  return '';
-}
-let fuTipEl = null;
-function fuHideTip() { if (fuTipEl) fuTipEl.remove(); fuTipEl = null; }
-function fuShowTip(btn) {
-  fuHideTip();
-  const text = fuTipText(btn.dataset.flt);
-  if (!text || fuPopAnchor === btn) return;
-  fuTipEl = document.createElement('div'); fuTipEl.className = 'tip'; fuTipEl.textContent = text; document.body.appendChild(fuTipEl);
-  const r = btn.getBoundingClientRect(), w = fuTipEl.offsetWidth, h = fuTipEl.offsetHeight;
-  fuTipEl.style.left = Math.max(8, Math.min(r.left + r.width / 2 - w / 2, innerWidth - w - 8)) + 'px';
-  let top = r.bottom + 6; if (top + h > innerHeight - 8) top = Math.max(8, r.top - h - 6);
-  fuTipEl.style.top = top + 'px';
-}
-document.addEventListener('mouseover', e => { const b = e.target.closest && e.target.closest('.th-flt'); if (b) fuShowTip(b); else if (fuTipEl) fuHideTip(); });
-document.addEventListener('mouseout', e => { if (!e.relatedTarget) fuHideTip(); });
-document.addEventListener('scroll', fuHideTip, true);
 
 // ══════════════════════════════════════════════════════
 // §COMPOSE — نافذة الإرسال + التسجيل (record)
@@ -1247,53 +788,20 @@ async function fuOpenEvents(tn) {
 // ══════════════════════════════════════════════════════
 // §EVENTS — تفويض أحداث (مفيش onclick بنص فيه بيانات عميل) + حارس Standards #32
 // ══════════════════════════════════════════════════════
+// ⚠️ أزرار الصف (إرسال · السجل · عرض السجل) بتعدّي على `onAction` بتاع المحرّك — هنا المربعات فوق الجدول بس.
 document.addEventListener('click', e => {
   const t = e.target;
   if (!document.contains(t)) return;                      // الهدف اتشال بسبب re-render → مفيش قرار قفل
-  const trg = t.closest('[data-flt]');
-  if (trg) { e.stopPropagation(); fuOpenPop(trg.dataset.flt, trg); return; }
-  if (fuPop && fuPop.contains(t)) { fuPopAction(t); return; }
-  if (fuPop) fuClosePop();
-  const act = t.closest('[data-act][data-tn]');
-  if (act && !act.disabled) { if (act.dataset.act === 'send') fuOpenCompose(act.dataset.tn); else if (act.dataset.act === 'hist') fuOpenHistory(act.dataset.tn); else if (act.dataset.act === 'evlog') fuOpenEvents(act.dataset.tn); return; }
-  const rm = t.closest('[data-rm]');
-  if (rm) {
-    const [type, key, ...rest] = rm.dataset.rm.split(':'), v = rest.join(':'), s = fuFilter;
-    if (type === 'ms') s.ms[key].delete(v);
-    else if (type === 'q') s.q[key] = '';
-    else if (type === 'date') fuResetDate();
-    fuRender(); return;
-  }
-  if (t.closest('[data-clearall]')) { e.stopPropagation(); if (fuAnyFilterActive()) fuClearAll(); return; }
-  const so = t.closest('[data-sort]'); if (so) { fuToggleSort(so.dataset.sort); return; }
-  const att = t.closest('[data-att]'); if (att) { const set = fuFilter.ms.attempts, v = att.dataset.att; set.has(v) ? set.delete(v) : set.add(v); fuRender(); return; }
-  const snd = t.closest('[data-snd]'); if (snd) { const set = fuFilter.ms.sends, v = snd.dataset.snd; set.has(v) ? set.delete(v) : set.add(v); fuRender(); return; }
-  if (t.closest('[data-tblbar]')) {
-    fuEl('fuBodyWrap').classList.toggle('collapsed');
-    fuEl('fuToggleIcon').classList.toggle('open');
-  }
+  const att = t.closest('[data-att]'); if (att) { fuToggleChip('attempts', att.dataset.att); return; }
+  const snd = t.closest('[data-snd]'); if (snd) { fuToggleChip('sends', snd.dataset.snd); return; }
 });
-document.addEventListener('input', e => {
-  const t = e.target; if (!fuPop || !fuPop.contains(t)) return;
-  const s = fuFilter;
-  if (t.dataset.q !== undefined) { s.q[t.dataset.q] = t.value; t.classList.toggle('has-value', !!t.value.trim()); fuRender(); }
-  else if (t.dataset.d) { s.date[t.dataset.d] = t.value; s.date.preset = ''; fuRender(); fuPop.querySelectorAll('[data-preset]').forEach(b => b.classList.remove('on')); }
-  else if (t.dataset.msq !== undefined) { fuPopQ = t.value; fuRenderList(); }
-});
-document.addEventListener('scroll', fuPlace, true);
-window.addEventListener('resize', fuPlace);
-// Enter داخل أي حقل في قائمة الفلتر = اقفل القائمة والفلتر يفضل (§2.4) — Escape يقفلها
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
-    fuClosePop(); fuCloseHistory();
+    EcoTable.closeAll(); fuCloseHistory();
     if (!fuSendBusy) fuCloseCompose();
     if (document.getElementById('settingsOverlay')?.classList.contains('open')) closeSettings();
     document.getElementById('aboutOverlay')?.classList.remove('open');
     document.getElementById('changelogOverlay')?.classList.remove('open');
-    return;
-  }
-  if (e.key === 'Enter' && fuPop && fuPop.contains(e.target) && e.target.matches('input[data-q],input[data-d]')) {
-    e.preventDefault(); e.target.blur(); fuClosePop();
   }
 });
 
@@ -1302,8 +810,6 @@ async function fuRefresh() { await fuLoad(false); }
 // ══════════════════════════════════════════════════════
 // §INIT
 // ══════════════════════════════════════════════════════
-fuEl('fuTableRoot').innerHTML = fuBuildPanelHtml();
-fuEnsureWidths();   // لو فيه عرض محفوظ بيتطبّق فورًا؛ غير كده بيتقاس عند أول عرض بيانات
 fuEl('headerMount').innerHTML = ecoHeader({
   icon:     '📲',
   title:    'متابعة التأجيلات',
