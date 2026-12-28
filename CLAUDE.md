@@ -79,6 +79,13 @@
 
 ## 🧱 تمريرة v2.39.0 — صفحات الهب على `ecommoda-html-builder` v10.7.0 (جولة الواجهات 28-12-2026)
 
+> **باقي صفحات الهب في نفس التمريرة (فروع `-e` و`-f` اتدمجوا هنا):**
+> - `Bosta-Delivery-Follow-Up`: الجدول على `EcoTable` (`client`, `id:'followups'`)، مربعات المحاولات/الإرسال بتكتب في فلتر العمود، و«وقت آخر تحديث» تاريخ + وقت. مفتاح العرض القديم `dco_col_widths_v2_…` بقى تاريخي (العروض اتصفّرت مرة).
+> - `Courier-Names` (الجدولين) · `Re-Assign-Package-Zone-BOSTA` (المسح `client` + السجل `server`) · `Bosta-Webhook-Status-Receiver` (جدول لكل تاب) → `EcoTable`. مفاتيح العرض `re_assign_bosta_col_widths_v1_*` و`bosta_webhook_status_col_widths_v1` مابقتش بتتقري.
+> - `Order-Status-Updater`: رمادي المانيفست `#6b7280` → `#4b5563` (S48). `Ready-Orders`: توست التدقيق `warn` → `warning` (#41) عن طريق `docs/build-pages.py`.
+> - 🟡 متساب بمانع: طابور Ready/Shipped/In-Return لـ `EcoTable` (التلاتة مع بعض) · سجل OSU (اختيار عبر الصفحات + فلاتر ✓/⚠/✗) · حالة `already` في OSU (محتاجة Worker) · تابات Bosta-Webhook ممكن تعدّي ~500 صف (#61 — محتاجة paging في `list_events`) · سجل Courier آخر 100 بس.
+> - ⚠️ `docs/followup-check.mjs` و`docs/reassign-check.mjs` لسه على DOM القديم — محتاجين نقل لـ `checkTables`.
+
 > صفر تعديل Worker · صفر `min` · صفر قيمة D1 · صفر تغيير في أي payload كتابة (تحصيل · استرداد · حذف).
 
 - **`shared/core.js`:** `shopifyVariantUrl` → `/products/<pid>?variantId=<vid>` (قاعدة #20) — **منسوخ بالبايت من هب المخزن** (كوميت `ea7343a` هناك)، و`docs/core-twin-check.sh` أخضر. ⏳ ناقص نفس النسخة في `Management-Center`.
