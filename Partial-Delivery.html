@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+<!-- skills: html-builder v10.7.0 (الصفحة كلها + سجل العمليات على EcoTable v1.0.0) — 28-12-2026 · باقي المهارات: بصمة ريبو Partial-Delivery -->
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>التسليم الجزئي — مركز عمليات الشحن والتحصيل</title>
@@ -241,7 +242,19 @@
            مصدر واحد للنسخة (Standards #24). -->
       <div class="cl-version-block">
         <div class="cl-version-row">
-          <span class="cl-ver-badge" id="clLatestVerBadge">v1.80.0</span>
+          <span class="cl-ver-badge" id="clLatestVerBadge">v2.39.0</span>
+          <span class="cl-ver-date">28-12-2026</span>
+        </div>
+        <ul class="cl-items">
+          <li class="cl-item"><span class="cl-tag change">تغيير</span><span><strong>«سجل العمليات» بقى على محرّك الجدول الموحّد</strong>: نفس الأعمدة والفلاتر (قمع ▽ في رأس العمود)، وزيادة: <strong>ترتيب بالضغط على اسم العمود</strong> (التاريخ · الوقت · الأوردر · النوع · النتيجة · الموظف) على السجل كله من السيرفر مش الصفحة المعروضة بس، و<strong>عرض الأعمدة بالسحب</strong>، وزرار «↺ تحديث». الموظف بيظهر باسمه. التصدير بنفس فلاتر الشاشة زي ما هو.</span></li>
+          <li class="cl-item"><span class="cl-tag change">تغيير</span><span>خانة «سبب الحذف (اختياري)» بقى ليها عنوان فوقها بدل النص الرمادي جوّه المربع. رقم الأوردر في كارت الأوردر بقى من دالة اللينك الموحّدة. القيمة اللي بتتبعت مع الحذف ما اتغيّرتش.</span></li>
+          <li class="cl-item"><span class="cl-tag fix">إصلاح</span><span>نتيجة حذف «مرفوض» من السيرفر بقت بتظهر «⛔ مرفوض» بدل الكلمة الإنجليزي.</span></li>
+        </ul>
+      </div>
+
+      <div class="cl-version-block">
+        <div class="cl-version-row">
+          <span class="cl-ver-badge old">v2.18.0</span>
           <span class="cl-ver-date">25-11-2026</span>
         </div>
         <ul class="cl-items">
@@ -730,7 +743,7 @@ function renderOrder(order, elig) {
     <div class="card">
       <div class="pd-order-hdr">
         <div>
-          <a class="order-link" href="https://admin.shopify.com/store/6c7e1a-53/orders/${esc(order.id)}" target="_blank" rel="noopener">${esc(order.name)}</a>
+          ${orderLink(order.name, order.id)}
           <span style="margin-inline-start:8px;color:var(--text-secondary);">${esc(order.customer || '—')}</span>
         </div>
         <div>
@@ -747,7 +760,8 @@ function renderOrder(order, elig) {
         ${itemsHtml}
         <div class="pd-opts">
           <label><input type="checkbox" id="optRestock" checked disabled> رجّع الكمية للمخزون (Restock)</label>
-          <input type="text" id="optReason" placeholder="سبب الحذف (اختياري)">
+          <label for="optReason">سبب الحذف (اختياري)</label>
+          <input type="text" id="optReason" autocomplete="off">
         </div>
         <button class="btn btn-red" id="removeBtn" disabled onclick="confirmRemove()">🗑 حذف المنتجات المحددة</button>
         <span id="removeWhy" style="margin-inline-start:10px;font-size:12px;font-weight:700;color:var(--red-dark);"></span>
@@ -877,7 +891,7 @@ async function confirmRemove() {
 
 function renderRemoveResult(d) {
   const resEl = document.getElementById('removeResult');
-  const map = { success: ['success', '✓ تم'], warning: ['warning', '⚠ تم جزئيًا'], error: ['error', '✗ فشل'], already: ['already', 'ℹ️ متعمل خلاص'] };
+  const map = { success: ['success', '✓ تم'], warning: ['warning', '⚠ تم جزئيًا'], error: ['error', '✗ فشل'], already: ['already', 'ℹ️ متعمل خلاص'], rejected: ['error', '⛔ مرفوض'] };
   const [cls, label] = map[d.status] || ['error', d.status];
   const actions = (d.actions || []).map(a => `<li>${esc(a)}</li>`).join('');
   const warnings = (d.warnings || []).map(w => `<li>${esc(w)}</li>`).join('');
