@@ -217,7 +217,7 @@ await page.keyboard.press('Escape'); await page.keyboard.press('Escape');
 console.log('\n══ فلتر التاريخ بأقسام (v8.6.0) ══');
 await (await hdr('date')).click(); await page.waitForTimeout(200);
 is(await page.locator('#hfPop .f86-sl').count() === 0 && await page.locator('#hfPop .f86-pills.c3').count() === 1 && await page.locator('#hfPop .f86-pills.c4').count() === 1 && await page.locator('#hfPop .f86-pills.c6').count() === 1, 'أقسام بلا عناوين: c3 (٩ أيام) · c4 (فترات) · c6 (شهور)');
-const todayStr = await page.evaluate(() => cairoDateStr(cairoNow()));
+const todayStr = await page.evaluate(() => cairoDayStr(new Date()));
 await page.click('[data-dp="last14"]'); await page.waitForTimeout(500);
 is(lastQ2().dateFrom === await page.evaluate(d => addDays(d, -13), todayStr) && lastQ2().dateTo === todayStr, 'آخر 14 يوم بتشمل النهارده', JSON.stringify([lastQ2().dateFrom, lastQ2().dateTo]));
 is((await page.locator('#chipsRow-date .ms-chip').innerText()).includes('آخر 14 يوم'), 'chip بيعرض اسم الفترة السريعة');
