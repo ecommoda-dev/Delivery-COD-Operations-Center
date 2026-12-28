@@ -420,7 +420,7 @@ tbody tr.freeship-row td { padding:0 12px 10px; border-bottom:1px solid var(--bo
 .fs-note.fs-ok  .fs-text strong { color:var(--green); }
 .fs-note.fs-err .fs-text strong { color:var(--red); }
 .fs-calc { display:inline-block; font-family:var(--font-mono); direction:ltr; unicode-bidi:isolate; font-weight:800; color:var(--amber-dark); }
-.fs-btn  { flex:none; padding:7px 16px; border-radius:var(--radius-sm); border:none; background:var(--amber); color:#fff; font-family:inherit; font-size:12.5px; font-weight:800; cursor:pointer; }
+.fs-btn  { flex:none; padding:7px 16px; border-radius:var(--radius-sm); border:none; background:var(--amber); color:var(--on-accent); font-family:inherit; font-size:12.5px; font-weight:800; cursor:pointer; }
 .fs-btn:hover { filter:brightness(.93); }
 .fs-btn.fs-undo { background:transparent; color:var(--text-secondary); border:1px solid var(--border); font-weight:600; padding:5px 12px; }
 .fs-chip { display:inline-flex; align-items:center; gap:4px; padding:2px 8px; border-radius:6px; font-size:11px; font-weight:800; background:var(--amber-light); color:var(--amber-dark); border:1px solid var(--amber-border); white-space:nowrap; }
@@ -1247,7 +1247,7 @@ body.bt-resizing, body.bt-resizing * { cursor:col-resize !important; user-select
 .bpr-man { display:inline-block; margin-inline-start:6px; padding:1px 7px; border-radius:999px; font-size:10.5px; font-weight:800; background:var(--amber-light); border:1px solid var(--amber-border); color:var(--amber-dark); }
 .bpr-go { white-space:nowrap; }
 /* زرار الاسترداد الأحمر — نفس الثيم في الجدول والنافذة (طلب أحمد 18-11-2026) */
-.bpr-go, .bpr-main-btn { background:var(--red-dark); color:#fff; border:1px solid var(--red-dark); font-family:inherit; font-weight:800; cursor:pointer; transition:background .15s; }
+.bpr-go, .bpr-main-btn { background:var(--red-dark); color:var(--on-accent); border:1px solid var(--red-dark); font-family:inherit; font-weight:800; cursor:pointer; transition:background .15s; }
 .bpr-go { padding:7px 12px; border-radius:var(--radius-sm); font-size:12.5px; }
 .bpr-go:hover, .bpr-main-btn:hover:not(:disabled) { background:var(--red-darker); border-color:var(--red-darker); }
 #bprOverlay .eco-modal-ftr { padding:0; border-top:none; }
@@ -4095,7 +4095,7 @@ function updatePayBtn() {
   const courier = getReadyCourier(), has = hasReady || hasRefund || extraOnly;
   const nameEl = $('payBarCourier');
   nameEl.textContent = courierErr ? '⚠ خطأ في المندوب' : (courier || '—');
-  nameEl.style.color = courierErr ? 'var(--red-lighter, #fecaca)' : '';
+  nameEl.style.color = courierErr ? 'var(--red-lighter)' : '';
   $('payBarNet').textContent = has ? fmtSigned(getCourierCollectNet()) : '—';
   const hintEl = $('payHint');
   let hint = '', err = false;
