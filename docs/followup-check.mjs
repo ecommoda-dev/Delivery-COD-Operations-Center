@@ -525,10 +525,10 @@ console.log('\n── كاش الصفوف (١٠ د) + وحدة «آخر تحدي
   is(await page.$('#refreshBtn') === null, '⛔ زرار «تحديث» اتشال من الهيدر');
   is(await page.$('#fuFresh .eco-qref') !== null && await page.$('#fuFresh .eco-agebox') !== null, '🔴 زرار التحديث و«آخر تحديث منذ:» بنفس ماركب صف الرئيسية');
   is(await page.$('.last-upd') === null, '⛔ سطر «آخر تحديث hh:mm» القديم في شريط الجدول اتشال (الوحدة هي المصدر الوحيد)');
-  is((await page.textContent('#fuFreshAgo')).trim() !== 'لسه ما اتحدّثش', 'الوحدة اتملّت بعد الجلب');
+  is((await page.textContent('#fuFreshAgo')).trim() !== 'في انتظار التحديث...', 'الوحدة اتملّت بعد الجلب');
   await page.reload(); await page.waitForSelector(`${FROWS} a.tracking-link`); await page.waitForTimeout(500);
   is(n() === 1, '🔴 الفتح التاني (كاش < ١٠ د) = صفر نداء جديد', String(n()));
-  is((await page.textContent('#fuFreshAgo')).trim() !== 'لسه ما اتحدّثش' && (await rowTn(page)).length === 8, 'القايمة والوحدة اتملّوا من الكاش بختمه الحقيقي');
+  is((await page.textContent('#fuFreshAgo')).trim() !== 'في انتظار التحديث...' && (await rowTn(page)).length === 8, 'القايمة والوحدة اتملّوا من الكاش بختمه الحقيقي');
   await page.evaluate(() => { const k = ECO_CACHE_FOLLOWUP_ROWS; const c = JSON.parse(sessionStorage.getItem(k)); c.at = new Date(Date.now() - 11 * 60000).toISOString(); sessionStorage.setItem(k, JSON.stringify(c)); });
   await page.reload(); await page.waitForSelector(`${FROWS} a.tracking-link`); await page.waitForTimeout(500);
   is(n() === 2, 'كاش أقدم من ١٠ دقايق = جلب جديد', String(n()));

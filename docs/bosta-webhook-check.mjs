@@ -251,7 +251,7 @@ sec('④ الخروج');
   is(lst() === n0, '⛔ الرجوع للتاب (`visibilitychange`) مابيجيبش', `${n0} → ${lst()}`);
   is(await page.$('#refreshBtn') === null && await page.$('.last-upd') === null, '⛔ زرار الهيدر وسطر «آخر تحديث» القديم اتشالوا');
   is(await page.$('#bwFresh .eco-qref') !== null && await page.$('#bwFresh .eco-agebox') !== null, '🔴 زرار التحديث و«آخر تحديث منذ:» بنفس ماركب صف الرئيسية');
-  is((await page.textContent('#bwFreshAgo')).trim() !== 'لسه ما اتحدّثش', 'الوحدة اتملّت بعد الجلب');
+  is((await page.textContent('#bwFreshAgo')).trim() !== 'في انتظار التحديث...', 'الوحدة اتملّت بعد الجلب');
   await page.click('#bwFreshBtn'); await page.waitForTimeout(1000);
   is(lst() > n0, 'زرار «تحديث» = جلب', `${n0} → ${lst()}`);
   await ctx.close();

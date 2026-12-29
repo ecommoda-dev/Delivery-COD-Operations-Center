@@ -1112,7 +1112,7 @@ console.log('\n══ ④ الفشل والاقتطاع ══');
   is(await page.isVisible('#qFail'), 'فشل الجلب بيطلّع بانر أحمر');
   is((await page.textContent('#qCount')).includes('تعذّر'),
      'بلا أي جلب ناجح: الرقم «تعذّر» **مش 0** — «ما اتحدّثش» ≠ «مفيش شغل»');
-  is((await page.textContent('#qFreshAgo')).includes('لسه ما اتحدّثش'), 'الختم مابيتغيّرش في الفشل');
+  is((await page.textContent('#qFreshAgo')).includes('في انتظار التحديث...'), 'الختم مابيتغيّرش في الفشل');
   await ctx.close();
   state.readyFail = false;
 }
@@ -1750,7 +1750,7 @@ console.log('\n══ ⑪-ب صف «مستقبل حالة بوسطة» ══');
      && lines[1].t.includes('In-Return') && !lines[1].t.includes('محاولة') && lines[1].y > lines[0].y,
      '🔴 «In-Return» في سطر لوحده **تحت** مربعات المحاولات', JSON.stringify(lines));
   is((await page.textContent('#moneyWebhook')).trim() === '', 'بلا سطر «مستحق التحصيل»');
-  is(!(await page.textContent('#agoWebhook')).includes('ما اتحدّثش'), 'مربع «آخر تحديث منذ:» اتملّى');
+  is(!(await page.textContent('#agoWebhook')).includes('في انتظار التحديث'), 'مربع «آخر تحديث منذ:» اتملّى');
   const wc = await page.evaluate(() => JSON.parse(sessionStorage.getItem('dco_queue_webhook') || 'null'));
   is(wc && wc.data.main.total === 7, 'الكاش اتكتب بالرد الخام', JSON.stringify(wc));
   is(await page.evaluate(() => document.querySelectorAll('.eco-tools-grid a[href="Bosta-Webhook-Status-Receiver.html"]').length === 0),
@@ -1811,7 +1811,7 @@ console.log('\n══ ⑬ الرئيسية: متابعة التأجيلات ═�
   is((await page.getAttribute('#rowFollowUp', 'href')) === 'Bosta-Delivery-Follow-Up.html', 'الصف بيفتح صفحة الأداة');
   const fc = await page.evaluate(() => JSON.parse(sessionStorage.getItem('dco_queue_followup') || 'null'));
   is(fc && fc.data.unsent === 4 && fc.data.sent === 2 && fc.data.total === 6, 'الكاش اتكتب بالرد الخام (total · unsent · sent)', JSON.stringify(fc));
-  is(!(await page.textContent('#agoFollowUp')).includes('ما اتحدّثش'), 'مربع «آخر تحديث منذ:» اتملّى');
+  is(!(await page.textContent('#agoFollowUp')).includes('في انتظار التحديث'), 'مربع «آخر تحديث منذ:» اتملّى');
   state.calls.length = 0;
   await page.reload();
   await page.waitForTimeout(1200);
@@ -2971,7 +2971,7 @@ for (const [page_, action, key] of [['Ready-Orders.html', 'get_ready_queue', 'dc
   is(n() === 1, `${page_}: أول فتح (بلا كاش) = نداء واحد`, String(n()));
   await page.reload(); await page.waitForTimeout(1200);
   is(n() === 1, `🔴 ${page_}: الفتح التاني (كاش < ١٠ د) = **صفر** نداء — الدخول والخروج بين الأدوات مابيزوّدش الحمل`, String(n()));
-  is((await page.textContent('#qCount')).trim() !== '—' && (await page.textContent('#qFreshAgo')).trim() !== 'لسه ما اتحدّثش', `${page_}: الرقم والوحدة اترسموا من الكاش بختمه الحقيقي`);
+  is((await page.textContent('#qCount')).trim() !== '—' && (await page.textContent('#qFreshAgo')).trim() !== 'في انتظار التحديث...', `${page_}: الرقم والوحدة اترسموا من الكاش بختمه الحقيقي`);
   await page.evaluate((k) => { const c = JSON.parse(sessionStorage.getItem(k)); c.at = new Date(Date.now() - 11 * 60000).toISOString(); sessionStorage.setItem(k, JSON.stringify(c)); }, key);
   await page.reload(); await page.waitForTimeout(1200);
   is(n() === 2, `${page_}: كاش أقدم من ١٠ دقايق = بيترسم ويتجاب`, String(n()));
