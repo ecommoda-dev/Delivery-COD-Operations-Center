@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<!-- skills: html-builder v10.7.0 (الصفحة كلها ماعدا محرّك الجدول EcoTable — جداول الصفحة الخمسة لسه مكتوبة بالإيد: مانع مكتوب في CLAUDE.md بتاع الهب «تمريرة v2.39.0») · v9.1.0 (مربع الإدخال الموحّد) · worker-builder v2.1.0 · constants v1.8.0 — 28-12-2026 -->
+<!-- skills: html-builder v10.7.0 (الصفحة كلها ماعدا محرّك الجدول EcoTable — جداول الصفحة الخمسة لسه مكتوبة بالإيد: مانع مكتوب في CLAUDE.md بتاع الهب «تمريرة v2.39.0») · v9.1.0 (مربع الإدخال الموحّد) · worker-builder v2.1.0 · constants v1.8.0 — 31-12-2026 -->
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>تحصيل الأوردرات COD — مركز عمليات الشحن والتحصيل</title>
@@ -1795,7 +1795,19 @@ body.bt-resizing, body.bt-resizing * { cursor:col-resize !important; user-select
 
       <div class="cl-version-block">
         <div class="cl-version-row">
-          <span class="cl-ver-badge" id="clLatestVerBadge">v2.39.0</span>
+          <span class="cl-ver-badge" id="clLatestVerBadge">v2.43.0</span>
+          <span class="cl-ver-date">31-12-2026</span>
+        </div>
+        <ul class="cl-items">
+          <li class="cl-item"><span class="cl-tag fix">إصلاح</span><span>الأوردر <strong>المسجّل مسبقًا</strong> اللي عليه دورة استبدال/استرجاع لسه شغّالة بقى يتضاف من قايمة المندوب عادي (زي الإضافة اليدوية)، وبيظهر في «البحث من شوبيفاي مباشرة» وتاب «جاهز للتحصيل» بعد ما كان مختفي.</span></li>
+          <li class="cl-item"><span class="cl-tag fix">إصلاح</span><span>تاب «جاهز للتحصيل» مابقاش بيعرض أوردر <code>S1 = Returned</code> على إنه جاهز.</span></li>
+          <li class="cl-item"><span class="cl-tag fix">إصلاح</span><span>عمود S2 في «جاهز للتحصيل» بقى لون «Returned» للمرتجع بس.</span></li>
+        </ul>
+      </div>
+
+      <div class="cl-version-block">
+        <div class="cl-version-row">
+          <span class="cl-ver-badge old">v2.39.0</span>
           <span class="cl-ver-date">28-12-2026</span>
         </div>
         <ul class="cl-items">
@@ -2644,7 +2656,7 @@ body.bt-resizing, body.bt-resizing * { cursor:col-resize !important; user-select
             <li><strong>طرق الدفع على مستوى الصف (v3.3.0):</strong> كل صف في D1 بيحمل <strong>حصته</strong> من طرق الدفع، مش إجمالي الجلسة. الصف بيتكتب على النجاح بس، فلو أوردر فشل، قيمته مابتتسجّلش على غيره. <code>extra.pmScope</code> بيفرّق الصفوف الجديدة (<code>'order'</code> — بتتجمع) عن القديمة (<code>'session'</code> — أول صف بس)؛ من غيره جمع الصفوف القديمة بيضرب الإجمالي في عددها.</li>
             <li><strong>كشف الجلسة الناقصة:</strong> <code>extra.batchExpected</code> بيحفظ عدد الأوردرات وقيمة التحصيل اللي الجلسة اتحققت عليها قبل التنفيذ. تاب سجل العمليات والتصدير بيقارنوه بالمسجّل فعلاً — أي فرق = أوردر فشل ومش مسجّل، وبيظهر بادج أحمر وبانر وصف مستقل في الإكسيل. <strong>الفحص بيتعطّل عمداً</strong> لو الجلسة مقصوصة بين صفحتين أو عند سقف التصدير (<code>partialView</code>) — نقص العرض مش نقص فعلي، وإشارة بتولّع غلط أسوأ من مفيش إشارة.</li>
             <li><strong>إعادة التحقق قبل التنفيذ:</strong> <code>confirmBulkPay()</code> بتتحقق مرة واحدة قبل ما ديالوج التأكيد يفتح، و<code>doBulkPayAndRefund()</code> بتعيد التحقق قبل أول نداء — لأن الجدول بيفضل حيّ والديالوج مفتوح. و<code>refocus()</code> بقت بتستثني <code>confirmOverlay</code> عشان السكانر مايضيفش أوردر بعد التحقق.</li>
-            <li><code>getCourierOrdersToday</code> عن قصد من غير فلترة canMarkAsPaid — بترجّع كل أوردر اتسجّل Delivered/Returned اليوم حتى لو مش قابل للتحصيل فعلياً (مثلاً S1=Returned كامل)، عشان الموظف يشوف كل حركة اليوم ويقرر بنفسه؛ importCalcStatusError() في الفرونت إند بيمنع تحديده تلقائياً برضو. <strong>(Worker ≥ 3.33.0: الأوردر الخالص — رصيد صفر · بلا تسجيل مسبق · بلا S2 — بيتشال من القايمة، والواجهة بتعلّمه «مدفوع بالفعل» كحماية لو الـ Worker أقدم.)</strong></li>
+            <li><code>getCourierOrdersToday</code> عن قصد من غير فلترة canMarkAsPaid — بترجّع كل أوردر اتسجّل Delivered/Returned اليوم حتى لو مش قابل للتحصيل فعلياً (مثلاً S1=Returned كامل)، عشان الموظف يشوف كل حركة اليوم ويقرر بنفسه؛ importCalcStatusError() في الفرونت إند بيمنع تحديده تلقائياً برضو. <strong>المسجّل مسبقًا وS1 = Delivered مؤهل مهما كانت S2 (Worker ≥ 3.38.0 بيعرضه كمان في البحث المباشر و«جاهز للتحصيل»).</strong> <strong>(Worker ≥ 3.33.0: الأوردر الخالص — رصيد صفر · بلا تسجيل مسبق · بلا S2 — بيتشال من القايمة، والواجهة بتعلّمه «مدفوع بالفعل» كحماية لو الـ Worker أقدم.)</strong></li>
           </ul>
         </div>
       </details>
@@ -4822,6 +4834,8 @@ function importFmtDate(iso) { if (!iso) return '—'; const d = new Date(iso); r
 function importCalcStatusError(o) {
   const s1 = o.s1||null, s2 = o.s2||null;
   const s1ok = s1==='Delivered', s2ok = !s2||s2==='Returned';
+  // 🆕 v2.43.0 — المسجّل مسبقًا: الصف تحصيل S1 بس (نفس الإضافة اليدوية — `preview` بيرجّع s2 = null)، فأي S2 مش سبب رفض (#72147)
+  if (s1ok && o.preRegistered) return null;
   if (s1ok && s2ok) {
     // 🆕 v2.23.1 — أوردر خالص: اتحصّل (رصيد صفر) ومالوش تسجيل مسبق ولا دورة مرتجع/استبدال (S2 فاضي) ← مفيش حاجة تتسجّل.
     // نفس شرط Worker ≥ 3.33.0 (isSettledNormalOrder) — طبقة حماية لو الـ Worker أقدم. S2 فيه قيمة أو مسجّل مسبقًا أو رصيد ≠ 0 = بيفضل.
@@ -5038,7 +5052,7 @@ function readyRender() {
   else body.innerHTML = vis.map(o => {
     const why = readyDisabledWhy(o), dis = !!why, on = READY.sel.has(o.id);
     const s1 = o.s1 === 'Delivered' ? `<span class="s-badge s-badge-delivered">${esc(o.s1)}</span>` : o.s1 ? `<span class="s-badge s-badge-returned">${esc(o.s1)}</span>` : `<span class="s-badge-empty">—</span>`;
-    const s2 = o.s2 ? `<span class="s-badge s-badge-returned">${esc(o.s2)}</span>` : `<span class="s-badge-empty">—</span>`;
+    const s2 = renderSBadge(o.s2, false);
     const st = readyInTable(o) ? `<span class="import-already-badge">في جدول التحصيل</span>` : o.preRegistered ? `<span class="import-prereg-badge">📋 مسجل مسبقاً</span>` : `<span style="color:var(--green);font-size:11px;font-weight:700">✓ جاهز</span>`;
     return `<tr class="${on ? 'sel' : ''}${dis && !on ? ' dis' : ''}" data-rid="${esc(o.id)}"${why ? ` title="${esc(why)}"` : ''}>
       <td class="col-check"><input type="checkbox" class="rdy-cb" data-rid="${esc(o.id)}" aria-label="تحديد ${esc(o.orderName)}" ${on ? 'checked' : ''} ${dis && !on ? 'disabled' : ''}></td>

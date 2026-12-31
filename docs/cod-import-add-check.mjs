@@ -37,6 +37,12 @@ await page.route('**/*.workers.dev/**', async route => {
 await page.goto(`${BASE}/COD-Payment-Center.html`); await page.waitForSelector('#entryInput');
 await page.waitForSelector('[data-courier="Kareem"]'); await page.click('[data-courier="Kareem"]'); await page.waitForSelector('#importTableBody tr');
 
+console.log('\n══ ⓪ v2.43.0: المسجّل مسبقًا مع S2 ══');
+const why = await page.evaluate(() => [['Ready', true, 'Delivered'], ['Shipped', true, 'Delivered'], ['Ready', false, 'Delivered'], ['Ready', true, 'Returned']]
+  .map(([s2, preRegistered, s1]) => importCalcStatusError({ s1, s2, preRegistered, amount: '300' })));
+is(why[0] === null && why[1] === null, 'مسجّل مسبقًا + S1 Delivered = مؤهل مهما كانت S2', JSON.stringify(why));
+is(why[2] === 'S2=Ready' && /S1=Returned/.test(why[3] || ''), 'غير المسجّل بـ S2=Ready و S1=Returned لسه مرفوضين', JSON.stringify(why));
+
 console.log('\n══ ① «+ إضافة» لكل صف ══');
 is(await page.$$eval('.import-add-one', b => b.length) === 2, 'زرار «+ إضافة» على الصفوف المؤهلة بس (2 من 3)');
 is((await page.textContent('#importTableBody')).includes('S1=Shipped'), 'الصف غير المؤهل بسببه وبلا زرار');
