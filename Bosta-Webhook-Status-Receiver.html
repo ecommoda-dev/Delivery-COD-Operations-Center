@@ -168,7 +168,16 @@
     <div class="eco-modal-body">
       <div class="cl-version-block">
         <div class="cl-version-row">
-          <span class="cl-ver-badge" id="clLatestVerBadge">v2.39.0</span>
+          <span class="cl-ver-badge" id="clLatestVerBadge">v2.41.0</span>
+          <span class="cl-ver-date">31-12-2026</span>
+        </div>
+        <ul class="cl-items">
+          <li class="cl-item"><span class="cl-tag change">تغيير</span><span>بانر «فشل تخزينه في D1» بقى بيعرض لكل حدث ضاع: الأوردر ورقم التتبع ووقت الفشل، وهل وصل بعده تحديث للشحنة.</span></li>
+        </ul>
+      </div>
+      <div class="cl-version-block">
+        <div class="cl-version-row">
+          <span class="cl-ver-badge old">v2.39.0</span>
           <span class="cl-ver-date">28-12-2026</span>
         </div>
         <ul class="cl-items">
@@ -864,6 +873,20 @@ async function loadEvents({ full = false } = {}) {
 // ⛔ مفيش polling ولا جلب عند الرجوع للتاب (طلب أحمد 25-10-2026 — نفس سياسة باقي الطوابير: الجلب عند الفتح وزرار «تحديث» بس).
 //    `pollTick` و`POLL_MS` و`visibilitychange` اتشالوا.
 
+// سطر لكل حدث ضاع: الأوردر · التتبع · وقت الفشل · الحالة · هل وصل بعده تحديث.
+function storeFailureLine(f) {
+  const parts = [
+    f.businessReference ? bwOrderLink(f.businessReference, f.shopifyOrderId) : 'أوردر غير معروف',
+    f.trackingNumber ? `تتبع ${trackingLink(f.trackingNumber)}` : 'تتبع غير معروف',
+    esc(formatDateTime(f.failedAt)),
+    f.state === null || f.state === undefined ? 'حالة الحدث الضايع غير مسجّلة' : `الحالة الضايعة: ${esc(`${f.state} · ${f.description || '—'}`)}`,
+    f.laterEvent
+      ? `✅ وصل بعده: ${esc(`${f.laterEvent.state} · ${f.laterEvent.description || '—'}`)} (${esc(formatDateTime(f.laterEvent.receivedAt))})`
+      : '⚠️ مفيش تحديث بعده — راجع الشحنة في بوسطة',
+  ];
+  return `• ${parts.join(' — ')}`;
+}
+
 // 🔴 ترتيب البانرات مقصود: عطل الأداة نفسها بيسبق "مفيش أحداث".
 //    قبل كده كان فيه بانر واحد بيقول "مفيش أي حدث من بوسطة على الإطلاق"
 //    في الحالتين — فعطل D1 اتقرا غلط كأن بوسطة مش بتبعت (20/21-09-2026).
@@ -884,7 +907,9 @@ async function refreshDiagBanners() {
       faults.push(`${d.storeFailed24h} حدث وصل من بوسطة وفشل تخزينه في D1 خلال آخر 24 ساعة — اترد عليهم 200 وضاعوا.`);
     if ((d.unauthorized24h || 0) > 0)
       faults.push(`${d.unauthorized24h} حدث اترفض بـ 401 خلال آخر 24 ساعة — بوسطة بتبعت بجد، والتحقق بيرفض. راجع BOSTA_WEBHOOK_HEADER_NAME/VALUE.`);
-    healthBanner.innerHTML = faults.map(f => `🔴 ${esc(f)}`).join('<br>');
+    // تفاصيل الأحداث الضايعة (Worker ≥ 1.17.0) — على Worker أقدم العدد لوحده بيظهر زي الأول
+    healthBanner.innerHTML = faults.map(f => `🔴 ${esc(f)}`)
+      .concat((d.storeFailures || []).map(storeFailureLine)).join('<br>');
     healthBanner.classList.toggle('show', faults.length > 0);
 
     // (2) السكوت — له معنى بس لما التخزين نفسه سليم
