@@ -99,7 +99,7 @@ function mockWorker(page, calls) {
     if (action === 'get_config') body = { version: '1.13.0' };
     else if (action === 'list_events') body = { events: EVENTS, maxId: id, updated: [] };   // v1.10.0: بلا raw_payload
     else if (action === 'get_event_payload') body = { id: Number(u.searchParams.get('id')), raw_payload: '{"a":1,"id":' + u.searchParams.get('id') + '}' };
-    else if (action === 'diag') body = { checks: [], lastEvent: { business_reference: '#1005', received_at: new Date().toISOString() }, count24h: 7, dup24h: 0, matchFailed24h: 1, eventsTableOk: true, silenceThresholdHours: 3 };
+    else if (action === 'diag') body = { checks: [], lastEvent: { business_reference: '#1005', received_at: new Date().toISOString() }, count24h: 7, dup24h: 0, matchFailed24h: 1, eventsTableOk: true, storeFailed24h: 1, storeFailures: [{ failedAt: '2026-12-31T07:42:46.696Z', businessReference: '#1005', trackingNumber: '579697679', shopifyOrderId: null, state: null, description: null, laterEvent: { state: 30, description: 'In transit between Hubs', receivedAt: '2026-12-31T11:07:24.189Z' } }], silenceThresholdHours: 3 };
     await route.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify(body) });
   });
 }
@@ -142,6 +142,8 @@ sec('① الدمج — الجلسة والسر والنداءات');
   const mine = calls.filter(c => c.host.startsWith('bosta-webhook-status-receiver-worker'));
   is(mine.length > 0 && mine.every(c => c.auth === 'Bearer HUB_SECRET'), 'كل النداءات على Worker الأداة بسر الهب (مش السر القديم)');
   is(mine.some(c => c.action === 'list_events') && mine.some(c => c.action === 'diag') && mine.some(c => c.action === 'get_config'), 'list_events + diag + get_config اتنادوا');
+  const health = await page.locator('#healthBanner').innerText();
+  is(health.includes('#1005') && health.includes('579697679') && health.includes('In transit between Hubs'), 'بانر الحدث الضايع فيه الأوردر والتتبع والتحديث اللي بعده', health);
   is(mine.every(c => !['verify_employee', 'check_employee', 'get_employees', 'register_pin'].includes(c.action)), '⛔ ومفيش أي نداء دخول (الدخول من الرئيسية)');
   is(errs.length === 0, 'صفر خطأ في الكونسول', errs.join(' | '));
   await ctx.close();
